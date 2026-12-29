@@ -24,27 +24,28 @@
 </head>
 <body>
   <header>
-    <a class="brand" href="index.html" dir="ltr"><img src="icon.png" width="43" height="43" alt="">LinkMeter</a>
+    <a class="brand" href="./" dir="ltr"><img src="icon.png" width="43" height="43" alt="">LinkMeter</a>
     <nav aria-label="Main">
       <a class="wide" href="#estimate">Time calculator</a>
       <a class="wide" href="#guide">How it works</a>
       <a lang="ar" href="ar.html">العربية</a>
-      <a class="git" href="https://github.com/m-ramadan-sec/LinkMeter">GitHub ↗</a>
+      <a class="git" href="https://github.com/m-ramadan-sec/LinkMeter"><img alt="" width="20" height="20" src="brands/github.svg"> GitHub</a>
     </nav>
   </header>
   <main>
     <section class="hero" id="ar">
       <div class="lead">
-        <p class="tag"><i></i> FREE &amp; OPEN SOURCE <bdi>v1.4.0</bdi></p>
-        <h1>One file.<br>Three links.<br><em>Which is faster?</em></h1>
-        <p>Paste direct links to the same file. LinkMeter tries a small sample from each server, estimates the full download time and lets you copy the fastest link.</p>
-        <div class="actions"><a class="button win" href="https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.4.0/LinkMeter-1.4.0-Windows-x64.zip">Windows x64<span aria-hidden="true">↓</span></a><a class="button mac" href="https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.4.0/LinkMeter-1.4.0-macOS.dmg">macOS 13+<span aria-hidden="true">↓</span></a></div>
-        <small>Portable ZIP · Universal DMG &nbsp; <a href="https://github.com/m-ramadan-sec/LinkMeter/releases/tag/v1.4.0">CLI &amp; checksums</a></small>
-        <small>Unsigned on Windows. Mac builds use local signing without notarization. <a href="#install">Install guide</a></small>
+        <h1>Find the fastest download server.</h1>
+        <p>Give LinkMeter a few links to the same file. It samples each one on your device and estimates how long the full download will take.</p>
+        <div class="actions">
+          <a class="button" href="https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.4.0/LinkMeter-1.4.0-macOS.dmg"><img alt="" width="21" height="21" src="brands/apple.svg"> <bdi>macOS 13+</bdi></a>
+          <a class="button" href="https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.4.0/LinkMeter-1.4.0-Windows-x64.zip"><img alt="" width="19" height="19" src="brands/windows.svg"> <bdi>Windows x64</bdi></a>
+        </div>
+        <small>Free download · <a href="https://github.com/m-ramadan-sec/LinkMeter/releases/tag/v1.4.0"><bdi>v1.4.0</bdi> · CLI and checksums</a></small>
+        <small>Unsigned on Windows. No Mac notarization. <a href="#install">Install guide</a></small>
       </div>
       <figure>
         <div class="switch">
-          <span>Inside LinkMeter</span>
           <button type="button" data-screen="results.png" aria-pressed="true">macOS</button>
           <button type="button" data-screen="windows-results.png" aria-pressed="false">Windows</button>
           <button type="button" data-screen="compare-ar.png" aria-pressed="false">Arabic</button>
@@ -55,20 +56,18 @@
     </section>
     <section class="calc" id="estimate">
       <div>
-        <p class="tag">DOWNLOAD TIME</p>
         <h2>How long will it take?</h2>
         <p>Try your own file size and speed. The calculator runs in this tab without downloading data. A steady rate is assumed.</p>
       </div>
       <div class="fields">
         <label>File size <bdi>GB</bdi><input id="size" type="number" min="0.001" max="1000000" step="any" value="12" dir="ltr"></label>
-        <label>Speed <bdi>Mbps</bdi><input id="speed" type="number" min="0.01" max="1000000" step="any" value="19.6" dir="ltr"></label>
+        <label>Speed <bdi>Mbps</bdi><input id="speed" type="number" min="0.01" max="1000000" step="any" value="21.34" dir="ltr"></label>
         <output aria-live="polite" for="size speed">—</output>
         <noscript>Enable JavaScript for the calculator.</noscript>
       </div>
     </section>
     <section class="guide" id="guide">
       <div>
-        <p class="tag">FROM YOUR DEVICE</p>
         <h2>Before you download</h2>
         <p>Use your menu bar or Windows tray for a quick check. Open the dashboard for live graphs, history and exports.</p>
         <a href="https://github.com/m-ramadan-sec/LinkMeter#local-demo">Run the local demo ↗</a>
@@ -99,6 +98,6 @@
       </div>
     </section>
   </main>
-  <footer><a dir="ltr" href="https://www.moramadan.com/">LinkMeter · Mohamed Ramadan</a><nav><a href="https://github.com/m-ramadan-sec/LinkMeter/blob/main/SECURITY.md">Security</a><a href="https://github.com/m-ramadan-sec/LinkMeter/blob/main/LICENSE">MIT</a><a href="https://github.com/m-ramadan-sec/LinkMeter/releases/tag/v1.4.0">v1.4.0 ↗</a></nav></footer>
+  <footer><a dir="ltr" href="https://www.moramadan.com/">LinkMeter · Mohamed Ramadan</a><nav><a href="https://github.com/m-ramadan-sec/LinkMeter/blob/main/SECURITY.md">Security</a><a href="https://github.com/m-ramadan-sec/LinkMeter/blob/main/LICENSE">MIT</a><a href="https://github.com/m-ramadan-sec/LinkMeter/releases/tag/v1.4.0">v1.4.0 ↗</a><a href="https://github.com/m-ramadan-sec/linkmeter-action">GitHub Action</a><a href="brands/NOTICE.txt">Icon credits</a></nav></footer>
 </body>
 </html>
