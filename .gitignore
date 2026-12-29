@@ -11,3 +11,7 @@ dist/
 *.mobileprovision
 *.xcarchive
 Assets/LinkMeter.iconset/
+
+Windows/**/bin/
+Windows/**/obj/
+Windows/.vs/
