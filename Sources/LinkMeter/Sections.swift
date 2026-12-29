@@ -5,7 +5,6 @@ struct HistoryView: View {
   let compare: Bool
   @State private var selection: UUID?
   @State private var confirm = false
-  @State private var confirmAuto = false
   var body: some View {
     let filtered = m.history.filter { !m.favoriteFilter || m.favorites.contains($0.host) }
     let rows = compare ? ResultRow.ranked(filtered) : filtered
@@ -84,6 +83,8 @@ struct Preferences: View {
   @ObservedObject var m: Model
   @State private var confirm = false
   @State private var confirmAuto = false
+  @State private var confirmFast = false
+  @Environment(\.openURL) private var openURL
   var body: some View {
     VStack(alignment: .leading, spacing: 16) {
       VStack(alignment: .leading, spacing: 12) {
@@ -155,6 +156,35 @@ struct Preferences: View {
           Button(m.t("Use manual", "استخدام اليدوي")) {
             m.setAutomatic(false)
           }.disabled(m.busy)
+        }
+        HStack {
+          Button(m.t("Compare on FAST.com ↗", "مقارنة عبر FAST.com ↗")) { confirmFast = true }
+            .disabled(m.busy)
+            .alert(
+              m.t("Open Netflix’s FAST.com?", "فتح FAST.com من Netflix؟"), isPresented: $confirmFast
+            ) {
+              Button(m.t("Open in browser", "فتح في المتصفح")) {
+                openURL(URL(string: "https://fast.com/")!) { accepted in
+                  if !accepted {
+                    DispatchQueue.main.async {
+                      m.referenceNotice = m.t("Could not open FAST.com.", "تعذر فتح FAST.com.")
+                    }
+                  }
+                }
+              }
+              Button(m.t("Cancel", "إلغاء"), role: .cancel) {}
+            } message: {
+              Text(
+                m.t(
+                  "FAST.com starts a separate test immediately and can use significant data. Netflix sees your IP. LinkMeter sends no links and cannot read the result. Wait until it finishes before testing here.",
+                  "يبدأ FAST.com اختبارًا منفصلًا فورًا وقد يستهلك بيانات كثيرة. يظهر عنوان IP لخدمة Netflix. لا يرسل التطبيق روابطك ولا يقرأ النتيجة. انتظر انتهاء الاختبار قبل القياس هنا."
+                ))
+            }
+          Text(
+            m.t(
+              "Enter the result above to use it manually.", "أدخل النتيجة بالأعلى لاستخدامها يدويًا."
+            )
+          ).font(.caption).foregroundStyle(.secondary)
         }
         if !m.needsSample && m.reference == nil {
           Text(m.t("Enter 0.01–1,000,000 Mbps.", "أدخل سرعة بين 0.01 و1,000,000 Mbps."))

@@ -120,6 +120,23 @@ public sealed partial class Shell
         return body;
     }
 
+    private void CompareFast()
+    {
+        if (m.Busy || MessageBox.Show(this, T(
+            "Netflix’s FAST.com starts a separate test immediately and can use significant data. Netflix sees your IP. LinkMeter sends no links and cannot read the result. Wait until it finishes before testing here. Open in browser?",
+            "يبدأ FAST.com اختبارًا منفصلًا فورًا وقد يستهلك بيانات كثيرة. يظهر عنوان IP لخدمة Netflix. لا يرسل التطبيق روابطك ولا يقرأ النتيجة. انتظر انتهاء الاختبار قبل القياس هنا. فتح في المتصفح؟"),
+            "FAST.com", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+        try
+        {
+            using var browser = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://fast.com/") { UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            m.Notice = T("Could not open FAST.com.", "تعذر فتح FAST.com.");
+            m.Refresh();
+        }
+    }
+
     private FrameworkElement SettingsView()
     {
         var reference = Field(T("Direct reference URL", "رابط مرجعي مباشر"), m.ReferenceInput);
@@ -138,12 +155,13 @@ public sealed partial class Shell
             if (v is not (>= .01 and <= 1000000)) { m.Notice = T("Use 0.01–1,000,000 Mbps.", "أدخل سرعة بين 0.01 و1,000,000."); m.Refresh(); return; }
             m.Pref.Manual = v; m.SetAutomatic(false);
         });
+        var fast = Btn(T("Compare on FAST.com ↗", "مقارنة عبر FAST.com ↗"), CompareFast);
         var auto = Btn(T("Automatic speed…", "قياس تلقائي…"), () => ChooseSpeed(false));
         var source = Txt("", 20, accent, true);
         var notice = Txt("", 14, accent);
         update += () =>
         {
-            auto.IsEnabled = !m.Busy;
+            fast.IsEnabled = auto.IsEnabled = !m.Busy;
             source.Text = m.Source + " · " + (m.NeedsSample ? T("Next test", "الاختبار التالي") : Rate(m.Baseline)) +
                 (m.Reference == null ? "" : " · " + m.Reference.Host);
             notice.Text = m.Calibrating ? Rate(m.Live?.Mbps ?? 0) + " · " + MB(m.Live?.Bytes ?? 0) : m.Notice;
@@ -155,7 +173,8 @@ public sealed partial class Shell
             Txt(T("Choose a large file from a trusted source. This measures throughput to that host for this session. Your actual line capacity may differ.",
             "اختر ملفًا كبيرًا من مصدر موثوق. القياس يخص هذا المصدر وهذه الجلسة فقط، وقد تختلف سرعة الخط."), 14, muted),
             Row(0, source, auto),
-            Row(0, reference, run), notice, Row(1, Txt(T("Manual speed", "سرعة يدوية")), manual, Txt("Mbps"), apply)));
+            Row(0, reference, run), notice, Row(1, Txt(T("Manual speed", "سرعة يدوية")), manual, Txt("Mbps"), apply),
+            Row(1, fast, Txt(T("Enter the result above to use it manually.", "أدخل النتيجة بالأعلى لاستخدامها يدويًا."), 13, muted))));
         var prefs = Stack(Row(0, Txt(T("Language", "اللغة")), Picker("Language", ["English", "العربية"], m.Pref.Arabic ? 1 : 0,
             i => { m.Pref.Arabic = i == 1; m.Save(); m.Redraw(); })),
             Row(0, Txt(T("On launch", "عند التشغيل")), Picker("Launch", [T("Tray only", "منطقة الإشعارات فقط"), T("Window and tray", "النافذة والأيقونة"), T("Window only", "النافذة فقط")],

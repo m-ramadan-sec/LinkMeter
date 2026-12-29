@@ -70,6 +70,8 @@ internal static class Lifecycle
             Check(window.IsVisible && desktop.IconVisible, "first launch");
             Render(window, "home");
             window.Navigate(Page.Settings);
+            window.UpdateLayout();
+            Check(Find<Button>(window).Any(b => b.Content?.ToString()?.Contains("FAST.com") == true), "optional external comparison");
             m.StartMode(Launch.Window);
             Check(!desktop.IconVisible, "remove tray icon");
             m.StartMode(Launch.Both);
