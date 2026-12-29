@@ -1,10 +1,11 @@
 import SwiftUI
 
 @main struct LinkMeterApp: App {
+  @NSApplicationDelegateAdaptor(StatusController.self) private var status
   @StateObject private var model = Model()
   var body: some Scene {
     Window("LinkMeter", id: "main") {
-      MainWindow(m: model)
+      MainWindow(status: status, m: model)
         .environment(\.layoutDirection, model.arabic ? .rightToLeft : .leftToRight)
         .environment(\.locale, Locale(identifier: model.arabic ? "ar" : "en"))
     }
@@ -13,16 +14,17 @@ import SwiftUI
     .commands {
       CommandGroup(replacing: .appInfo) {
         Button(model.t("About LinkMeter", "حول LinkMeter")) {
-          model.page = .about
-          NSApp.activate(ignoringOtherApps: true)
+          status.show(.about)
         }
       }
       CommandGroup(replacing: .appSettings) {
-        Button(model.pageName(.settings)) { model.page = .settings }.keyboardShortcut(",")
+        Button(model.pageName(.settings)) { status.show(.settings) }.keyboardShortcut(",")
       }
       CommandMenu("LinkMeter") {
+        Button(model.t("Quick test", "قياس سريع")) { status.toggle() }
+          .keyboardShortcut("m", modifiers: [.command, .shift])
         ForEach(Array(Page.allCases.enumerated()), id: \.offset) { i, p in
-          Button(model.pageName(p)) { model.page = p }.keyboardShortcut(
+          Button(model.pageName(p)) { status.show(p) }.keyboardShortcut(
             KeyEquivalent(Character(String(i + 1))))
         }
         Button(model.t("Stop", "إيقاف")) { model.stop() }.keyboardShortcut(".").disabled(
@@ -31,17 +33,56 @@ import SwiftUI
           .keyboardShortcut("k").disabled(model.busy)
       }
     }
-    MenuBarExtra {
-      QuickMenu(m: model).environment(\.layoutDirection, model.arabic ? .rightToLeft : .leftToRight)
-    } label: {
-      Label("LinkMeter", systemImage: "speedometer")
-    }.menuBarExtraStyle(.window)
+  }
+}
+
+@MainActor final class StatusController: NSObject, NSApplicationDelegate {
+  private var item: NSStatusItem?
+  private let popover = NSPopover()
+  private var open: ((Page) -> Void)?
+
+  func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
+
+  func install(_ model: Model, open: @escaping (Page) -> Void) {
+    self.open = open
+    guard item == nil else { return }
+    let status = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+    item = status
+    status.button?.image = NSImage(
+      systemSymbolName: "speedometer", accessibilityDescription: "LinkMeter")
+    status.button?.toolTip = "LinkMeter"
+    status.button?.target = self
+    status.button?.action = #selector(toggle)
+    popover.behavior = .transient
+    popover.animates = false
+    let controller = NSHostingController(
+      rootView: QuickMenu(m: model) { [weak self] in
+        self?.show(.meter)
+      })
+    controller.sizingOptions = [.preferredContentSize]
+    popover.contentViewController = controller
+  }
+
+  @objc func toggle() {
+    guard let button = item?.button else { return }
+    if popover.isShown {
+      popover.performClose(nil)
+    } else {
+      NSApp.activate(ignoringOtherApps: true)
+      popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+      popover.contentViewController?.view.window?.makeKey()
+    }
+  }
+  func show(_ page: Page) {
+    popover.performClose(nil)
+    open?(page)
+    NSApp.activate(ignoringOtherApps: true)
   }
 }
 
 struct QuickMenu: View {
   @ObservedObject var m: Model
-  @Environment(\.openWindow) var openWindow
+  let openMain: () -> Void
   var body: some View {
     VStack(alignment: .leading, spacing: 14) {
       HStack {
@@ -50,11 +91,16 @@ struct QuickMenu: View {
         Spacer()
         if m.privacy { Image(systemName: "lock.fill") }
         Button(m.t("Open app", "فتح التطبيق")) {
-          m.page = .meter
-          openWindow(id: "main")
-          NSApp.activate(ignoringOtherApps: true)
+          openMain()
         }
       }
+      HStack {
+        Text(
+          (m.measured == nil ? m.t("Manual", "يدوي") : m.t("Measured", "مقاس")) + " · "
+            + (m.reference.map(rate) ?? "—"))
+        Spacer()
+        Text(m.t("Trials", "المحاولات") + " · \(m.repeats)×")
+      }.font(.caption).foregroundStyle(.secondary)
       InputBox(m: m, compact: true)
       Divider()
       let speed = m.busy ? m.live?.average : m.winner?.mbps
@@ -62,6 +108,10 @@ struct QuickMenu: View {
         Text(rate(speed ?? 0)).font(.system(size: 24, weight: .bold, design: .rounded))
         Spacer()
         Text(mb(m.busy ? m.live?.bytes ?? 0 : m.winner?.bytes ?? 0)).font(.callout)
+      }
+      if !m.busy, let row = m.winner {
+        Text(decimal(row.percent) + "% · " + m.gradeName(row.grade ?? .verySlow)).foregroundStyle(
+          ocean)
       }
       if m.busy {
         Text(m.live?.host ?? "").lineLimit(1)
@@ -80,11 +130,15 @@ struct QuickMenu: View {
         Spacer()
         Button(m.t("Quit", "إنهاء")) { NSApp.terminate(nil) }.buttonStyle(.plain)
       }
-    }.frame(width: 340).padding(18)
+    }.frame(width: 350).padding(18).background(.background)
+      .environment(\.layoutDirection, m.arabic ? .rightToLeft : .leftToRight)
+      .fixedSize()
   }
 }
 
 struct MainWindow: View {
+  let status: StatusController
+  @Environment(\.openWindow) var openWindow
   @ObservedObject var m: Model
   @Environment(\.accessibilityReduceMotion) var reduced
   @Environment(\.colorScheme) var scheme
@@ -152,5 +206,11 @@ struct MainWindow: View {
       }.background(
         scheme == .dark ? Color(white: 0.105) : Color(red: 0.954, green: 0.963, blue: 0.975))
     }.frame(minWidth: 1000, minHeight: 700)
+      .onAppear {
+        status.install(m) { [openWindow, m] page in
+          m.page = page
+          openWindow(id: "main")
+        }
+      }
   }
 }

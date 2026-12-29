@@ -105,6 +105,7 @@ struct Preferences: View {
         }
         HStack {
           TextField(m.t("Direct reference URL", "رابط ملف مرجعي مباشر"), text: $m.referenceInput)
+            .disableAutocorrection(true)
             .environment(\.layoutDirection, .leftToRight).disabled(m.busy)
           if m.calibrating {
             Button(m.t("Stop", "إيقاف")) { m.stop() }

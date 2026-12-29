@@ -104,7 +104,7 @@ struct InputBox: View {
           Text(
             m.t(
               "≈ \(m.estimate) MB max  ·  \(m.mode.seconds)s per trial",
-              "حد تقريبي \(m.estimate) MB  ·  \(m.mode.seconds) ث للمحاولة"))
+              "نحو \(m.estimate) م.ب.  ·  \(m.mode.seconds) ث للمحاولة"))
         }
         Spacer()
         if compact {
