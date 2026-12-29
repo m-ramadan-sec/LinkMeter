@@ -108,7 +108,7 @@ public sealed partial class Shell : Window
         {
             var e = elements[i];
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = i == fill ? new GridLength(1, GridUnitType.Star) : GridLength.Auto });
-            if (i > 0) e.Margin = new Thickness(10, 0, 0, 0);
+            if (i > 0 && e.Margin == new Thickness(0)) e.Margin = new Thickness(10, 0, 0, 0);
             Grid.SetColumn(e, i);
             grid.Children.Add(e);
         }

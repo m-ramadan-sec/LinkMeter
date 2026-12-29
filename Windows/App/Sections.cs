@@ -40,8 +40,9 @@ public sealed partial class Shell
             label.TextTrimming = TextTrimming.CharacterEllipsis;
             var value = Txt(r.Problem != null ? m.Error(r.Problem) : Rate(r.Mbps), 14,
                 r.Problem != null ? Paint("#DB6153") : accent, true);
-            FrameworkElement content = Row(0, label, value);
-            if (!mini)
+            FrameworkElement content;
+            if (mini) content = Row(0, label, value);
+            else
             {
                 var grade = Txt(Grade(r.Grade), 13, r.Grade is "good" or "excellent" ? accent : Paint("#CB7923"), true);
                 grade.Width = 88;

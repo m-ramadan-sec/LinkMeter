@@ -29,7 +29,7 @@ internal static class Lifecycle
     {
         window.UpdateLayout();
         var image = new RenderTargetBitmap((int)window.ActualWidth, (int)window.ActualHeight, 96, 96, PixelFormats.Pbgra32);
-        image.Render(window);
+        image.Render((Visual)window.Content);
         var png = new PngBitmapEncoder();
         png.Frames.Add(BitmapFrame.Create(image));
         using var file = File.Create("dist/" + name + ".png");
