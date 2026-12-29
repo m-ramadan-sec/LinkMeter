@@ -11,6 +11,15 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         route = urlsplit(self.path).path.split("/")[1]
+        if self.headers.get("Cookie") or self.headers.get("Authorization"):
+            self.send_error(403)
+            return
+        if route == "cookie":
+            self.send_response(302)
+            self.send_header("Location", "/fast/file.bin")
+            self.send_header("Set-Cookie", "fixture=only; Path=/")
+            self.end_headers()
+            return
         if route in ("redirect", "loop", "unsafe"):
             self.send_response(302)
             self.send_header("Location", {"redirect": "/fast/file.bin", "loop": "/loop",

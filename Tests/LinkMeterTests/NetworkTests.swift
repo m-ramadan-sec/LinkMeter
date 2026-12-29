@@ -5,13 +5,24 @@ import XCTest
 #endif
 
 final class NetworkTests: XCTestCase {
-  private var server: Process!
-  private var port: String!
-  override func setUpWithError() throws {
+  // Routes carry no shared state. Starting Python once also avoids repeated
+  // toolchain startup delays on freshly provisioned macOS runners.
+  private static let server = Process()
+  private static var port = ""
+
+  override class func setUp() {
+    super.setUp()
+    do {
+      try startServer()
+    } catch {
+      XCTFail("Could not start the loopback fixture")
+    }
+  }
+
+  private static func startServer() throws {
     let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
       .deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent(
         "Scripts/fixture.py")
-    server = Process()
     server.executableURL = URL(fileURLWithPath: "/usr/bin/env")
     server.arguments = ["python3", file.path]
     let pipe = Pipe()
@@ -21,10 +32,16 @@ final class NetworkTests: XCTestCase {
       .trimmingCharacters(in: .whitespacesAndNewlines)
     XCTAssertNotNil(Int(port))
   }
-  override func tearDown() { if server.isRunning { server.terminate() } }
+  override class func tearDown() {
+    if server.isRunning {
+      server.terminate()
+      server.waitUntilExit()
+    }
+    super.tearDown()
+  }
   private func run(_ route: String, seconds: Double = 2, bytes: Int64 = 300000) async -> Reading {
     await Probe.run(
-      URL(string: "http://127.0.0.1:\(port!)/\(route)?signed=private")!,
+      URL(string: "http://127.0.0.1:\(Self.port)/\(route)?signed=private")!,
       limit: Limit(bytes: bytes, seconds: seconds))
   }
   func testRedirectAndRange() async {
@@ -35,6 +52,11 @@ final class NetworkTests: XCTestCase {
     XCTAssertEqual(r.size, 1_500_000_000)
     XCTAssertEqual(r.filename, "archive.bin")
     XCTAssertNotNil(r.timings.firstByte)
+  }
+  func testRedirectDoesNotCarryCookies() async {
+    let r = await run("cookie")
+    XCTAssertNil(r.problem)
+    XCTAssertEqual(r.bytes, 300000)
   }
   func testSmallFile() async {
     let r = await run("small")
