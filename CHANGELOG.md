@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.3.0](https://github.com/m-ramadan-sec/LinkMeter/releases/tag/v1.3.0) — 2026-12-29
+
+- Set a compact 900 × 660 dashboard on macOS and Windows and reduce quick panel padding.
+- Start with the link editor, collapse it after success and offer Edit links and New test alongside the result.
+- Keep fractional seconds on the macOS chart. Check compact settings and editing on Windows.
+
 ## [1.2.0](https://github.com/m-ramadan-sec/LinkMeter/releases/tag/v1.2.0) — 2026-12-29
 
 - Offer automatic connection estimates before the first test on macOS and Windows. Remember the user’s choice and refresh stale estimates on demand.

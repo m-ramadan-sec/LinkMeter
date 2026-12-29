@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://linkmeter.moramadan.com/sitemap.xml

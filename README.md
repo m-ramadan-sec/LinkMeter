@@ -8,21 +8,21 @@
   <img alt="macOS 13 and newer" src="https://img.shields.io/badge/macOS-13%2B-182e46">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-167e82"></a>
 </p>
-<p align="center"><a href="https://m-ramadan-sec.github.io/LinkMeter/">Website</a> · <a href="https://github.com/m-ramadan-sec/LinkMeter/releases/tag/v1.2.0">Download</a> · <a href="#local-demo">Local demo</a> · <a href="https://m-ramadan-sec.github.io/LinkMeter/ar.html">بالعربي</a></p>
+<p align="center"><a href="https://linkmeter.moramadan.com/">Website</a> · <a href="https://github.com/m-ramadan-sec/LinkMeter/releases/tag/v1.3.0">Download</a> · <a href="#local-demo">Local demo</a> · <a href="https://linkmeter.moramadan.com/ar.html">بالعربي</a></p>
 
 **Which mirror will finish first?** A game patch, Linux ISO, video archive or installer might be available from several servers. Paste the direct links and LinkMeter samples each one in sequence. See the estimated time and copy the fastest successful link. No account or proxy service is involved.
 
-[Download for Windows x64](https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.2.0/LinkMeter-1.2.0-Windows-x64.zip) · [Download for Mac](https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.2.0/LinkMeter-1.2.0-macOS.dmg) · [Checksums](https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.2.0/SHA256SUMS)
+[Download for Windows x64](https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.3.0/LinkMeter-1.3.0-Windows-x64.zip) · [Download for Mac](https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.3.0/LinkMeter-1.3.0-macOS.dmg) · [Checksums](https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.3.0/SHA256SUMS)
 
 ![LinkMeter comparing three local mirrors and estimating the time for a 12 GB file on macOS](docs/results.png)
 
-*The test above uses a local HTTP fixture with three paced responses and a 12 GB size override. At 19.60 Mbps the estimate is about 1 h 21 min. These controlled measurements describe this fixture only.*
+*The test above uses a local HTTP fixture with three paced responses and a 12 GB size override. At 20.59 Mbps the estimate is about 1 h 17 min. These controlled measurements describe this fixture only.*
 
 ## Install
 
 ### Windows x64
 
-Extract the **entire** [portable ZIP](https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.2.0/LinkMeter-1.2.0-Windows-x64.zip), then run `LinkMeter.exe`. Keep the adjacent files together. Includes the .NET 10 desktop runtime and `linkmeter-cli.exe`. No installer, elevation or login startup task. This package is unsigned and Windows may warn. Compare `Get-FileHash .\LinkMeter-1.2.0-Windows-x64.zip` in PowerShell with SHA256SUMS before opening. [Windows guide](Windows/README.md).
+Extract the **entire** [portable ZIP](https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.3.0/LinkMeter-1.3.0-Windows-x64.zip), then run `LinkMeter.exe`. Keep the adjacent files together. Includes the .NET 10 desktop runtime and `linkmeter-cli.exe`. No installer, elevation or login startup task. This package is unsigned and Windows may warn. Compare `Get-FileHash .\LinkMeter-1.3.0-Windows-x64.zip` in PowerShell with SHA256SUMS before opening. [Windows guide](Windows/README.md).
 
 ![Windows dashboard rendered during the automated Windows test](docs/windows.png)
 
@@ -30,8 +30,8 @@ Extract the **entire** [portable ZIP](https://github.com/m-ramadan-sec/LinkMeter
 
 The app and optional CLI are universal arm64 and x86_64 binaries.
 
-1. Download the [DMG](https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.2.0/LinkMeter-1.2.0-macOS.dmg) or [app ZIP](https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.2.0/LinkMeter-1.2.0-macOS.zip) and the [SHA256SUMS](https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.2.0/SHA256SUMS) file.
-2. Run `shasum -a 256 LinkMeter-1.2.0-macOS.dmg` in the download folder and compare the matching line. Substitute the ZIP filename if applicable.
+1. Download the [DMG](https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.3.0/LinkMeter-1.3.0-macOS.dmg) or [app ZIP](https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.3.0/LinkMeter-1.3.0-macOS.zip) and the [SHA256SUMS](https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.3.0/SHA256SUMS) file.
+2. Run `shasum -a 256 LinkMeter-1.3.0-macOS.dmg` in the download folder and compare the matching line. Substitute the ZIP filename if applicable.
 3. Open the image and drag LinkMeter to Applications, or extract the ZIP and move the app there.
 
 **Signing status** · These builds are ad-hoc signed, without a Developer ID or Apple notarization. Gatekeeper may prevent a downloaded copy from opening. You can [build from source](#build-from-source) with Xcode. Checksums verify file integrity against the published list.
@@ -125,7 +125,7 @@ For a separate local reference, use `http://127.0.0.1:18471/line/reference.bin` 
 
 ### CLI
 
-On Windows use the bundled `linkmeter-cli.exe`. For macOS download the [CLI ZIP](https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.2.0/LinkMeter-1.2.0-macOS-CLI.zip), or build with Swift. With the fixture still running, run the following in the extracted CLI folder.
+On Windows use the bundled `linkmeter-cli.exe`. For macOS download the [CLI ZIP](https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.3.0/LinkMeter-1.3.0-macOS-CLI.zip), or build with Swift. With the fixture still running, run the following in the extracted CLI folder.
 
 ```sh
 printf '%s\n' http://127.0.0.1:18471/redirect http://127.0.0.1:18471/ignore | ./linkmeter quick 30

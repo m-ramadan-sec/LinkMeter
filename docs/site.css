@@ -49,7 +49,7 @@ small a { color: var(--text) }
 button { color: var(--text); font: inherit; border: 1px solid transparent; background: transparent; border-radius: 20px; padding: 6px 14px; cursor: pointer }
 button:hover { border-color: var(--mint) }
 button[aria-pressed=true] { background: #ccfff416; color: var(--mint); border-color: #67e6d05c }
-.capture { display: grid; align-items: center; aspect-ratio: 2280/1880 }
+.capture { display: grid; align-items: center; aspect-ratio: 900/660 }
 .capture img { display: block; width: 100%; height: auto; aspect-ratio: auto; box-shadow: 0 24px 64px #0005; border-radius: 12px; outline: 1px solid #ffffff29 }
 figcaption { text-align: center; margin-top: 16px }
 .calc { background: linear-gradient(120deg,#102438,#0c2831); border: 1px solid var(--line); border-radius: 22px; padding: clamp(24px,4vw,60px); gap: 7% }
