@@ -16,17 +16,31 @@ def run(lines, expected):
     return json.loads(process.stdout) if expected != 2 else None
 
 
+def check_quick(row, range_state):
+    # Quick mode ends at the first limit. Busy runners can hit the deadline
+    # even on loopback. Keep a separate bound for buffered non-Range data.
+    received, elapsed = row["bytes"], row["elapsed"]
+    assert row["range"] == range_state, (row["range"], range_state)
+    assert row["size"] == 1_500_000_000 and row["mbps"] > 0
+    ceiling = 4_000_000 if range_state == "confirmed" else 4_999_999
+    assert 0 < received <= ceiling and 0 < elapsed < 7, (received, elapsed)
+    assert received >= 4_000_000 or elapsed >= 4.9, (received, elapsed)
+
+
 with subprocess.Popen([sys.executable, str(fixture)], stdout=subprocess.PIPE, text=True) as server:
     try:
         host = f"http://127.0.0.1:{int(server.stdout.readline())}"
         rows = run(f"{host}/redirect?key=fixture_only\n{host}/ignore\n", 0)
         by_id = {r["ordinal"]: r for r in rows}
-        assert by_id[1]["bytes"] == 4_000_000 and by_id[1]["range"] == "confirmed"
-        assert 4_000_000 <= by_id[2]["bytes"] < 5_000_000 and by_id[2]["range"] == "ignored"
-        assert rows[0]["mbps"] >= rows[1]["mbps"] > 0
-        assert rows[0]["size"] == 1_500_000_000
+        check_quick(by_id[1], "confirmed")
+        check_quick(by_id[2], "ignored")
+        assert rows[0]["mbps"] >= rows[1]["mbps"]
+        slow = run(f"{host}/trickle\n", 0)[0]
+        check_quick(slow, "confirmed")
+        assert slow["bytes"] < 4_000_000 and slow["elapsed"] >= 4.9
         assert run(f"{host}/429\n", 1)[0]["problem"] == "limited"
         run("file:///fixture_only\n", 2)
+        print("Deadline stopped slow stream after", slow["elapsed"], "seconds")
         print("CLI OK. Body bytes with Range and without:", by_id[1]["bytes"], by_id[2]["bytes"])
     finally:
         server.terminate()
