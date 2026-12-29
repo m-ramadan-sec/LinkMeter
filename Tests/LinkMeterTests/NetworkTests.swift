@@ -1,0 +1,83 @@
+import XCTest
+
+#if SWIFT_PACKAGE
+  @testable import LinkMeterCore
+#endif
+
+final class NetworkTests: XCTestCase {
+  private var server: Process!
+  private var port: String!
+  override func setUpWithError() throws {
+    let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent(
+        "Scripts/fixture.py")
+    server = Process()
+    server.executableURL = URL(fileURLWithPath: "/usr/bin/env")
+    server.arguments = ["python3", file.path]
+    let pipe = Pipe()
+    server.standardOutput = pipe
+    try server.run()
+    port = String(decoding: pipe.fileHandleForReading.availableData, as: UTF8.self)
+      .trimmingCharacters(in: .whitespacesAndNewlines)
+    XCTAssertNotNil(Int(port))
+  }
+  override func tearDown() { if server.isRunning { server.terminate() } }
+  private func run(_ route: String, seconds: Double = 2, bytes: Int64 = 300000) async -> Reading {
+    await Probe.run(
+      URL(string: "http://127.0.0.1:\(port!)/\(route)?signed=private")!,
+      limit: Limit(bytes: bytes, seconds: seconds))
+  }
+  func testRedirectAndRange() async {
+    let r = await run("redirect")
+    XCTAssertNil(r.problem)
+    XCTAssertEqual(r.range, .confirmed)
+    XCTAssertEqual(r.bytes, 300000)
+    XCTAssertEqual(r.size, 1_500_000_000)
+    XCTAssertEqual(r.filename, "archive.bin")
+    XCTAssertNotNil(r.timings.firstByte)
+  }
+  func testSmallFile() async {
+    let r = await run("small")
+    XCTAssertEqual(r.bytes, 10000)
+    XCTAssertNil(r.problem)
+  }
+  func testIgnoredRangeStopsEarly() async {
+    let r = await run("ignore")
+    XCTAssertEqual(r.range, .ignored)
+    XCTAssertGreaterThanOrEqual(r.bytes, 300000)
+    XCTAssertLessThan(r.bytes, 1_000_000)
+    XCTAssertNil(r.problem)
+  }
+  func testDeadlineAndRate() async {
+    let r = await run("trickle", seconds: 1.1, bytes: 15_000_000)
+    XCTAssertNil(r.problem)
+    XCTAssertLessThan(r.elapsed, 2)
+    XCTAssertGreaterThan(r.average, 0.4)
+    XCTAssertLessThan(r.average, 1.8)
+    XCTAssertGreaterThan(r.points.count, 1)
+    let wait = await run("wait", seconds: 0.25)
+    XCTAssertEqual(wait.problem, .timeout)
+  }
+  func testFailureClassification() async {
+    let cases: [String: Problem] = [
+      "401": .auth, "403": .forbidden, "410": .expired, "404": .http, "429": .limited,
+      "html": .html, "sniff": .html, "bad-range": .invalid, "loop": .redirect,
+    ]
+    for (route, expected) in cases {
+      let r = await run(route)
+      XCTAssertEqual(r.problem, expected, route)
+    }
+    for route in ["unsafe", "broken", "truncate"] {
+      let r = await run(route)
+      XCTAssertNotNil(r.problem, route)
+    }
+  }
+  func testCancellation() async throws {
+    let job = Task { await self.run("wait", seconds: 15) }
+    try await Task.sleep(nanoseconds: 120_000_000)
+    job.cancel()
+    let r = await job.value
+    XCTAssertEqual(r.problem, .cancelled)
+    XCTAssertLessThan(r.elapsed, 1)
+  }
+}
