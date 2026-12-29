@@ -26,18 +26,7 @@ public sealed class Chart : FrameworkElement
     {
         double w = ActualWidth, h = ActualHeight;
         dc.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, w, h));
-        if (Sample == null)
-        {
-            for (int i = 0; i < 23; i++)
-            {
-                var line = new PathGeometry();
-                var path = new PathFigure { StartPoint = new WPoint(0, h - i) };
-                path.Segments.Add(new BezierSegment(new(w * .52, h - 15), new(w * .69, i * 7 - 28), new(w, i * 4 + 12), true));
-                line.Figures.Add(path);
-                dc.DrawGeometry(null, new Pen(new SolidColorBrush(Color.FromArgb((byte)(180 - i * 5), 60, 228, 205)), 1.1), line);
-            }
-            return;
-        }
+        if (Sample == null) return;
         double max = Math.Max(1, Math.Max(Reference, Sample.Peak)) * 1.1;
         double Y(double v) => h - v / max * h;
         var grid = new Pen(new SolidColorBrush(Color.FromArgb(35, 220, 240, 255)), 1);

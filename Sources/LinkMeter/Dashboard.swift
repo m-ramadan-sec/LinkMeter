@@ -65,7 +65,7 @@ struct InputBox: View {
         if m.text.isEmpty {
           Text(
             m.t(
-              "Paste a direct link or drop several links to the same file, one per line",
+              "Paste or drop a direct download link here",
               "الصق أو اسحب روابط مباشرة، رابط واحد في كل سطر")
           ).foregroundStyle(.secondary).padding(.horizontal, 9).padding(.top, 7)
         }
@@ -73,7 +73,7 @@ struct InputBox: View {
           .scrollContentBackground(.hidden)
           .disableAutocorrection(true).environment(\.layoutDirection, .leftToRight)
           .padding(4).disabled(m.busy)
-      }.frame(height: compact ? 54 : 56)
+      }.frame(height: compact ? 54 : (m.results.isEmpty && !m.busy ? 104 : 60))
         .background(.secondary.opacity(0.055), in: RoundedRectangle(cornerRadius: 9))
         .overlay(
           RoundedRectangle(cornerRadius: 9).stroke(
@@ -287,58 +287,25 @@ struct Detail: View {
   }
 }
 
-struct Welcome: View {
-  @ObservedObject var m: Model
-  var body: some View {
-    ZStack(alignment: .leading) {
-      Canvas { context, size in
-        for i in 0..<24 {
-          let h = CGFloat(i)
-          var path = Path()
-          path.move(to: CGPoint(x: 0, y: 100 + h))
-          path.addCurve(
-            to: CGPoint(x: size.width, y: 15 + 3.6 * h),
-            control1: CGPoint(x: size.width * 0.62, y: 115 - h * 0.4),
-            control2: CGPoint(x: size.width * 0.73, y: -44 + 9 * h))
-          context.stroke(
-            path,
-            with: .linearGradient(
-              Gradient(colors: [aqua.opacity(0), aqua.opacity(0.08), aqua.opacity(0.65)]),
-              startPoint: CGPoint(x: size.width * 0.4, y: 0), endPoint: CGPoint(x: size.width, y: 0)
-            ), lineWidth: 1)
-        }
-      }.environment(\.layoutDirection, .leftToRight).scaleEffect(x: m.arabic ? -1 : 1, y: 1)
-      VStack(alignment: .leading, spacing: 10) {
-        Label(m.t("DIRECT DOWNLOADS", "تنزيل مباشر"), systemImage: "arrow.down.to.line")
-          .font(.caption.bold()).foregroundStyle(aqua)
-        Text(m.t("Find your fastest link", "اعرف أسرع رابط")).font(
-          .system(size: 26, weight: .bold, design: .rounded))
-        Text(
-          m.t(
-            "Test a single file or compare mirrors before downloading.",
-            "اختبر رابطًا أو قارن بين مصادر الملف نفسه قبل التنزيل.")
-        )
-        .foregroundStyle(.white.opacity(0.8))
-      }.padding(18).foregroundStyle(.white)
-    }.frame(height: 125)
-      .background(
-        LinearGradient(
-          colors: [ink, Color(red: 0.045, green: 0.22, blue: 0.31)], startPoint: .leading,
-          endPoint: .trailing)
-      )
-      .clipShape(RoundedRectangle(cornerRadius: 20))
-  }
-}
-
 struct Dashboard: View {
+  @State private var editingLinks = false
   @ObservedObject var m: Model
   var body: some View {
     VStack(spacing: 10) {
-      if !m.busy && m.results.isEmpty { Welcome(m: m) }
-      InputBox(m: m).panel(14)
+      if !m.busy && m.winner != nil && !editingLinks {
+        HStack {
+          Button(m.t("Edit links", "تعديل الروابط")) { editingLinks = true }
+          Button(m.t("New test", "اختبار جديد")) { m.clearSession() }
+          Spacer()
+          Text("≈ \(m.estimate) MB").font(.caption).foregroundStyle(.secondary)
+          RunButton(m: m)
+        }
+        if !m.notice.isEmpty { Text(m.notice).font(.callout) }
+      } else {
+        InputBox(m: m).panel(14)
+      }
       if let best = m.winner, !m.busy {
         HStack(spacing: 15) {
-          Image(systemName: "crown.fill").font(.title2).foregroundStyle(.orange)
           VStack(alignment: .leading, spacing: 4) {
             Text(
               (m.lines.count > 1 ? m.t("Fastest", "الأسرع") : m.t("Result", "النتيجة"))
@@ -389,13 +356,27 @@ struct Dashboard: View {
           }
         }.panel()
       } else if !m.busy {
-        Label(
-          m.t(
-            "Only a sample is requested. Small files may finish.",
-            "نطلب عيّنة فقط، وقد يكتمل تنزيل الملفات الصغيرة."), systemImage: "info.circle"
-        )
-        .font(.callout).foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 12) {
+          Label(
+            m.t(
+              "Compare the same file from different servers. Put each link on its own line.",
+              "لمقارنة نفس الملف من خوادم مختلفة، ضع كل رابط في سطر منفصل."),
+            systemImage: "list.number")
+          Label(
+            m.t(
+              "LinkMeter samples each file in turn. Small files may download completely.",
+              "يختبر التطبيق عيّنة من كل ملف بالتتابع. قد يكتمل تنزيل الملفات الصغيرة."),
+            systemImage: "arrow.down.circle")
+          Label(
+            m.t(
+              "Use Options to enter a file size for a time estimate.",
+              "أدخل حجم الملف من الخيارات لمعرفة وقت التنزيل المتوقع."), systemImage: "clock")
+        }.font(.callout).foregroundStyle(.secondary)
+          .frame(maxWidth: .infinity, alignment: .leading).padding(10)
       }
+    }
+    .onChange(of: m.busy) { running in
+      if running { editingLinks = false }
     }
   }
 }

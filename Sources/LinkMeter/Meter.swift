@@ -31,8 +31,8 @@ extension Grade {
 }
 extension View {
   func panel(_ padding: CGFloat = 12) -> some View {
-    self.padding(padding).background(.background, in: RoundedRectangle(cornerRadius: 16))
-      .overlay(RoundedRectangle(cornerRadius: 16).stroke(.primary.opacity(0.08)))
+    self.padding(padding).background(.background, in: RoundedRectangle(cornerRadius: 11))
+      .overlay(RoundedRectangle(cornerRadius: 11).stroke(.primary.opacity(0.08)))
   }
   func eyebrow() -> some View {
     self.font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary)
@@ -80,7 +80,7 @@ struct SpeedGraph: View {
         AxisGridLine().foregroundStyle(.white.opacity(0.07))
         AxisValueLabel {
           if let s = value.as(Double.self) {
-            Text(decimal(s, s < 1 ? 1 : 0) + "s").foregroundStyle(.white.opacity(0.7))
+            Text(decimal(s, s == s.rounded() ? 0 : 1) + "s").foregroundStyle(.white.opacity(0.7))
           }
         }
       }
@@ -126,9 +126,9 @@ struct Hero: View {
       HStack(spacing: 16) {
         VStack(alignment: .leading, spacing: 8) {
           HStack(spacing: 7) {
-            Circle().fill(aqua).frame(width: 7, height: 7)
-            Text(active ? m.t("LIVE SPEED", "السرعة الآن") : m.t("DOWNLOAD SPEED", "سرعة التنزيل"))
-              .font(.system(size: 11, weight: .bold)).tracking(m.arabic ? 0 : 1.1)
+            if active { Circle().fill(aqua).frame(width: 7, height: 7) }
+            Text(active ? m.t("Live speed", "السرعة الآن") : m.t("Download speed", "سرعة التنزيل"))
+              .font(.system(size: 13, weight: .semibold))
           }.foregroundStyle(aqua)
           HStack(alignment: .lastTextBaseline, spacing: 7) {
             Text(decimal(speed, 2)).font(.system(size: 44, weight: .semibold, design: .rounded))
@@ -178,7 +178,7 @@ struct Hero: View {
     .background(
       LinearGradient(
         colors: [ink, Color(red: 0.055, green: 0.207, blue: 0.29)], startPoint: .bottomLeading,
-        endPoint: .topTrailing), in: RoundedRectangle(cornerRadius: 20))
+        endPoint: .topTrailing), in: RoundedRectangle(cornerRadius: 12))
   }
   private func metric(_ label: String, _ value: String, _ icon: String) -> some View {
     VStack(alignment: .leading, spacing: 5) {

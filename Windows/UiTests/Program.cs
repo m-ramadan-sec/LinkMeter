@@ -112,6 +112,11 @@ internal static class Lifecycle
             m.Redraw();
             await Task.Delay(200);
             Render(window, "results");
+            var links = Find<TextBox>(window).Single(b => b.Name == "Links");
+            Check(!links.IsVisible, "collapse links after success");
+            Find<Button>(window).Single(b => b.Name == "EditLinks").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            window.UpdateLayout();
+            Check(links.IsVisible && links.Text == m.Links && m.Results.Count == 3, "edit preserves sources and results");
             window.Width = 900;
             window.Height = 660;
             m.Pref.Arabic = true;

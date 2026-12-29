@@ -116,7 +116,7 @@ public sealed partial class Shell : Window
     }
     private Border Card(UIElement body, Brush? background = null) => new()
     {
-        Background = background ?? card, CornerRadius = new CornerRadius(16),
+        Background = background ?? card, CornerRadius = new CornerRadius(11),
         Padding = new Thickness(mini ? 10 : 14), BorderThickness = new Thickness(1), BorderBrush = edge, Child = body
     };
     private Button Btn(string name, Action click, bool primary = false)

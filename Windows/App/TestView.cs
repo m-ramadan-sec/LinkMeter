@@ -17,7 +17,7 @@ public sealed partial class Shell
         var links = Field(T("Direct links, one per line", "روابط مباشرة، رابط في كل سطر"), m.Links);
         links.Name = "Links";
         links.AcceptsReturn = true;
-        links.Height = mini ? 60 : 69;
+        links.Height = mini ? 60 : 105;
         links.VerticalContentAlignment = VerticalAlignment.Top;
         links.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
         links.TextWrapping = TextWrapping.NoWrap;
@@ -63,11 +63,18 @@ public sealed partial class Shell
         linkBox.Children.Add(hint);
         var input = Card(Stack(Row(0, Txt(T("Download links", "روابط التنزيل"), 15, text, true), clear, paste),
             linkBox, Row(1, more, data, go), settings, notice));
-        var welcome = Card(Row(0, Stack(Txt(T("DIRECT DOWNLOADS", "تنزيل مباشر"), 12, Mint, true),
-            Txt(T("Find your fastest link", "اعرف أسرع رابط"), 25, Brushes.White, true),
-            Txt(T("Test a single file or compare mirrors before downloading.", "اختبر رابطًا أو قارن بين مصادر الملف نفسه قبل التنزيل."), 14, Brushes.LightSteelBlue)),
-            new Chart { Width = 165 }), Navy);
-        var tip = Txt(T("One direct URL per line. Small files may finish.", "رابط مباشر في كل سطر. قد يكتمل تنزيل الملفات الصغيرة."), 13, muted);
+        bool editingLinks = false;
+        var edit = Btn(T("Edit links", "تعديل الروابط"), () => { editingLinks = true; m.Refresh(); links.Focus(); });
+        edit.Name = "EditLinks";
+        var again = Btn(T("New test", "اختبار جديد"), () => { m.Size = ""; m.Edit(""); m.Redraw(); });
+        var rerun = Btn(T("Start test", "ابدأ القياس"), () => Start(), true);
+        var estimate = Txt("", 13, muted);
+        estimate.HorizontalAlignment = HorizontalAlignment.Right;
+        var summary = Row(2, edit, again, estimate, rerun);
+        var status = Txt("", 13, accent);
+        var tip = mini ? Txt(T("Small files may download completely.", "قد يكتمل تنزيل الملفات الصغيرة."), 13, muted) :
+            Txt(T("Compare the same file from different servers. Put each link on its own line.\n\nLinkMeter samples each file in turn. Small files may download completely.\n\nUse Options to enter a file size for a time estimate.",
+                "لمقارنة نفس الملف من خوادم مختلفة، ضع كل رابط في سطر منفصل.\n\nيختبر التطبيق عيّنة من كل ملف بالتتابع. قد يكتمل تنزيل الملفات الصغيرة.\n\nأدخل حجم الملف من الخيارات لمعرفة وقت التنزيل المتوقع."), 14, muted);
         var result = new StackPanel();
         var chart = new Chart();
         var headline = Txt("", 12, Mint, true);
@@ -98,7 +105,14 @@ public sealed partial class Shell
             notice.Text = m.Notice;
             notice.Visibility = m.Notice.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
             bool empty = !m.Busy && m.Results.Count == 0;
-            welcome.Visibility = empty && !mini ? Visibility.Visible : Visibility.Collapsed;
+            if (m.Busy || empty) editingLinks = false;
+            bool collapse = !mini && !m.Busy && m.Winner != null && !editingLinks;
+            input.Visibility = collapse ? Visibility.Collapsed : Visibility.Visible;
+            summary.Visibility = collapse ? Visibility.Visible : Visibility.Collapsed;
+            estimate.Text = data.Text;
+            rerun.Content = go.Content;
+            status.Text = m.Notice;
+            status.Visibility = collapse && m.Notice.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
             tip.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
             graph.Visibility = m.Busy || m.Winner != null ? Visibility.Visible : Visibility.Collapsed;
             var active = m.Results.FirstOrDefault(x => x.Row == (selected ?? m.Winner));
@@ -135,6 +149,6 @@ public sealed partial class Shell
             }
             if (shown > 0) result.Children.Add(Results(m.Ranked.Select(x => x.Row).ToList(), false));
         };
-        return Stack(welcome, input, best, graph, result, tip);
+        return Stack(input, summary, status, best, graph, result, tip);
     }
 }
