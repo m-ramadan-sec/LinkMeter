@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.4.0](https://github.com/m-ramadan-sec/LinkMeter/releases/tag/v1.4.0) — 2026-12-29
+
+- Create the macOS quick panel when opened and release it when closed. Keep the current test in the session.
+- Reuse parsed lines and write history once per batch. Skip unchanged Windows launch settings.
+- Reject desktop batches over 32 links or 128 KiB of text. Reject individual URLs over 16 KiB, including redirects, in both apps and CLIs.
+
 ## [1.3.0](https://github.com/m-ramadan-sec/LinkMeter/releases/tag/v1.3.0) — 2026-12-29
 
 - Set a compact 900 × 660 dashboard on macOS and Windows and reduce quick panel padding.
