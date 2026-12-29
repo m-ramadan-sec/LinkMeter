@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.4.1](https://github.com/m-ramadan-sec/LinkMeter/releases/tag/v1.4.1) — 2026-12-29
+
+- Use a shared link and speedometer icon for the Mac app, quick panel, Windows app and tray. The macOS menu bar uses a monochrome variant.
+
 ## [1.4.0](https://github.com/m-ramadan-sec/LinkMeter/releases/tag/v1.4.0) — 2026-12-29
 
 - Create the macOS quick panel when opened and release it when closed. Keep the current test in the session.

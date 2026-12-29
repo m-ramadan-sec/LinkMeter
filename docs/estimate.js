@@ -23,16 +23,6 @@ size.addEventListener('input', estimate);
 speed.addEventListener('input', estimate);
 estimate();
 
-const capture = document.querySelector('.capture');
-const switches = document.querySelectorAll('[data-screen]');
-for (const button of switches) {
-  button.addEventListener('click', () => {
-    for (const option of switches) option.setAttribute('aria-pressed', String(option === button));
-    capture.href = button.dataset.screen;
-    capture.querySelector('img').src = button.dataset.screen;
-  });
-}
-
 function showGuide() {
   if (location.hash === '#install') document.getElementById('install').open = true;
   if (location.hash === '#ar' && !arabic) location.replace('ar.html');
