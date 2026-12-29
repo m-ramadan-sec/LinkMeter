@@ -1,8 +1,12 @@
 # Contributing to LinkMeter
 
-Reproduce a bug with the loopback fixture if possible. Include the macOS version, architecture, mode, number of trials, HTTP status, Range behavior and expected result. Redact hostnames and filenames too. Never include a signed URL or a screen recording of real downloads. See [SECURITY.md](SECURITY.md) for confidential reports.
+Reproduce a bug with the loopback fixture if possible. Include the operating system version, architecture, mode, number of trials, HTTP status, Range behavior and expected result. Redact hostnames and filenames too. Never include a signed URL or a screen recording of real downloads. See [SECURITY.md](SECURITY.md) for confidential reports.
 
-## Working on a change
+## Windows changes
+
+Use the [.NET and Windows test instructions](Windows/README.md). Check the dashboard and tray in both languages. Exercise the packaged entry point only on an isolated test account. Keep the fixture tests independent of public services.
+
+## macOS changes
 
 1. Open `LinkMeter.xcodeproj` with a recent Xcode. The app targets macOS 13. The Swift package builds the core and CLI separately. Install Python 3 for local fixtures.
 2. Use a focused branch. Add a test for the behavior. If you add a core file, include it in the app, command and test targets in Xcode.

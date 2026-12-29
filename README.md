@@ -1,35 +1,50 @@
 <p align="center"><img src="docs/icon.png" width="104" alt=""></p>
 <h1 align="center">LinkMeter</h1>
-<p align="center">Compare direct download links from your Mac before committing to a large file.</p>
+<p align="center">Compare direct download links on Windows and macOS before downloading a large file.</p>
 <p align="center">
   <a href="https://github.com/m-ramadan-sec/LinkMeter/actions/workflows/ci.yml"><img alt="macOS builds and tests" src="https://github.com/m-ramadan-sec/LinkMeter/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/m-ramadan-sec/LinkMeter/actions/workflows/windows.yml"><img alt="Windows tests and packaging" src="https://github.com/m-ramadan-sec/LinkMeter/actions/workflows/windows.yml/badge.svg?branch=main"></a>
   <a href="https://github.com/m-ramadan-sec/LinkMeter/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/m-ramadan-sec/LinkMeter?color=167e82"></a>
   <img alt="macOS 13 and newer" src="https://img.shields.io/badge/macOS-13%2B-182e46">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-167e82"></a>
 </p>
-<p align="center"><a href="https://m-ramadan-sec.github.io/LinkMeter/">Website</a> · <a href="https://github.com/m-ramadan-sec/LinkMeter/releases/tag/v1.0.0">Download</a> · <a href="#local-demo">Local demo</a> · <a href="https://m-ramadan-sec.github.io/LinkMeter/#ar">بالعربي</a></p>
+<p align="center"><a href="https://m-ramadan-sec.github.io/LinkMeter/">Website</a> · <a href="https://github.com/m-ramadan-sec/LinkMeter/releases/tag/v1.1.0">Download</a> · <a href="#local-demo">Local demo</a> · <a href="https://m-ramadan-sec.github.io/LinkMeter/#ar">بالعربي</a></p>
 
-A mirror that works well for someone else can be slow on your route. Paste one URL per line and LinkMeter samples them **one at a time**, so they don't compete with one another. A crown marks the fastest successful median. The app never starts a full download on your behalf.
+**Which mirror will finish first?** A game patch, Linux ISO, video archive or installer might be available from several servers. Paste the direct links and LinkMeter samples each one in sequence. See the estimated time and copy the fastest successful link. No account or proxy service is involved.
 
-![LinkMeter measuring the second of three local mirrors with a separate reference and a live chart](docs/live.png)
+[Download for Windows x64](https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.1.0/LinkMeter-1.1.0-Windows-x64.zip) · [Download for Mac](https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.1.0/LinkMeter-1.1.0-macOS.dmg) · [Checksums](https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.1.0/SHA256SUMS)
 
-*Real macOS capture using the local fixture. All speeds in the screenshots describe controlled loopback transfers. They say nothing about an ISP or a public download service.*
+![LinkMeter comparing three local mirrors and estimating the time for a 12 GB file on macOS](docs/results.png)
+
+*The test above uses a local HTTP fixture with three paced responses and a 12 GB size override. At 19.60 Mbps the estimate is about 1 h 21 min. These controlled measurements describe this fixture only.*
 
 ## Install
 
-For **macOS 13 or newer**. The app and optional CLI are universal binaries containing arm64 and x86_64.
+### Windows x64
 
-1. Download the [DMG](https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.0.0/LinkMeter-1.0.0-macOS.dmg) or [app ZIP](https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.0.0/LinkMeter-1.0.0-macOS.zip) and the [SHA256SUMS](https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.0.0/SHA256SUMS) file.
-2. Run `shasum -a 256 LinkMeter-1.0.0-macOS.dmg` in the download folder and compare the matching line. Substitute the ZIP filename if applicable.
+Extract the **entire** [portable ZIP](https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.1.0/LinkMeter-1.1.0-Windows-x64.zip), then run `LinkMeter.exe`. Keep the adjacent files together. Includes the .NET 10 desktop runtime and `linkmeter-cli.exe`. No installer, elevation or login startup task. This package is unsigned and Windows may warn. Compare `Get-FileHash .\LinkMeter-1.1.0-Windows-x64.zip` in PowerShell with SHA256SUMS before opening. [Windows guide](Windows/README.md).
+
+![Windows dashboard rendered during the automated Windows test](docs/windows.png)
+
+### macOS 13+
+
+The app and optional CLI are universal arm64 and x86_64 binaries.
+
+1. Download the [DMG](https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.1.0/LinkMeter-1.1.0-macOS.dmg) or [app ZIP](https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.1.0/LinkMeter-1.1.0-macOS.zip) and the [SHA256SUMS](https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.1.0/SHA256SUMS) file.
+2. Run `shasum -a 256 LinkMeter-1.1.0-macOS.dmg` in the download folder and compare the matching line. Substitute the ZIP filename if applicable.
 3. Open the image and drag LinkMeter to Applications, or extract the ZIP and move the app there.
 
 **Signing status** · These builds are ad-hoc signed, without a Developer ID or Apple notarization. Gatekeeper may prevent a downloaded copy from opening. You can [build from source](#build-from-source) with Xcode. Checksums verify file integrity against the published list.
 
+## Choose how it opens
+
+The first launch shows the dashboard and icon. Subsequent launches default to the menu bar on macOS or notification area on Windows. In **Settings → On launch**, choose the icon alone, both the window and icon, or **Window only** to remove the icon. The icon needs a running process, but the dashboard is created on demand. Use **Quit** for a full exit. Windows may put the icon under hidden icons. Running LinkMeter again restores access. There is no automatic login launch.
+
 ## First test
 
-- Click the **speedometer** in the menu bar, or open the dashboard. Choose **Paste** to extract URLs from the clipboard on demand, type one per line, or drop links into the editor. Use direct HTTP(S) files you have permission to test. Prefer HTTPS.
-- Compare mirrors of the *same file*. Choose the mode, check the estimated sample size and start. Stop at any time. The dashboard also supports **1, 3 or 5 trials** per URL and a manual file size in decimal MB for all rows.
-- Select a result to inspect timing, file information and the rating. A number after a host identifies the original input line, even when two mirrors share a domain. **Share** copies CSV or exports CSV/JSON. **Compare** ranks saved measurements across sessions.
+- Click the menu bar speedometer or Windows tray icon, or open the dashboard. Choose **Paste** to extract URLs from the clipboard on demand, type one per line, or drop links into the editor. Use direct HTTP(S) files you have permission to test. Prefer HTTPS.
+- Compare mirrors of the *same file*. Choose the mode, check the estimated sample size and start. Stop at any time. Under **Options**, choose **1, 3 or 5 trials** per URL and a manual file size in decimal GB or MB for all rows. Store pages and game launchers with sign-in or DRM usually do not expose a suitable direct link.
+- Select a result to inspect timing, file information and the rating. A number after a host identifies the original input line, even when two mirrors share a domain. **Copy link** copies the complete winning URL, including any signed query. Copied results and the CSV/JSON exports omit paths and queries. **Compare** ranks saved measurements across sessions.
 - Switch between English and Arabic in Settings. The menu and main window share the same session. Only one batch can run at a time.
 
 | Mode | Body target per trial | Time limit |
@@ -40,7 +55,9 @@ For **macOS 13 or newer**. The app and optional CLI are universal binaries conta
 
 The first limit ends the sample. A small file can finish. For example, three Normal trials on two mirrors target at most about 90 MB in total. A final buffer can cross the target, especially if the server ignores Range. Received bytes count body chunks processed by the probe, including cancelled trials in the session total. They exclude headers, TLS, retransmissions and any additional traffic in flight. **The estimate is not a hard data cap.**
 
-![Results of three sequential loopback samples, with the fastest mirror highlighted](docs/results.png)
+### GitHub Actions
+
+[LinkMeter Download Report](https://github.com/m-ramadan-sec/linkmeter-action) checks an exported comparison offline. Use it to enforce a minimum speed for the fastest mirror in a test batch. The runner reads saved measurements and makes no requests to the links.
 
 ## Connection reference
 
@@ -58,7 +75,7 @@ Utilization equals the test rate divided by the selected reference, multiplied b
 | Median | Middle successful trial rate, or mean of the middle two. An error ends retries for that URL. Check successful and attempted counts. Failures alone get no grade. |
 | Graph | Roughly 200 ms intervals, including idle intervals. Hover to inspect. For repeated tests, the trace, stability and timings use the middle successful trial, upper middle for an even count. Peak uses the highest interval or overall average across successful trials. |
 | Stability | 100 × max(0, 1 − standard deviation / mean) for at least four intervals with a positive mean. A steady low rate can still score well. |
-| Timings | DNS, pre-TLS connection, TLS and request-to-first-response-byte times in ms for the final transaction, when URLSession provides them. A dash means unavailable. |
+| Timings | DNS, pre-TLS connection, TLS and request-to-first-response-byte times in ms for the final transaction, when available. Windows uses connection callbacks and first response reads. Proxy negotiation can be included. A dash means unavailable. |
 | Full download | Estimated file bits divided by the sampled rate. The manual size overrides the detected total. Conditions can change during a long download. |
 | Rating | Excellent ≥90%, Good ≥70%, Average ≥40%, Slow ≥15%, Very slow below 15% of the chosen reference. |
 | Possible cap | A hint for a measured reference, at least 4 seconds, under 55% utilization and at least 90% stability. Congestion or routing can produce the same pattern. |
@@ -81,7 +98,7 @@ Utilization equals the test rate divided by the selected reference, multiplied b
 
 ## Privacy and limits
 
-No account, backend, telemetry or third-party speed service. The app streams samples in memory. The requested hosts and redirects see normal network requests. History stores up to 300 measurements with hostnames on your Mac. Favorites are separate. Private mode prevents new history and favorite entries. Existing history can be cleared. Explicit exports include hosts, never paths, queries or filenames.
+No account, backend, telemetry or third-party speed service. The app streams samples in memory. The requested hosts and redirects see normal network requests. History stores up to 300 measurements with hostnames locally. Favorites are separate. Private mode prevents new history and favorite entries. Existing history can be cleared. Explicit exports include hosts, never paths, queries or filenames.
 
 Signed URLs work when the server permits a ranged GET with no extra credentials. Tests can consume a single-use link. The app rejects embedded login credentials, HTTPS downgrades, unsupported schemes and redirects beyond eight hops. HTML detection includes MIME and a small prefix check. A 403 can mean denial or expiry. Compressed responses, malformed ranges, login challenges and some dynamic download pages are unsuitable. Review [security and privacy](SECURITY.md) before using sensitive links.
 
@@ -99,7 +116,7 @@ For a separate local reference, use `http://127.0.0.1:18471/line/reference.bin` 
 
 ### CLI
 
-Download the [CLI ZIP](https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.0.0/LinkMeter-1.0.0-macOS-CLI.zip), or build with Swift. With the fixture still running, run the following in the extracted CLI folder.
+On Windows use the bundled `linkmeter-cli.exe`. For macOS download the [CLI ZIP](https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.1.0/LinkMeter-1.1.0-macOS-CLI.zip), or build with Swift. With the fixture still running, run the following in the extracted CLI folder.
 
 ```sh
 printf '%s\n' http://127.0.0.1:18471/redirect http://127.0.0.1:18471/ignore | ./linkmeter quick 30
@@ -109,7 +126,9 @@ The CLI reads URLs from standard input and outputs ranked JSON for one trial per
 
 ## Build from source
 
-Use a Mac with a recent Xcode and Python 3 for integration tests. This project uses Apple frameworks with no third-party runtime packages.
+For Windows, use the .NET 10 SDK and Python 3. Run `dotnet build Windows/App` and `dotnet run --project Windows/Tests` from the root. Run the WPF lifecycle suite on Windows with `dotnet run --project Windows/UiTests`. The [package script](Windows/Package.ps1) also launches an extracted build on a clean Windows runner.
+
+For macOS, use a recent Xcode and Python 3 for integration tests. The Mac app uses Apple frameworks without third-party runtime packages.
 
 ```sh
 git clone https://github.com/m-ramadan-sec/LinkMeter.git
@@ -124,6 +143,7 @@ Alternatively, open `LinkMeter.xcodeproj` and run the LinkMeter scheme. Swift Pa
 
 | Component | Responsibility |
 |---|---|
+| [Windows](Windows) | WPF dashboard and tray, .NET streaming core, CLI and Windows integration checks |
 | [Probe](Sources/LinkMeterCore/Probe.swift) | A serial delegate queue, streaming URLSession callbacks, monotonic timer, authentication policy and cancellation per trial |
 | [Measurement](Sources/LinkMeterCore/Measurement.swift) | URL validation, rate calculations, grading, ranking and export records |
 | [Model](Sources/LinkMeter/Model.swift) | Main-actor view model, sequential trials, reference state, local history and favorites |
