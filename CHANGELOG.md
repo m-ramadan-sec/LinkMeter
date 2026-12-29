@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/m-ramadan-sec/LinkMeter/releases/tag/v1.2.0) — 2026-12-29
+
+- Offer automatic connection estimates before the first test on macOS and Windows. Remember the user’s choice and refresh stale estimates on demand.
+- Use an independent 10 MB sample from OVHcloud and refuse redirects for this request. Keep custom and manual sources available.
+- Add an optional FAST.com browser comparison with a data-use warning.
+- Test reuse, cancellation, detected network changes, failed calibration and manual override against local fixtures on both platforms.
+
 ## [1.1.0](https://github.com/m-ramadan-sec/LinkMeter/releases/tag/v1.1.0) — 2026-12-29
 
 - Add a portable Windows x64 desktop app and CLI, with bilingual UI and a notification area panel.

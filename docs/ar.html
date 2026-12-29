@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="اعرف أسرع سيرفر لنفس الملف وقدّر وقت التنزيل من جهازك. تطبيق مجاني ومفتوح المصدر لويندوز وماك.">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>LinkMeter — قارن سرعة روابط التحميل على ويندوز وماك</title>
+  <link rel="icon" href="icon.png">
+  <link rel="alternate" hreflang="en" href="index.html">
+  <link rel="stylesheet" href="site.css">
+  <script src="estimate.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="ar.html" dir="ltr"><img src="icon.png" width="43" height="43" alt="">LinkMeter</a>
+    <nav aria-label="القائمة الرئيسية">
+      <a class="wide" href="#estimate">احسب وقت التنزيل</a>
+      <a class="wide" href="#guide">طريقة الاستخدام</a>
+      <a lang="en" href="index.html">English</a>
+      <a class="git" href="https://github.com/m-ramadan-sec/LinkMeter">GitHub ↗</a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero" id="ar">
+      <div class="lead">
+        <p class="tag"><i></i> مجاني ومفتوح المصدر <bdi>v1.2.0</bdi></p>
+        <h1>ملف واحد.<br>تلات روابط.<br><em>أنهي أسرع؟</em></h1>
+        <p>الصق الروابط المباشرة لنفس الملف. التطبيق بيجرّب عينة صغيرة من كل سيرفر، وبيحسب الوقت المتوقع لتنزيل الملف كامل، وبعدها تقدر تنسخ أسرع رابط.</p>
+        <div class="actions"><a class="button win" href="https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.2.0/LinkMeter-1.2.0-Windows-x64.zip">ويندوز x64<span aria-hidden="true">↓</span></a><a class="button mac" href="https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.2.0/LinkMeter-1.2.0-macOS.dmg">ماك 13+<span aria-hidden="true">↓</span></a></div>
+        <small>ويندوز بصيغة ZIP وماك بصيغة DMG &nbsp; <a href="https://github.com/m-ramadan-sec/LinkMeter/releases/tag/v1.2.0">كل الملفات وبصماتها</a></small>
+        <small>نسخة ويندوز غير موقّعة، ونسخة ماك بتوقيع محلي دون توثيق Apple. <a href="#install">طريقة التثبيت</a></small>
+      </div>
+      <figure>
+        <div class="switch">
+          <span>من داخل التطبيق</span>
+          <button type="button" data-screen="results.png" aria-pressed="true">macOS</button>
+          <button type="button" data-screen="windows-results.png" aria-pressed="false">Windows</button>
+          <button type="button" data-screen="compare-ar.png" aria-pressed="false">عربي</button>
+        </div>
+        <a class="capture" href="results.png"><img src="results.png" width="2280" height="1880" alt="افتح صورة كاملة لمقارنة روابط محلية من داخل التطبيق"></a>
+        <figcaption>تجربة محلية بالتتابع مع تحديد حجم الملف يدويًا بـ 12 جيجابايت</figcaption>
+      </figure>
+    </section>
+    <section class="calc" id="estimate">
+      <div>
+        <p class="tag">وقت التنزيل</p>
+        <h2>التحميل هياخد وقت قد إيه؟</h2>
+        <p>جرّب حجم الملف والسرعة اللي عندك. الحاسبة بتشتغل في الصفحة دي من غير تنزيل عينة، وبتفترض ثبات السرعة.</p>
+      </div>
+      <div class="fields">
+        <label>حجم الملف <bdi>GB</bdi><input id="size" type="number" min="0.001" max="1000000" step="any" value="12" dir="ltr"></label>
+        <label>السرعة <bdi>Mbps</bdi><input id="speed" type="number" min="0.01" max="1000000" step="any" value="19.6" dir="ltr"></label>
+        <output aria-live="polite" for="size speed">—</output>
+        <noscript>فعّل جافاسكريبت لتشغيل الحاسبة.</noscript>
+      </div>
+    </section>
+    <section class="guide" id="guide">
+      <div>
+        <p class="tag">من جهازك أنت</p>
+        <h2>قبل ما تبدأ التحميل</h2>
+        <p>جرّب الرابط من شريط القوائم على الماك أو من جنب الساعة على ويندوز. افتح النافذة الكاملة للرسم البياني والسجل وتصدير النتائج.</p>
+        <a href="https://github.com/m-ramadan-sec/LinkMeter#local-demo">جرّب المثال المحلي ↗</a>
+      </div>
+      <div>
+        <details open>
+          <summary>هيقيس سرعة الشبكة تلقائيًا؟</summary>
+          <p>أيوه. وافق مرة واحدة على عينة مستقلة من OVHcloud في فرنسا بحجم حوالي 10 ميجابايت أو 15 ثانية. ممكن يزيد الاستهلاك شوية. القياس بيتجدد عند أول اختبار بعد تغيّر الشبكة أو مرور 15 دقيقة. تقدر تختار السرعة اليدوية من الإعدادات.</p>
+          <p>التقدير بيعتمد على المسار للسيرفر، فممكن رابط أسرع يعدّي 100٪. للمقارنة تقدر تفتح FAST.com من الإعدادات، وده بيستهلك بيانات إضافية.</p>
+        </details>
+        <details>
+          <summary>إيه الروابط المدعومة؟</summary>
+          <p>استخدم روابط HTTP أو HTTPS مباشرة مسموح لك باختبارها لنفس نسخة الملف. صفحات تسجيل الدخول مش روابط ملفات. الوضع السريع بيستهدف 4 ميجابايت أو 5 ثواني لكل رابط. الملفات الصغيرة ممكن تكتمل.</p>
+        </details>
+        <details>
+          <summary>مين بيشوف الروابط؟</summary>
+          <p>الطلبات بتروح للسيرفرات اللي اخترتها وتحويلاتها. OVHcloud بيشوف عنوان الاتصال وقت القياس المرجعي من غير روابط ملفاتك. الوضع الخاص بيمنع إضافة نتائج للسجل. الموقع مفيهوش خانة روابط أو وسيط تنزيل أو تحليلات.</p>
+        </details>
+        <details id="install">
+          <summary>أثبّت التطبيق إزاي؟</summary>
+          <p>ويندوز x64 · فك ضغط الملف بالكامل وشغّل LinkMeter.exe. على الماك افتح ملف DMG واسحب التطبيق إلى Applications. ممكن النظام يمنع فتحه. راجع بصمات SHA-256 قبل التثبيت، أو ابنِ التطبيق من المصدر.</p>
+          <a href="https://github.com/m-ramadan-sec/LinkMeter#install">خطوات التحقق ↗</a>
+        </details>
+      </div>
+    </section>
+  </main>
+  <footer><span dir="ltr">LinkMeter · Mohamed Ramadan</span><nav><a href="https://github.com/m-ramadan-sec/LinkMeter/blob/main/SECURITY.md">الأمان</a><a href="https://github.com/m-ramadan-sec/LinkMeter/blob/main/LICENSE">MIT</a><a href="https://github.com/m-ramadan-sec/LinkMeter/releases/tag/v1.2.0">v1.2.0 ↗</a></nav></footer>
+</body>
+</html>

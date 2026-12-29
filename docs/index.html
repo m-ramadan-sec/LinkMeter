@@ -1,69 +1,90 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Compare download mirrors on Windows and macOS before downloading large files. Free, open source and available in English and Arabic.">
+  <meta name="description" content="Find the fastest mirror for your file. Test direct links on your device and estimate download time. Free for Windows and macOS.">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
-  <title>LinkMeter — Compare download mirrors on Windows and macOS</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>LinkMeter — Compare download links on Windows and macOS</title>
   <link rel="icon" href="icon.png">
+  <link rel="alternate" hreflang="ar" href="ar.html">
   <link rel="stylesheet" href="site.css">
+  <script src="estimate.js" defer></script>
 </head>
 <body>
   <header>
-    <a class="brand" href="./"><img src="icon.png" width="47" height="47" alt="">LinkMeter</a>
+    <a class="brand" href="index.html" dir="ltr"><img src="icon.png" width="43" height="43" alt="">LinkMeter</a>
     <nav aria-label="Main">
-      <a dir="rtl" lang="ar" href="#ar">بالعربي</a>
-      <a href="https://github.com/m-ramadan-sec/LinkMeter">GitHub ↗</a>
+      <a class="wide" href="#estimate">Time calculator</a>
+      <a class="wide" href="#guide">How it works</a>
+      <a lang="ar" href="ar.html">العربية</a>
+      <a class="git" href="https://github.com/m-ramadan-sec/LinkMeter">GitHub ↗</a>
     </nav>
   </header>
   <main>
-    <section class="hero">
-      <div>
-        <p class="kicker">WINDOWS x64 &nbsp; / &nbsp; macOS 13+</p>
-        <h1>Pick a mirror<br>before the<br><span>big download.</span></h1>
-        <p>Paste direct links to the same file. LinkMeter samples each one from your device and highlights the fastest result. Free and open source.</p>
-        <div class="actions">
-          <a class="primary" href="https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.1.0/LinkMeter-1.1.0-Windows-x64.zip">Windows x64 ↓</a>
-          <a class="primary" href="https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.1.0/LinkMeter-1.1.0-macOS.dmg">macOS ↓</a>
-        </div>
-        <small>v1.1.0 · <a href="https://github.com/m-ramadan-sec/LinkMeter/releases/tag/v1.1.0">All downloads, CLI &amp; checksums</a><br>
-          Windows · Extract the whole ZIP and run LinkMeter.exe. Unsigned.<br>
-          Mac · Apple Silicon and Intel. Ad-hoc signed, no notarization.<br>
-          Your system may block opening. <a href="https://github.com/m-ramadan-sec/LinkMeter#build-from-source">Build from source</a>
-        </small>
+    <section class="hero" id="ar">
+      <div class="lead">
+        <p class="tag"><i></i> FREE &amp; OPEN SOURCE <bdi>v1.2.0</bdi></p>
+        <h1>One file.<br>Three links.<br><em>Which is faster?</em></h1>
+        <p>Paste direct links to the same file. LinkMeter tries a small sample from each server, estimates the full download time and lets you copy the fastest link.</p>
+        <div class="actions"><a class="button win" href="https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.2.0/LinkMeter-1.2.0-Windows-x64.zip">Windows x64<span aria-hidden="true">↓</span></a><a class="button mac" href="https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.2.0/LinkMeter-1.2.0-macOS.dmg">macOS 13+<span aria-hidden="true">↓</span></a></div>
+        <small>Portable ZIP · Universal DMG &nbsp; <a href="https://github.com/m-ramadan-sec/LinkMeter/releases/tag/v1.2.0">CLI &amp; checksums</a></small>
+        <small>Unsigned on Windows. Mac builds use local signing without notarization. <a href="#install">Install guide</a></small>
       </div>
       <figure>
-        <a href="results.png" aria-label="View the full comparison screenshot"><img width="2280" height="1880" src="results.png" alt="LinkMeter ranks three local test downloads by speed and displays their estimated download times."></a>
-        <figcaption>Mac · Three local test transfers &nbsp; / &nbsp; <a href="windows.png">View Windows dashboard</a></figcaption>
+        <div class="switch">
+          <span>Inside LinkMeter</span>
+          <button type="button" data-screen="results.png" aria-pressed="true">macOS</button>
+          <button type="button" data-screen="windows-results.png" aria-pressed="false">Windows</button>
+          <button type="button" data-screen="compare-ar.png" aria-pressed="false">Arabic</button>
+        </div>
+        <a class="capture" href="results.png"><img src="results.png" width="2280" height="1880" alt="Open a full-size app capture of the controlled mirror test"></a>
+        <figcaption>Local test files · Sampled sequentially · 12 GB size override</figcaption>
       </figure>
     </section>
-    <section class="points" aria-label="How it works">
-      <article>
-        <h2>01 &nbsp; Start small</h2>
-        <p>Use the menu bar or system tray after your first launch. Choose Window only in Settings to remove the icon. Quick mode aims for 4 MB or 5 seconds per trial. Small files may finish and buffered data can exceed the target.</p>
-      </article>
-      <article>
-        <h2>02 &nbsp; Set a reference</h2>
-        <p>Enter a speed or approve a separate sample from a trusted URL. The percentage compares two rates. It can exceed 100% if your reference is slower.</p>
-      </article>
-      <article>
-        <h2>03 &nbsp; Keep control</h2>
-        <p>Private mode skips new history. The app contacts your chosen hosts and redirects directly. This site accepts no URLs and runs no speed tests or proxies.</p>
-      </article>
-    </section>
-    <section class="arabic" lang="ar" dir="rtl" id="ar">
-      <h2>اختار أسرع رابط من جهازك</h2>
-      <p>بعد أول تشغيل هتلاقي أيقونة التطبيق في شريط القوائم على الماك أو جنب الساعة على ويندوز. تقدر تخفيها من الإعدادات باختيار فتح النافذة فقط. الصق روابط مباشرة لنفس الملف، كل رابط في سطر. التطبيق بيختبر الروابط بالتتابع وبيوضّح أسرع نتيجة. تقدر تختار العربية من الإعدادات.</p>
-      <p>السرعة الافتراضية ٣٠ ميجابت في الثانية. عدّلها يدويًا أو قِس سرعة التنزيل من مصدر موثوق تختاره. القياس المرجعي بيستهدف عينة حوالي ١٥ ميجابايت بعد موافقتك وممكن يستهلك أكتر، وبيعكس سرعة الوصول للمصدر ده وقت الاختبار. الموقع للتعريف والتحميل فقط.</p>
-      <div class="actions">
-        <a class="primary" href="https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.1.0/LinkMeter-1.1.0-Windows-x64.zip">تحميل ويندوز x64 ↓</a>
-        <a class="primary" href="https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.1.0/LinkMeter-1.1.0-macOS.dmg">تحميل ماك ↓</a>
+    <section class="calc" id="estimate">
+      <div>
+        <p class="tag">DOWNLOAD TIME</p>
+        <h2>How long will it take?</h2>
+        <p>Try your own file size and speed. The calculator runs in this tab without downloading data. A steady rate is assumed.</p>
       </div>
-      <p>على ويندوز فك ضغط الملف بالكامل وشغّل <bdi>LinkMeter.exe</bdi>. نسخة ويندوز من غير توقيع، ونسخة ماك بتوقيع محلي من غير توثيق Apple. النظام ممكن يمنع فتح التطبيق. <a href="https://github.com/m-ramadan-sec/LinkMeter/releases/tag/v1.1.0">تفاصيل الإصدار وبصمات الملفات</a></p>
+      <div class="fields">
+        <label>File size <bdi>GB</bdi><input id="size" type="number" min="0.001" max="1000000" step="any" value="12" dir="ltr"></label>
+        <label>Speed <bdi>Mbps</bdi><input id="speed" type="number" min="0.01" max="1000000" step="any" value="19.6" dir="ltr"></label>
+        <output aria-live="polite" for="size speed">—</output>
+        <noscript>Enable JavaScript for the calculator.</noscript>
+      </div>
+    </section>
+    <section class="guide" id="guide">
+      <div>
+        <p class="tag">FROM YOUR DEVICE</p>
+        <h2>Before you download</h2>
+        <p>Use your menu bar or Windows tray for a quick check. Open the dashboard for live graphs, history and exports.</p>
+        <a href="https://github.com/m-ramadan-sec/LinkMeter#local-demo">Run the local demo ↗</a>
+      </div>
+      <div>
+        <details open>
+          <summary>Can it measure my connection automatically?</summary>
+          <p>Yes. Approve a separate sample from OVHcloud in France once. It targets 10 MB or 15 seconds before the first test. A later test refreshes it after a detected network change or 15 minutes. Extra traffic may apply. You can switch to manual speed in Settings.</p>
+          <p>The estimate depends on the route. A faster mirror can exceed 100%. For a second opinion, Settings can open FAST.com in your browser. It uses additional data.</p>
+        </details>
+        <details>
+          <summary>Which links work?</summary>
+          <p>Use direct HTTP or HTTPS links you have permission to test. Compare the same file version. A login page or a launcher often needs credentials the app does not have. Quick mode targets 4 MB or 5 seconds per link. Small files may finish.</p>
+        </details>
+        <details>
+          <summary>Who sees my links?</summary>
+          <p>Your chosen hosts and redirects receive normal requests. OVHcloud sees your IP during automatic calibration, without your mirror list. Private mode skips new history. This site has no URL field, proxy or analytics.</p>
+        </details>
+        <details id="install">
+          <summary>How do I install it?</summary>
+          <p>Windows x64 · Extract the entire ZIP and run LinkMeter.exe. Mac · Open the DMG and drag LinkMeter to Applications. The system may block opening. Check the SHA-256 list before installing or build from source.</p>
+          <a href="https://github.com/m-ramadan-sec/LinkMeter#install">Verification steps ↗</a>
+        </details>
+      </div>
     </section>
   </main>
-  <footer><span>LinkMeter · Mohamed Ramadan</span><a href="https://github.com/m-ramadan-sec/LinkMeter/blob/main/LICENSE">MIT License</a></footer>
+  <footer><span dir="ltr">LinkMeter · Mohamed Ramadan</span><nav><a href="https://github.com/m-ramadan-sec/LinkMeter/blob/main/SECURITY.md">Security</a><a href="https://github.com/m-ramadan-sec/LinkMeter/blob/main/LICENSE">MIT</a><a href="https://github.com/m-ramadan-sec/LinkMeter/releases/tag/v1.2.0">v1.2.0 ↗</a></nav></footer>
 </body>
 </html>

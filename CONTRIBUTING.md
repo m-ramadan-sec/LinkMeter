@@ -15,7 +15,10 @@ Use the [.NET and Windows test instructions](Windows/README.md). Check the dashb
 
 ```sh
 swift test
-xcrun swift-format lint --strict -r Sources Tests Scripts/Icon.swift Package.swift
+mkdir -p .work
+swiftc -swift-version 5 -target "$(uname -m)-apple-macos13.0" -parse-as-library Sources/LinkMeterCore/*.swift Sources/LinkMeter/Model.swift Sources/LinkMeter/Meter.swift Scripts/Calibration.swift -o .work/LinkMeterCalibrationChecks
+.work/LinkMeterCalibrationChecks
+xcrun swift-format lint --strict -r Sources Tests Scripts/Icon.swift Scripts/Calibration.swift Package.swift
 xcodebuild -project LinkMeter.xcodeproj -scheme LinkMeter -destination 'platform=macOS' test
 bash Scripts/package.sh
 python3 Scripts/smoke.py dist/linkmeter

@@ -8,11 +8,11 @@
   <img alt="macOS 13 and newer" src="https://img.shields.io/badge/macOS-13%2B-182e46">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-167e82"></a>
 </p>
-<p align="center"><a href="https://m-ramadan-sec.github.io/LinkMeter/">Website</a> · <a href="https://github.com/m-ramadan-sec/LinkMeter/releases/tag/v1.1.0">Download</a> · <a href="#local-demo">Local demo</a> · <a href="https://m-ramadan-sec.github.io/LinkMeter/#ar">بالعربي</a></p>
+<p align="center"><a href="https://m-ramadan-sec.github.io/LinkMeter/">Website</a> · <a href="https://github.com/m-ramadan-sec/LinkMeter/releases/tag/v1.2.0">Download</a> · <a href="#local-demo">Local demo</a> · <a href="https://m-ramadan-sec.github.io/LinkMeter/ar.html">بالعربي</a></p>
 
 **Which mirror will finish first?** A game patch, Linux ISO, video archive or installer might be available from several servers. Paste the direct links and LinkMeter samples each one in sequence. See the estimated time and copy the fastest successful link. No account or proxy service is involved.
 
-[Download for Windows x64](https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.1.0/LinkMeter-1.1.0-Windows-x64.zip) · [Download for Mac](https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.1.0/LinkMeter-1.1.0-macOS.dmg) · [Checksums](https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.1.0/SHA256SUMS)
+[Download for Windows x64](https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.2.0/LinkMeter-1.2.0-Windows-x64.zip) · [Download for Mac](https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.2.0/LinkMeter-1.2.0-macOS.dmg) · [Checksums](https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.2.0/SHA256SUMS)
 
 ![LinkMeter comparing three local mirrors and estimating the time for a 12 GB file on macOS](docs/results.png)
 
@@ -22,7 +22,7 @@
 
 ### Windows x64
 
-Extract the **entire** [portable ZIP](https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.1.0/LinkMeter-1.1.0-Windows-x64.zip), then run `LinkMeter.exe`. Keep the adjacent files together. Includes the .NET 10 desktop runtime and `linkmeter-cli.exe`. No installer, elevation or login startup task. This package is unsigned and Windows may warn. Compare `Get-FileHash .\LinkMeter-1.1.0-Windows-x64.zip` in PowerShell with SHA256SUMS before opening. [Windows guide](Windows/README.md).
+Extract the **entire** [portable ZIP](https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.2.0/LinkMeter-1.2.0-Windows-x64.zip), then run `LinkMeter.exe`. Keep the adjacent files together. Includes the .NET 10 desktop runtime and `linkmeter-cli.exe`. No installer, elevation or login startup task. This package is unsigned and Windows may warn. Compare `Get-FileHash .\LinkMeter-1.2.0-Windows-x64.zip` in PowerShell with SHA256SUMS before opening. [Windows guide](Windows/README.md).
 
 ![Windows dashboard rendered during the automated Windows test](docs/windows.png)
 
@@ -30,8 +30,8 @@ Extract the **entire** [portable ZIP](https://github.com/m-ramadan-sec/LinkMeter
 
 The app and optional CLI are universal arm64 and x86_64 binaries.
 
-1. Download the [DMG](https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.1.0/LinkMeter-1.1.0-macOS.dmg) or [app ZIP](https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.1.0/LinkMeter-1.1.0-macOS.zip) and the [SHA256SUMS](https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.1.0/SHA256SUMS) file.
-2. Run `shasum -a 256 LinkMeter-1.1.0-macOS.dmg` in the download folder and compare the matching line. Substitute the ZIP filename if applicable.
+1. Download the [DMG](https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.2.0/LinkMeter-1.2.0-macOS.dmg) or [app ZIP](https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.2.0/LinkMeter-1.2.0-macOS.zip) and the [SHA256SUMS](https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.2.0/SHA256SUMS) file.
+2. Run `shasum -a 256 LinkMeter-1.2.0-macOS.dmg` in the download folder and compare the matching line. Substitute the ZIP filename if applicable.
 3. Open the image and drag LinkMeter to Applications, or extract the ZIP and move the app there.
 
 **Signing status** · These builds are ad-hoc signed, without a Developer ID or Apple notarization. Gatekeeper may prevent a downloaded copy from opening. You can [build from source](#build-from-source) with Xcode. Checksums verify file integrity against the published list.
@@ -43,6 +43,7 @@ The first launch shows the dashboard and icon. Subsequent launches default to th
 ## First test
 
 - Click the menu bar speedometer or Windows tray icon, or open the dashboard. Choose **Paste** to extract URLs from the clipboard on demand, type one per line, or drop links into the editor. Use direct HTTP(S) files you have permission to test. Prefer HTTPS.
+- Choose **automatic speed** at the first test for a separate connection estimate. LinkMeter supplies the source. Choose manual to avoid any additional transfer. You can switch at any time in Settings between tests.
 - Compare mirrors of the *same file*. Choose the mode, check the estimated sample size and start. Stop at any time. Under **Options**, choose **1, 3 or 5 trials** per URL and a manual file size in decimal GB or MB for all rows. Store pages and game launchers with sign-in or DRM usually do not expose a suitable direct link.
 - Select a result to inspect timing, file information and the rating. A number after a host identifies the original input line, even when two mirrors share a domain. **Copy link** copies the complete winning URL, including any signed query. Copied results and the CSV/JSON exports omit paths and queries. **Compare** ranks saved measurements across sessions.
 - Switch between English and Arabic in Settings. The menu and main window share the same session. Only one batch can run at a time.
@@ -53,7 +54,7 @@ The first launch shows the dashboard and icon. Subsequent launches default to th
 | Normal, default | 15 MB | 15 s |
 | Accurate | 40 MB | 30 s |
 
-The first limit ends the sample. A small file can finish. For example, three Normal trials on two mirrors target at most about 90 MB in total. A final buffer can cross the target, especially if the server ignores Range. Received bytes count body chunks processed by the probe, including cancelled trials in the session total. They exclude headers, TLS, retransmissions and any additional traffic in flight. **The estimate is not a hard data cap.**
+The first limit ends the sample. A small file can finish. For example, three Normal trials on two mirrors target at most about 90 MB in total, plus 10 MB if a new automatic connection sample is due. A final buffer can cross the target, especially if the server ignores Range. Received bytes count body chunks processed by the probe, including cancelled trials in the session total. They exclude headers, TLS, retransmissions and any additional traffic in flight. **The estimate is not a hard data cap.**
 
 ### GitHub Actions
 
@@ -61,9 +62,17 @@ The first limit ends the sample. A small file can finish. For example, three Nor
 
 ## Connection reference
 
-The **30 Mbps** starting value is editable. For a measured comparison, choose **Settings → Connection reference**, enter a large direct file from a fast source you trust, and approve a separate Normal sample. This request goes to your reference endpoint and its redirects. Your mirror list is never sent as part of it.
+### Automatic
 
-A successful reference needs at least 500,000 bytes and 0.2 seconds. It applies only to subsequent tests in this session. **Use manual** switches back. An unsuccessful attempt leaves the previous reference in place.
+Approve the first-run prompt or select **Settings → Automatic speed**. On the next valid batch, LinkMeter samples the [OVHcloud bandwidth test file in Roubaix, France](https://lil1-rbx.speedtest.network.ovh.net/files/) before contacting the mirrors. It requests 10 MB, stops at 15 seconds if earlier and refuses automatic redirects. Normal protocol overhead and a final buffer can add traffic. OVHcloud sees the request and your IP. No download link, file name or measurement is sent to the provider.
+
+The choice persists. The sample stays in memory for up to 15 minutes and is reused for the entire batch. A detected network path change on macOS or address change on Windows clears the estimate and can interrupt an in-progress comparison. Detection can miss a network switch. The next test takes a fresh sample. Re-enable Automatic to force a refresh. No downloads occur while idle. A failed automatic sample stops the batch so that a manual value never silently replaces it.
+
+### Other ways to set the reference
+
+- **Manual** starts at 30 Mbps. Enter a positive rate and choose **Use manual** to disable automatic samples. The CLI uses a manual rate and never initiates an automatic transfer.
+- **Custom** accepts a direct file you trust in Settings. Approve a separate Normal sample from that source and its redirects. A successful custom sample switches off automatic mode and applies for this session. Samples need at least 500,000 bytes and 0.2 seconds, except that a complete 10 MB automatic sample can finish sooner.
+- **Compare on FAST.com** opens [Netflix’s speed test](https://fast.com/) after confirmation. The browser test starts immediately, makes its own network requests and can consume substantial data. Wait for it to finish. Enter the result manually if desired. LinkMeter neither imports its result nor sends it any mirror data.
 
 Utilization equals the test rate divided by the selected reference, multiplied by 100. A 24 Mbps transfer compared with 30 Mbps gives 80%. The reference itself can be limited by the remote host, Wi-Fi, VPN, route or competing traffic. It estimates throughput to one endpoint at one time. **It cannot establish the maximum capacity of your line.** A faster mirror can exceed 100%. Measure again after changing networks.
 
@@ -98,13 +107,13 @@ Utilization equals the test rate divided by the selected reference, multiplied b
 
 ## Privacy and limits
 
-No account, backend, telemetry or third-party speed service. The app streams samples in memory. The requested hosts and redirects see normal network requests. History stores up to 300 measurements with hostnames locally. Favorites are separate. Private mode prevents new history and favorite entries. Existing history can be cleared. Explicit exports include hosts, never paths, queries or filenames.
+No account, backend or application telemetry. Automatic speed and the external browser test are optional. The app streams samples in memory. The requested hosts and redirects see normal network requests. History stores up to 300 measurements with hostnames locally. Favorites are separate. Private mode prevents new history and favorite entries. Existing history can be cleared. Explicit exports include hosts, never paths, queries or filenames.
 
 Signed URLs work when the server permits a ranged GET with no extra credentials. Tests can consume a single-use link. The app rejects embedded login credentials, HTTPS downgrades, unsupported schemes and redirects beyond eight hops. HTML detection includes MIME and a small prefix check. A 403 can mean denial or expiry. Compressed responses, malformed ranges, login challenges and some dynamic download pages are unsuitable. Review [security and privacy](SECURITY.md) before using sensitive links.
 
 ## Local demo
 
-From a checkout with Python 3, run `python3 Scripts/fixture.py 18471`. The fixture listens on IPv4 loopback only. Paste these lines into the app and try Quick mode.
+Choose **Use manual** for a fully offline demo. From a checkout with Python 3, run `python3 Scripts/fixture.py 18471`. The fixture listens on IPv4 loopback only. Paste these lines into the app and try Quick mode.
 
 ```text
 http://127.0.0.1:18471/fast/archive.bin
@@ -116,7 +125,7 @@ For a separate local reference, use `http://127.0.0.1:18471/line/reference.bin` 
 
 ### CLI
 
-On Windows use the bundled `linkmeter-cli.exe`. For macOS download the [CLI ZIP](https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.1.0/LinkMeter-1.1.0-macOS-CLI.zip), or build with Swift. With the fixture still running, run the following in the extracted CLI folder.
+On Windows use the bundled `linkmeter-cli.exe`. For macOS download the [CLI ZIP](https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.2.0/LinkMeter-1.2.0-macOS-CLI.zip), or build with Swift. With the fixture still running, run the following in the extracted CLI folder.
 
 ```sh
 printf '%s\n' http://127.0.0.1:18471/redirect http://127.0.0.1:18471/ignore | ./linkmeter quick 30
