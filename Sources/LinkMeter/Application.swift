@@ -73,6 +73,40 @@ final class StatusController: NSObject, NSApplicationDelegate, NSWindowDelegate,
     }
   }
 
+  // A monochrome, optically simplified version for the 18-point menu bar.
+  private func menuIcon() -> NSImage {
+    let icon = NSImage(size: NSSize(width: 18, height: 18), flipped: false) { _ in
+      guard let context = NSGraphicsContext.current?.cgContext else { return false }
+      context.saveGState()
+      defer { context.restoreGState() }
+      context.translateBy(x: 9, y: 9)
+      context.rotate(by: .pi / 4)
+      context.setStrokeColor(NSColor.black.cgColor)
+      context.setLineWidth(2)
+      context.setLineCap(.round)
+      for _ in 0..<2 {
+        context.move(to: CGPoint(x: -1.6, y: 3.6))
+        context.addArc(
+          center: CGPoint(x: -3.9, y: 0), radius: 3.6, startAngle: .pi / 2,
+          endAngle: .pi * 1.5, clockwise: false)
+        context.addLine(to: CGPoint(x: -1.6, y: -3.6))
+        context.strokePath()
+        context.rotate(by: .pi)
+      }
+      context.setFillColor(NSColor.black.cgColor)
+      context.move(to: CGPoint(x: 5, y: 0))
+      context.addLine(to: CGPoint(x: -2.4, y: 1.5))
+      context.addArc(
+        center: CGPoint(x: -2.4, y: 0), radius: 1.5, startAngle: .pi / 2,
+        endAngle: .pi * 1.5, clockwise: false)
+      context.fillPath()
+      return true
+    }
+    icon.isTemplate = true
+    icon.accessibilityDescription = "LinkMeter"
+    return icon
+  }
+
   private func setIcon(visible: Bool) {
     if !visible {
       popover?.performClose(nil)
@@ -84,8 +118,7 @@ final class StatusController: NSObject, NSApplicationDelegate, NSWindowDelegate,
     guard item == nil else { return }
     let status = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     item = status
-    status.button?.image = NSImage(
-      systemSymbolName: "speedometer", accessibilityDescription: "LinkMeter")
+    status.button?.image = menuIcon()
     status.button?.toolTip = "LinkMeter"
     status.button?.target = self
     status.button?.action = #selector(toggle)
@@ -174,7 +207,7 @@ struct QuickMenu: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
       HStack {
-        Image(systemName: "speedometer").foregroundStyle(ocean)
+        Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 23, height: 23)
         Text("LinkMeter").font(.headline)
         Spacer()
         if m.privacy { Image(systemName: "lock.fill") }

@@ -240,7 +240,7 @@ struct About: View {
         Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 88, height: 88)
         VStack(alignment: .leading) {
           Text("LinkMeter").font(.largeTitle.bold())
-          Text("1.4.0  ·  Mohamed Ramadan  ·  MIT").foregroundStyle(.secondary)
+          Text("1.4.1  ·  Mohamed Ramadan  ·  MIT").foregroundStyle(.secondary)
         }
       }
       Text(m.t("How to read a test", "كيف تقرأ القياس")).font(.title2.bold())

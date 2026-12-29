@@ -8,8 +8,8 @@
 <key>CFBundleIconFile</key><string>LinkMeter.icns</string>
 <key>CFBundleName</key><string>LinkMeter</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.4.0</string>
-<key>CFBundleVersion</key><string>5</string>
+<key>CFBundleShortVersionString</key><string>1.4.1</string>
+<key>CFBundleVersion</key><string>6</string>
 <key>LSUIElement</key><true/>
 <key>LSMinimumSystemVersion</key><string>$(MACOSX_DEPLOYMENT_TARGET)</string>
 <key>NSHumanReadableCopyright</key><string>Copyright © 2026 Mohamed Ramadan</string>

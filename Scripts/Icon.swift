@@ -1,6 +1,6 @@
 import AppKit
 
-// Two offset folded strokes form an L and a descending M.
+// Draw a split chain link and a meter needle at each native backing scale.
 let root = URL(fileURLWithPath: "Assets/LinkMeter.iconset")
 try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
 func rgb(_ r: CGFloat, _ g: CGFloat, _ b: CGFloat) -> NSColor {
@@ -26,35 +26,52 @@ for side in [16, 32, 128, 256, 512] {
     rgb(10, 30, 52).setFill()
     tile.fill()
     NSGraphicsContext.restoreGraphicsState()
-    NSGradient(colors: [rgb(6, 15, 31), rgb(13, 31, 52), rgb(23, 55, 80)])!.draw(
+    NSGradient(colors: [rgb(6, 22, 38), rgb(16, 45, 66)])!.draw(
       in: tile, angle: 70)
     tile.lineWidth = 6
     NSColor.white.withAlphaComponent(0.2).setStroke()
     tile.stroke()
-    func facet(_ points: [(Int, Int)], _ colors: [NSColor], _ angle: CGFloat = 90) {
-      let path = NSBezierPath()
-      for (i, pair) in points.enumerated() {
-        let point = NSPoint(x: pair.0, y: 1024 - pair.1)
-        if i == 0 { path.move(to: point) } else { path.line(to: point) }
-      }
-      path.close()
-      NSGradient(colors: colors)!.draw(in: path, angle: angle)
+    let context = graphics.cgContext
+    context.translateBy(x: 512, y: 512)
+    context.rotate(by: .pi / 4)
+    let compact = n <= 32
+    // The broken link leaves a channel for the speedometer needle.
+    func half(_ color: NSColor) {
+      let arc = NSBezierPath()
+      arc.move(to: NSPoint(x: -63, y: 145))
+      arc.line(to: NSPoint(x: -183, y: 145))
+      arc.appendArc(
+        withCenter: NSPoint(x: -183, y: 0), radius: 145,
+        startAngle: 90, endAngle: 270)
+      arc.line(to: NSPoint(x: -63, y: -145))
+      arc.lineWidth = compact ? 98 : 92
+      arc.lineCapStyle = .round
+      color.setStroke()
+      arc.stroke()
     }
-    let cyan = rgb(56, 226, 241)
-    let mint = rgb(111, 255, 205)
-    let blue = rgb(51, 131, 255)
-    let ice = rgb(213, 255, 250)
-    facet([(268, 285), (389, 285), (323, 623), (182, 730)], [blue, cyan, ice], 72)
-    facet([(182, 730), (323, 623), (507, 623), (417, 730)], [rgb(34, 93, 210), cyan], -20)
-    facet(
-      [(365, 581), (422, 285), (534, 285), (575, 473), (493, 580), (474, 471), (452, 581)],
-      [blue, cyan], 84)
-    facet(
-      [(493, 580), (534, 285), (613, 441), (728, 285), (843, 285), (589, 602)], [cyan, mint, ice],
-      54)
-    facet(
-      [(728, 285), (843, 285), (776, 622), (829, 622), (679, 768), (587, 622), (652, 622)],
-      [blue, cyan, mint], 80)
+    let pearl = rgb(244, 249, 250)
+    let green = rgb(63, 229, 190)
+    half(green)
+    context.rotate(by: .pi)
+    half(pearl)
+    context.rotate(by: .pi)
+    let pointer = NSBezierPath()
+    pointer.move(to: NSPoint(x: -89, y: 65))
+    pointer.line(to: NSPoint(x: 207, y: 10))
+    pointer.curve(
+      to: NSPoint(x: 207, y: -10),
+      controlPoint1: NSPoint(x: 220, y: 8), controlPoint2: NSPoint(x: 220, y: -8))
+    pointer.line(to: NSPoint(x: -89, y: -65))
+    pointer.appendArc(
+      withCenter: NSPoint(x: -101, y: 0), radius: 66,
+      startAngle: -79.5, endAngle: -280.5, clockwise: true)
+    pointer.close()
+    if !compact {
+      pointer.appendOval(in: NSRect(x: -125, y: -24, width: 48, height: 48))
+      pointer.windingRule = .evenOdd
+    }
+    pearl.setFill()
+    pointer.fill()
     NSGraphicsContext.current = nil
     let suffix = scale == 2 ? "@2x" : ""
     try rep.representation(using: .png, properties: [:])!.write(
