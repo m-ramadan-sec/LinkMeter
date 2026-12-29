@@ -1,0 +1,562 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 46;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		075ABC5E9D45087FED4316A1 /* NetworkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 301C3D9B925FD202AE2CCFDD /* NetworkTests.swift */; };
+		09079AE5AC5D2A181C4784A9 /* Application.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66392425624D23A9CB3E6381 /* Application.swift */; };
+		0B0A91D338E371901452782E /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3EE2E1357AA020A905E97B13 /* Cocoa.framework */; };
+		0C431AD5D2447A44BCBBA5A9 /* Model.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4266B714CE0E4F3A39CB2CB /* Model.swift */; };
+		0F33587757F86F5FC7A1BE20 /* Dashboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69F764C94EEEDD68B7E6B6C3 /* Dashboard.swift */; };
+		1008AF59C8ADE8DE86747922 /* Probe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77DC2BEB2A9C018CF715E1FF /* Probe.swift */; };
+		227E9E5BC6511066A18DF630 /* Probe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77DC2BEB2A9C018CF715E1FF /* Probe.swift */; };
+		3CF1D7F34F09E4A9E7686891 /* Measurement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67941C513E8C1F11905CB371 /* Measurement.swift */; };
+		4B41431F1BD26FCAD7850354 /* Probe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77DC2BEB2A9C018CF715E1FF /* Probe.swift */; };
+		67139EA84D6AF53B7F7AFBA1 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3EE2E1357AA020A905E97B13 /* Cocoa.framework */; };
+		6B3A7C3BED22BEEDF342D70E /* Measurement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67941C513E8C1F11905CB371 /* Measurement.swift */; };
+		8DAF9C520C138177E21E50C5 /* LinkMeter.icns in Resources */ = {isa = PBXBuildFile; fileRef = F689B33E7A81A7A06141EAE6 /* LinkMeter.icns */; };
+		8FB47406E290BF6B276FB4AA /* Measurement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67941C513E8C1F11905CB371 /* Measurement.swift */; };
+		9300292D051FA1A627BC7666 /* Meter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9748782588000252D5B96497 /* Meter.swift */; };
+		B04E74B8D3928FF80AE71082 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3EE2E1357AA020A905E97B13 /* Cocoa.framework */; };
+		B81B9604E2E679AE56DC0EE3 /* Command.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E8AF4DA960A1A7CB92A8B81 /* Command.swift */; };
+		D74640CD1CDF4AAD2056B47A /* Sections.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D0102A276D20B1B01C5A7B0 /* Sections.swift */; };
+		DD8781B34A8474223F57131C /* MeasurementTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9740F81F6A2F720B671251B9 /* MeasurementTests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		185301CE59256DF2D0E69B46 /* LinkMeterTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LinkMeterTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		2D0102A276D20B1B01C5A7B0 /* Sections.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Sections.swift; sourceTree = "<group>"; };
+		301C3D9B925FD202AE2CCFDD /* NetworkTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NetworkTests.swift; sourceTree = "<group>"; };
+		3EE2E1357AA020A905E97B13 /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.0.sdk/System/Library/Frameworks/Cocoa.framework; sourceTree = DEVELOPER_DIR; };
+		53ABE6D05EB9578236FEB130 /* LinkMeter.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LinkMeter.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		66392425624D23A9CB3E6381 /* Application.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Application.swift; sourceTree = "<group>"; };
+		67941C513E8C1F11905CB371 /* Measurement.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Measurement.swift; sourceTree = "<group>"; };
+		69F764C94EEEDD68B7E6B6C3 /* Dashboard.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Dashboard.swift; sourceTree = "<group>"; };
+		77DC2BEB2A9C018CF715E1FF /* Probe.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Probe.swift; sourceTree = "<group>"; };
+		8E8AF4DA960A1A7CB92A8B81 /* Command.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Command.swift; sourceTree = "<group>"; };
+		9740F81F6A2F720B671251B9 /* MeasurementTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MeasurementTests.swift; sourceTree = "<group>"; };
+		9748782588000252D5B96497 /* Meter.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Meter.swift; sourceTree = "<group>"; };
+		9B6369B4A55D9EBBCEF0B1D5 /* linkmeter-cli */ = {isa = PBXFileReference; includeInIndex = 0; path = "linkmeter-cli"; sourceTree = BUILT_PRODUCTS_DIR; };
+		B4266B714CE0E4F3A39CB2CB /* Model.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Model.swift; sourceTree = "<group>"; };
+		C8DF9C327C7EF05E3F17C43A /* LinkMeter.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = LinkMeter.entitlements; sourceTree = "<group>"; };
+		CECE430ED59D61804E4F08E2 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		F689B33E7A81A7A06141EAE6 /* LinkMeter.icns */ = {isa = PBXFileReference; includeInIndex = 1; path = LinkMeter.icns; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		0D3974B569CA0614102F9CE0 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0B0A91D338E371901452782E /* Cocoa.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		39004DAB905C3EA0BB0AFC3B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B04E74B8D3928FF80AE71082 /* Cocoa.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5E4B6E7B0FF05631EDE8320D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				67139EA84D6AF53B7F7AFBA1 /* Cocoa.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		3373BCE3E61B14AFAF8CD6F0 /* OS X */ = {
+			isa = PBXGroup;
+			children = (
+				3EE2E1357AA020A905E97B13 /* Cocoa.framework */,
+			);
+			name = "OS X";
+			sourceTree = "<group>";
+		};
+		49DC13AD3693086DA722C6C8 /* LinkMeterCLI */ = {
+			isa = PBXGroup;
+			children = (
+				8E8AF4DA960A1A7CB92A8B81 /* Command.swift */,
+			);
+			name = LinkMeterCLI;
+			path = Sources/LinkMeterCLI;
+			sourceTree = "<group>";
+		};
+		5EF19BA1747AB3E5055611AD /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				53ABE6D05EB9578236FEB130 /* LinkMeter.app */,
+				9B6369B4A55D9EBBCEF0B1D5 /* linkmeter-cli */,
+				185301CE59256DF2D0E69B46 /* LinkMeterTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		7043A9A1E5E5420162905EDF /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				3373BCE3E61B14AFAF8CD6F0 /* OS X */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		AC6A204E8710D76E7375911F /* Assets */ = {
+			isa = PBXGroup;
+			children = (
+				CECE430ED59D61804E4F08E2 /* Info.plist */,
+				C8DF9C327C7EF05E3F17C43A /* LinkMeter.entitlements */,
+				F689B33E7A81A7A06141EAE6 /* LinkMeter.icns */,
+			);
+			name = Assets;
+			path = Assets;
+			sourceTree = "<group>";
+		};
+		B1D1D8261C808403C258C03F /* LinkMeterTests */ = {
+			isa = PBXGroup;
+			children = (
+				9740F81F6A2F720B671251B9 /* MeasurementTests.swift */,
+				301C3D9B925FD202AE2CCFDD /* NetworkTests.swift */,
+			);
+			name = LinkMeterTests;
+			path = Tests/LinkMeterTests;
+			sourceTree = "<group>";
+		};
+		BA4AC0CC187751EDD3492EF7 /* LinkMeterCore */ = {
+			isa = PBXGroup;
+			children = (
+				67941C513E8C1F11905CB371 /* Measurement.swift */,
+				77DC2BEB2A9C018CF715E1FF /* Probe.swift */,
+			);
+			name = LinkMeterCore;
+			path = Sources/LinkMeterCore;
+			sourceTree = "<group>";
+		};
+		D72A16328C789E111B9827AE = {
+			isa = PBXGroup;
+			children = (
+				5EF19BA1747AB3E5055611AD /* Products */,
+				7043A9A1E5E5420162905EDF /* Frameworks */,
+				BA4AC0CC187751EDD3492EF7 /* LinkMeterCore */,
+				EFF10D6414FECD0F212E9330 /* LinkMeter */,
+				49DC13AD3693086DA722C6C8 /* LinkMeterCLI */,
+				B1D1D8261C808403C258C03F /* LinkMeterTests */,
+				AC6A204E8710D76E7375911F /* Assets */,
+			);
+			sourceTree = "<group>";
+		};
+		EFF10D6414FECD0F212E9330 /* LinkMeter */ = {
+			isa = PBXGroup;
+			children = (
+				66392425624D23A9CB3E6381 /* Application.swift */,
+				69F764C94EEEDD68B7E6B6C3 /* Dashboard.swift */,
+				9748782588000252D5B96497 /* Meter.swift */,
+				B4266B714CE0E4F3A39CB2CB /* Model.swift */,
+				2D0102A276D20B1B01C5A7B0 /* Sections.swift */,
+			);
+			name = LinkMeter;
+			path = Sources/LinkMeter;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		3B2CA182AEFD05B12BF7A3E2 /* LinkMeterTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E77FEF1F0EFE027C6B802170 /* Build configuration list for PBXNativeTarget "LinkMeterTests" */;
+			buildPhases = (
+				06F9D50CFBB175CDD315615F /* Sources */,
+				0D3974B569CA0614102F9CE0 /* Frameworks */,
+				BA0DA9CC639A31ECC3188391 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = LinkMeterTests;
+			productName = LinkMeterTests;
+			productReference = 185301CE59256DF2D0E69B46 /* LinkMeterTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		64732C344367E3693962BAA7 /* LinkMeter */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 059BBA97EF79BD592F3AB42D /* Build configuration list for PBXNativeTarget "LinkMeter" */;
+			buildPhases = (
+				E71E699FC595920F468AEC64 /* Sources */,
+				5E4B6E7B0FF05631EDE8320D /* Frameworks */,
+				DC25E7DAB43D12EC6157F04A /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = LinkMeter;
+			productName = LinkMeter;
+			productReference = 53ABE6D05EB9578236FEB130 /* LinkMeter.app */;
+			productType = "com.apple.product-type.application";
+		};
+		B734156B5954D7778AC02A42 /* linkmeter-cli */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CBCACFDB948B9F56D44D5446 /* Build configuration list for PBXNativeTarget "linkmeter-cli" */;
+			buildPhases = (
+				6B9CC768F1F43705D5646A3B /* Sources */,
+				39004DAB905C3EA0BB0AFC3B /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "linkmeter-cli";
+			productName = "linkmeter-cli";
+			productReference = 9B6369B4A55D9EBBCEF0B1D5 /* linkmeter-cli */;
+			productType = "com.apple.product-type.tool";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		E6917F1E8660BD86C159264C /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = A86B690E64A45F9EE6F198C4 /* Build configuration list for PBXProject "LinkMeter" */;
+			compatibilityVersion = "Xcode 3.2";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = D72A16328C789E111B9827AE;
+			minimizedProjectReferenceProxies = 0;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 5EF19BA1747AB3E5055611AD /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				64732C344367E3693962BAA7 /* LinkMeter */,
+				B734156B5954D7778AC02A42 /* linkmeter-cli */,
+				3B2CA182AEFD05B12BF7A3E2 /* LinkMeterTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		BA0DA9CC639A31ECC3188391 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DC25E7DAB43D12EC6157F04A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8DAF9C520C138177E21E50C5 /* LinkMeter.icns in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		06F9D50CFBB175CDD315615F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3CF1D7F34F09E4A9E7686891 /* Measurement.swift in Sources */,
+				1008AF59C8ADE8DE86747922 /* Probe.swift in Sources */,
+				DD8781B34A8474223F57131C /* MeasurementTests.swift in Sources */,
+				075ABC5E9D45087FED4316A1 /* NetworkTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6B9CC768F1F43705D5646A3B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6B3A7C3BED22BEEDF342D70E /* Measurement.swift in Sources */,
+				4B41431F1BD26FCAD7850354 /* Probe.swift in Sources */,
+				B81B9604E2E679AE56DC0EE3 /* Command.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E71E699FC595920F468AEC64 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8FB47406E290BF6B276FB4AA /* Measurement.swift in Sources */,
+				227E9E5BC6511066A18DF630 /* Probe.swift in Sources */,
+				09079AE5AC5D2A181C4784A9 /* Application.swift in Sources */,
+				0F33587757F86F5FC7A1BE20 /* Dashboard.swift in Sources */,
+				9300292D051FA1A627BC7666 /* Meter.swift in Sources */,
+				0C431AD5D2447A44BCBBA5A9 /* Model.swift in Sources */,
+				D74640CD1CDF4AAD2056B47A /* Sections.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		399F3DACEF010606A1D249B2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		3ACE084E2E3BF3C8216A329F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Assets/LinkMeter.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = Assets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.m-ramadan-sec.LinkMeter";
+				SDKROOT = macosx;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		57B07C081C291985B0F97231 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Assets/LinkMeter.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = Assets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.m-ramadan-sec.LinkMeter";
+				SDKROOT = macosx;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		598D14F960DFB5C39D57FB2D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.m-ramadan-sec.linkmeter-cli";
+				SDKROOT = macosx;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		5D13251833818B23B5974974 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.m-ramadan-sec.LinkMeterTests";
+				SDKROOT = macosx;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		688EC19E27686A76B17575D8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.m-ramadan-sec.LinkMeterTests";
+				SDKROOT = macosx;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		A46B5276C6F1CDC07C943F6D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		CE75729B1A48FCBEB55E56C7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.m-ramadan-sec.linkmeter-cli";
+				SDKROOT = macosx;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		059BBA97EF79BD592F3AB42D /* Build configuration list for PBXNativeTarget "LinkMeter" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3ACE084E2E3BF3C8216A329F /* Release */,
+				57B07C081C291985B0F97231 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A86B690E64A45F9EE6F198C4 /* Build configuration list for PBXProject "LinkMeter" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				399F3DACEF010606A1D249B2 /* Debug */,
+				A46B5276C6F1CDC07C943F6D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		CBCACFDB948B9F56D44D5446 /* Build configuration list for PBXNativeTarget "linkmeter-cli" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CE75729B1A48FCBEB55E56C7 /* Release */,
+				598D14F960DFB5C39D57FB2D /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E77FEF1F0EFE027C6B802170 /* Build configuration list for PBXNativeTarget "LinkMeterTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5D13251833818B23B5974974 /* Release */,
+				688EC19E27686A76B17575D8 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = E6917F1E8660BD86C159264C /* Project object */;
+}
