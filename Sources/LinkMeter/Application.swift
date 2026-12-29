@@ -1,36 +1,43 @@
+import Combine
 import SwiftUI
 
 @main struct LinkMeterApp: App {
   @NSApplicationDelegateAdaptor(StatusController.self) private var status
-  private var model: Model { status.model }
+
   var body: some Scene {
     Settings { EmptyView() }
-      .commands {
-        CommandGroup(replacing: .appInfo) {
-          Button(model.t("About LinkMeter", "حول LinkMeter")) {
-            status.show(.about)
-          }
-        }
-        CommandGroup(replacing: .appSettings) {
-          Button(model.pageName(.settings)) { status.show(.settings) }.keyboardShortcut(",")
-        }
-        CommandMenu("LinkMeter") {
-          Button(model.t("Close dashboard", "إغلاق النافذة")) {
-            status.closeDashboard()
-          }.keyboardShortcut("w")
+      .commands { LinkCommands(status: status, model: status.model) }
+  }
+}
 
-          Button(model.t("Quick test", "قياس سريع")) { status.toggle() }
-            .keyboardShortcut("m", modifiers: [.command, .shift])
-          ForEach(Array(Page.allCases.enumerated()), id: \.offset) { i, p in
-            Button(model.pageName(p)) { status.show(p) }.keyboardShortcut(
-              KeyEquivalent(Character(String(i + 1))))
-          }
-          Button(model.t("Stop", "إيقاف")) { model.stop() }.keyboardShortcut(".").disabled(
-            !model.busy)
-          Button(model.t("Clear current test", "مسح القياس الحالي")) { model.clearSession() }
-            .keyboardShortcut("k").disabled(model.busy)
-        }
+private struct LinkCommands: Commands {
+  let status: StatusController
+  @ObservedObject var model: Model
+  var body: some Commands {
+    CommandGroup(replacing: .appInfo) {
+      Button(model.t("About LinkMeter", "حول LinkMeter")) {
+        status.show(.about)
       }
+    }
+    CommandGroup(replacing: .appSettings) {
+      Button(model.pageName(.settings)) { status.show(.settings) }.keyboardShortcut(",")
+    }
+    CommandMenu("LinkMeter") {
+      Button(model.t("Close dashboard", "إغلاق النافذة")) {
+        status.closeDashboard()
+      }.keyboardShortcut("w")
+
+      Button(model.t("Quick test", "قياس سريع")) { status.toggle() }
+        .keyboardShortcut("m", modifiers: [.command, .shift]).disabled(model.launch == .window)
+      ForEach(Array(Page.allCases.enumerated()), id: \.offset) { i, p in
+        Button(model.pageName(p)) { status.show(p) }.keyboardShortcut(
+          KeyEquivalent(Character(String(i + 1))))
+      }
+      Button(model.t("Stop", "إيقاف")) { model.stop() }.keyboardShortcut(".").disabled(
+        !model.busy)
+      Button(model.t("Clear current test", "مسح القياس الحالي")) { model.clearSession() }
+        .keyboardShortcut("k").disabled(model.busy)
+    }
   }
 }
 
@@ -39,10 +46,30 @@ import SwiftUI
   private let popover = NSPopover()
   let model = Model()
   private var dashboard: NSWindow?
+  private var preference: AnyCancellable?
 
   func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 
   func applicationDidFinishLaunching(_ notification: Notification) {
+    preference = model.$launch.sink { [weak self] mode in
+      self?.setIcon(visible: mode != .window)
+    }
+    let defaults = UserDefaults.standard
+    if !defaults.bool(forKey: "introducedMenu") || model.launch != .menu {
+      show(.meter)
+      defaults.set(true, forKey: "introducedMenu")
+    }
+  }
+
+  private func setIcon(visible: Bool) {
+    if !visible {
+      popover.performClose(nil)
+      if let item { NSStatusBar.system.removeStatusItem(item) }
+      item = nil
+      popover.contentViewController = nil
+      return
+    }
+    guard item == nil else { return }
     let status = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     item = status
     status.button?.image = NSImage(
@@ -58,12 +85,11 @@ import SwiftUI
       })
     controller.sizingOptions = [.preferredContentSize]
     popover.contentViewController = controller
-    if !model.menuOnly { show(.meter) }
   }
 
   func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool
   {
-    if dashboard == nil && model.menuOnly {
+    if dashboard == nil && model.launch == .menu {
       if !popover.isShown { toggle() }
     } else {
       show(model.page)
@@ -74,7 +100,7 @@ import SwiftUI
   func windowWillClose(_ notification: Notification) {
     guard let closing = notification.object as? NSWindow, closing === dashboard else { return }
     dashboard = nil
-    if model.menuOnly { NSApp.setActivationPolicy(.accessory) }
+    if model.launch == .menu { NSApp.setActivationPolicy(.accessory) }
   }
 
   func closeDashboard() { dashboard?.close() }
