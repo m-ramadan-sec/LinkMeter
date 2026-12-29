@@ -54,8 +54,15 @@ public sealed partial class Shell
         });
         var data = Txt("", 13, muted);
         var notice = Txt("", 13, accent);
+        var linkBox = new Grid();
+        linkBox.Children.Add(links);
+        var hint = Txt(T("Paste or drop direct links, one per line", "الصق رابطًا مباشرًا في كل سطر"), 14, muted);
+        hint.Margin = new Thickness(12, 9, 12, 0);
+        hint.VerticalAlignment = VerticalAlignment.Top;
+        hint.IsHitTestVisible = false;
+        linkBox.Children.Add(hint);
         var input = Card(Stack(Row(0, Txt(T("Download links", "روابط التنزيل"), 15, text, true), clear, paste),
-            links, Row(1, more, data, go), settings, notice));
+            linkBox, Row(1, more, data, go), settings, notice));
         var welcome = Card(Row(0, Stack(Txt(T("DIRECT DOWNLOADS", "تنزيل مباشر"), 12, Mint, true),
             Txt(T("Find your fastest link", "اعرف أسرع رابط"), 30, Brushes.White, true),
             Txt(T("Test a single file or compare mirrors before downloading.", "اختبر رابطًا أو قارن بين مصادر الملف نفسه قبل التنزيل."), 14, Brushes.LightSteelBlue)),
@@ -78,6 +85,7 @@ public sealed partial class Shell
             editing = true;
             if (links.Text != m.Links) links.Text = m.Links;
             editing = false;
+            hint.Visibility = links.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
             clear.Visibility = links.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
             links.IsReadOnly = m.Busy;
             paste.IsEnabled = clear.IsEnabled = settings.IsEnabled = !m.Busy;

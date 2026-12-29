@@ -50,7 +50,7 @@ public sealed class Chart : FrameworkElement
         var plot = new StreamGeometry();
         using (var context = plot.Open())
         {
-            context.BeginFigure(new(XY(data[0]).X, h), true, true);
+            context.BeginFigure(new(XY(data[0]).X, h), true, false);
             context.LineTo(XY(data[0]), false, false);
             foreach (var dot in data) context.LineTo(XY(dot), true, true);
             context.LineTo(new(XY(data[^1]).X, h), false, false);

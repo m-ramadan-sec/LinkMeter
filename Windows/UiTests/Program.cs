@@ -28,8 +28,10 @@ internal static class Lifecycle
     private static void Render(Window window, string name)
     {
         window.UpdateLayout();
-        var image = new RenderTargetBitmap((int)window.ActualWidth, (int)window.ActualHeight, 96, 96, PixelFormats.Pbgra32);
-        image.Render((Visual)window.Content);
+        var client = (FrameworkElement)window.Content;
+        var image = new RenderTargetBitmap((int)client.ActualWidth, (int)client.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+        // Capture the complete WPF root so RTL layout is resolved in window coordinates.
+        image.Render(window);
         var png = new PngBitmapEncoder();
         png.Frames.Add(BitmapFrame.Create(image));
         using var file = File.Create("dist/" + name + ".png");

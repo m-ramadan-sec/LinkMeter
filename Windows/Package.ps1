@@ -29,4 +29,4 @@ try {
     if (!$process.HasExited) { $process.Kill() }
 }
 $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
-"$hash  $(Split-Path $zip -Leaf)" | Set-Content dist/windows.sha256 -Encoding ascii
+"$hash  $(Split-Path $zip -Leaf)`n" | Set-Content dist/windows.sha256 -Encoding ascii -NoNewline

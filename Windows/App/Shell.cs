@@ -147,7 +147,7 @@ public sealed partial class Shell : Window
     {
         FlowDirection = m.Pref.Arabic ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
         update = null;
-        var brand = Row(1, new Image { Source = Icon, Height = 36, Width = 36,
+        var brand = Row(1, new Image { Source = BitmapFrame.Create(new Uri("pack://application:,,,/LinkMeter;component/LinkMeter.ico")).Decoder!.Frames.Last(), Height = 36, Width = 36,
             FlowDirection = FlowDirection.LeftToRight }, Txt("LinkMeter", 20, text, true));
         var used = Txt("", 13, muted, true);
         var privacy = new CheckBox { Content = T("Private", "خاص"), Foreground = text, IsChecked = m.Pref.Private,
