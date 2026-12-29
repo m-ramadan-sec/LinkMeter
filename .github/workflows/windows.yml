@@ -24,3 +24,17 @@ jobs:
           dotnet publish Windows/Cli -c Release -r win-x64 --self-contained false -o dist/cli
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python Scripts/smoke.py dist/cli/linkmeter-cli.exe
+      - name: Exercise dashboard and notification panel
+        run: dotnet run --project Windows/UiTests -c Release
+      - name: Package and test extracted x64 binaries
+        run: ./Windows/Package.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: Windows-x64
+          path: |
+            dist/*.png
+            dist/*.zip
+            dist/windows.sha256
+          compression-level: 0
+          if-no-files-found: error

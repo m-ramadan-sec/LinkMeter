@@ -1,0 +1,127 @@
+using Page = LinkMeter.Page;
+using System.Diagnostics;
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using LinkMeter;
+
+internal static class Lifecycle
+{
+    private static void Check(bool ok, string label)
+    {
+        if (!ok) throw new InvalidOperationException(label);
+        Console.WriteLine("PASS " + label);
+    }
+
+    private static IEnumerable<T> Find<T>(DependencyObject parent) where T : DependencyObject
+    {
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var x = VisualTreeHelper.GetChild(parent, i);
+            if (x is T item) yield return item;
+            foreach (var child in Find<T>(x)) yield return child;
+        }
+    }
+
+    private static void Render(Window window, string name)
+    {
+        window.UpdateLayout();
+        var image = new RenderTargetBitmap((int)window.ActualWidth, (int)window.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+        image.Render(window);
+        var png = new PngBitmapEncoder();
+        png.Frames.Add(BitmapFrame.Create(image));
+        using var file = File.Create("dist/" + name + ".png");
+        png.Save(file);
+        Check(file.Length > 5000, "Rendered " + name);
+    }
+
+    [STAThread]
+    public static int Main()
+    {
+        Directory.CreateDirectory("dist");
+        var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        app.Startup += async (_, _) =>
+        {
+            try { await Exercise(); app.Shutdown(0); }
+            catch (Exception error) { Console.Error.WriteLine(error); app.Shutdown(1); }
+        };
+        return app.Run();
+    }
+
+    private static async Task Exercise()
+    {
+        using var server = Process.Start(new ProcessStartInfo("python", "Scripts/fixture.py")
+        { RedirectStandardOutput = true, UseShellExecute = false })!;
+        try
+        {
+            var port = int.Parse((await server.StandardOutput.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(8)))!);
+            var file = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "prefs.json");
+            var m = new Session(file);
+            using var desktop = new Desktop(m);
+            desktop.LaunchApp();
+            await Task.Delay(300);
+            var window = desktop.Dashboard!;
+            Check(window.IsVisible && desktop.IconVisible, "first launch");
+            Render(window, "home");
+            window.Navigate(Page.Settings);
+            m.StartMode(Launch.Window);
+            Check(!desktop.IconVisible, "remove tray icon");
+            m.StartMode(Launch.Both);
+            Check(desktop.IconVisible, "restore tray icon");
+            m.StartMode(Launch.Tray);
+            window.Close();
+            desktop.LaunchApp();
+            Check(desktop.Dashboard == null && desktop.IconVisible, "tray without window");
+            desktop.Toggle();
+            await Task.Delay(100);
+            var panel = desktop.Quick!;
+            Check(panel.IsVisible, "quick panel");
+            var input = Find<TextBox>(panel).Single(b => b.Name == "Links");
+            m.Pref.Private = true;
+            m.Pref.ModeIndex = 0;
+            input.Text = $"http://127.0.0.1:{port}/fast?marker=fixture_only";
+            Find<Button>(panel).Single(b => b.Name == "Run").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Check(m.Busy, "button starts a test");
+            for (int i = 0; i < 100 && m.Busy; ++i) await Task.Delay(100);
+            Check(m.Winner?.Mbps > 0 && m.Pref.History.Count == 0 && m.WinningLink == input.Text, "private quick result");
+            m.Edit("");
+            Check(m.WinningLink == null, "stale link removed");
+            desktop.Show();
+            window = desktop.Dashboard!;
+            m.Pref.Private = false;
+            m.ReferenceInput = $"http://127.0.0.1:{port}/line";
+            await m.Run(true);
+            Check(m.Reference != null, "reference accepted");
+            m.Ingest($"http://127.0.0.1:{port}/fast/archive.bin\nhttp://localhost:{port}/medium/archive.bin\nhttp://127.0.0.1:{port}/429");
+            m.Size = "12";
+            await m.Run();
+            Check(m.Results.Count == 3 && m.Winner != null && m.Winner.Size == 12000000000 &&
+                m.Results.Last().Row.Problem == "limited", "ranking, file size and 429");
+            m.Redraw();
+            await Task.Delay(200);
+            Render(window, "results");
+            m.Pref.Arabic = true;
+            m.Redraw();
+            Check(window.FlowDirection == FlowDirection.RightToLeft, "Arabic");
+            foreach (var page in Enum.GetValues<Page>())
+            {
+                window.Navigate(page);
+                window.UpdateLayout();
+                if (page == Page.Compare) Render(window, "compare-ar");
+            }
+            m.Edit($"http://127.0.0.1:{port}/wait");
+            var active = m.Run();
+            await Task.Delay(100);
+            m.Cancel();
+            await active;
+            Check(!m.Busy && m.Results.Count == 0 && m.Winner == null, "cancel");
+            var restored = new Session(file);
+            Check(restored.Pref.History.Count == 3 && restored.Pref.Start == Launch.Tray &&
+                !File.ReadAllText(file).Contains("fixture_only") && !File.ReadAllText(file).Contains("http://"), "redacted history");
+            File.Delete(file);
+        }
+        finally { if (!server.HasExited) server.Kill(); }
+    }
+}

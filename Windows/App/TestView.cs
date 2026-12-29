@@ -1,0 +1,131 @@
+using System.Windows.Controls.Primitives;
+using System.Runtime.InteropServices;
+using System.Windows.Input;
+
+namespace LinkMeter;
+
+public sealed partial class Shell
+{
+    private void ClipboardAction(Action action)
+    {
+        try { action(); }
+        catch (ExternalException) { m.Notice = T("Clipboard unavailable.", "الحافظة غير متاحة."); m.Refresh(); }
+    }
+
+    private FrameworkElement TestView()
+    {
+        var links = Field(T("Direct links, one per line", "روابط مباشرة، رابط في كل سطر"), m.Links);
+        links.Name = "Links";
+        links.AcceptsReturn = true;
+        links.Height = mini ? 68 : 86;
+        links.VerticalContentAlignment = VerticalAlignment.Top;
+        links.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
+        links.TextWrapping = TextWrapping.NoWrap;
+        links.AllowDrop = true;
+        links.PreviewDragOver += (_, e) =>
+        {
+            e.Effects = e.Data.GetDataPresent(DataFormats.UnicodeText) ? DragDropEffects.Copy : DragDropEffects.None;
+            e.Handled = true;
+        };
+        links.PreviewDrop += (_, e) =>
+        {
+            e.Handled = true;
+            if (e.Data.GetData(DataFormats.UnicodeText) is string raw) m.Ingest(raw);
+        };
+        links.TextChanged += (_, _) => { if (!editing) m.Edit(links.Text); };
+        var paste = Btn(T("Paste", "لصق"), () => ClipboardAction(() => m.Ingest(Clipboard.GetText())));
+        var clear = Btn(T("Clear", "مسح"), () => { m.Size = ""; m.Edit(""); m.Redraw(); });
+        var go = Btn("", () => Start(), true);
+        go.Name = "Run";
+        var mode = Picker(T("Mode", "الوضع"), [T("Quick", "سريع"), T("Normal", "عادي"), T("Accurate", "دقيق")], m.Pref.ModeIndex,
+            i => { m.Pref.ModeIndex = i; m.Save(); m.Refresh(); });
+        var trials = Picker(T("Trials", "المحاولات"), ["1×", "3×", "5×"], (m.Pref.Trials - 1) / 2,
+            i => { m.Pref.Trials = 1 + 2 * i; m.Save(); m.Refresh(); });
+        var size = Field(T("Optional file size", "حجم الملف الاختياري"), m.Size);
+        size.TextChanged += (_, _) => m.Size = size.Text;
+        var unit = Picker(T("Unit", "الوحدة"), ["GB", "MB"], m.Gigabytes ? 0 : 1, i => m.Gigabytes = i == 0);
+        var settings = Stack(Row(0, Txt(T("Sample  /  Trials", "العينة  /  المحاولات")), mode, trials),
+            Row(1, Txt(T("File size (optional)", "حجم الملف (اختياري)")), size, unit));
+        settings.Visibility = options ? Visibility.Visible : Visibility.Collapsed;
+        var more = Btn(T("Options", "الخيارات"), () =>
+        {
+            options = !options;
+            settings.Visibility = options ? Visibility.Visible : Visibility.Collapsed;
+        });
+        var data = Txt("", 13, muted);
+        var notice = Txt("", 13, accent);
+        var input = Card(Stack(Row(0, Txt(T("Download links", "روابط التنزيل"), 15, text, true), clear, paste),
+            links, Row(1, more, data, go), settings, notice));
+        var welcome = Card(Row(0, Stack(Txt(T("DIRECT DOWNLOADS", "تنزيل مباشر"), 12, Mint, true),
+            Txt(T("Find your fastest link", "اعرف أسرع رابط"), 30, Brushes.White, true),
+            Txt(T("Test a single file or compare mirrors before downloading.", "اختبر رابطًا أو قارن بين مصادر الملف نفسه قبل التنزيل."), 14, Brushes.LightSteelBlue)),
+            new Chart { Width = 245 }), Navy);
+        var tip = Txt(T("One direct URL per line. Small files may finish.", "رابط مباشر في كل سطر. قد يكتمل تنزيل الملفات الصغيرة."), 13, muted);
+        var result = new StackPanel();
+        var chart = new Chart();
+        var headline = Txt("", 12, Mint, true);
+        var speed = Txt("", mini ? 23 : 36, Brushes.White, true);
+        var units = Txt("", 14, Brushes.LightSteelBlue);
+        var metrics = Txt("", 13, Brushes.White);
+        var rate = Stack(headline, speed, units);
+        if (!mini) rate.Width = 258;
+        var graph = Card(Stack(mini ? (FrameworkElement)rate : Row(1, rate, chart), metrics), Navy);
+        var best = new StackPanel();
+        int shown = -1;
+        bool previousBusy = false;
+        update += () =>
+        {
+            editing = true;
+            if (links.Text != m.Links) links.Text = m.Links;
+            editing = false;
+            clear.Visibility = links.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+            links.IsReadOnly = m.Busy;
+            paste.IsEnabled = clear.IsEnabled = settings.IsEnabled = !m.Busy;
+            go.Content = m.Busy ? T("Stop", "إيقاف") : m.Lines.Length > 1 ? T("Compare", "قارن الروابط") : T("Start test", "ابدأ القياس");
+            go.Background = m.Busy ? Paint("#B63841") : Teal;
+            go.IsEnabled = m.Busy || m.Lines.Length > 0;
+            var current = Mode.Options[m.Pref.ModeIndex];
+            data.Text = m.Busy ? $"{m.Step} / {m.Total}" : $"≈ {current.MB * m.Pref.Trials * m.Lines.Length} MB · {current.Seconds}s";
+            notice.Text = m.Notice;
+            notice.Visibility = m.Notice.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+            bool empty = !m.Busy && m.Results.Count == 0;
+            welcome.Visibility = empty && !mini ? Visibility.Visible : Visibility.Collapsed;
+            tip.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
+            graph.Visibility = m.Busy || m.Winner != null ? Visibility.Visible : Visibility.Collapsed;
+            var active = m.Results.FirstOrDefault(x => x.Row == (selected ?? m.Winner));
+            var r = m.Busy ? null : active.Row;
+            var reading = m.Busy ? m.Live : active.Detail;
+            double value = r?.Mbps ?? reading?.Trace.LastOrDefault()?.Mbps ?? 0;
+            double baseline = r?.Reference ?? m.Baseline;
+            chart.Reference = baseline;
+            chart.Sample = reading;
+            chart.InvalidateVisual();
+            headline.Text = (m.Busy ? T("LIVE", "مباشر") : T("DOWNLOAD", "التنزيل")) + "   ·   " + (reading?.Host ?? "…");
+            speed.Text = Rate(value);
+            units.Text = $"{value / 8:F2} MB/s    ·    {value * 125:F0} KB/s";
+            var stability = r?.Stability ?? reading?.Stability;
+            metrics.Text = $"{T("Utilization", "الاستفادة")} {100 * value / baseline:F1}%   ·   {T("Peak", "الذروة")} {Rate(r?.Peak ?? reading?.Peak ?? 0)}   ·   " +
+                $"{T("Stability", "الاستقرار")} {(stability.HasValue ? $"{stability:F0}%" : "—")}   ·   {MB(r?.Bytes ?? reading?.Bytes ?? 0)}";
+            if (shown == m.Results.Count && previousBusy == m.Busy) return;
+            previousBusy = m.Busy;
+            shown = m.Results.Count;
+            best.Children.Clear();
+            result.Children.Clear();
+            if (!m.Busy && m.Winner is { } winner)
+            {
+                var copy = Btn(T("Copy link", "نسخ الرابط"), () => ClipboardAction(() =>
+                {
+                    if (m.WinningLink is not { } link) return;
+                    Clipboard.SetText(link);
+                    m.Notice = T("Full link copied.", "تم نسخ الرابط الكامل.");
+                    m.Refresh();
+                }));
+                copy.ToolTip = T("Copies the full URL including signatures", "ينسخ الرابط كاملاً مع التوقيع");
+                best.Children.Add(Card(Row(0, Stack(Txt($"{(m.Lines.Length > 1 ? T("Fastest", "الأسرع") : T("Result", "النتيجة"))}  ·  #{winner.Ordinal}  {winner.Host}", 15, accent, true),
+                    Txt(Rate(winner.Mbps) + "    ·    " + T("Estimated time ", "الوقت المتوقع ") + Eta(winner.EtaSeconds), 13, muted)), copy)));
+            }
+            if (shown > 0) result.Children.Add(Results(m.Ranked.Select(x => x.Row).ToList(), false));
+        };
+        return Stack(welcome, input, best, graph, result, tip);
+    }
+}
