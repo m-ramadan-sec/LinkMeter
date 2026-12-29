@@ -18,21 +18,24 @@ public final class Probe: NSObject, URLSessionDataDelegate, @unchecked Sendable 
   private var stopTime: Double?
   private var cancelled = false
   private var redirects = 0
+  private let allowRedirects: Bool
   private var prefix = Data()
   private var expected: Int64?
   private var now: Double { ProcessInfo.processInfo.systemUptime }
   private var rangeHeader: String { "bytes=0-\(limit.bytes-1)" }
 
-  private init(_ url: URL, _ limit: Limit, _ progress: @escaping Progress) {
+  private init(_ url: URL, _ limit: Limit, _ allowRedirects: Bool, _ progress: @escaping Progress) {
+    self.allowRedirects = allowRedirects
     self.limit = limit
     self.progress = progress
     self.state = Reading(host: url.host ?? "")
   }
 
   public static func run(
-    _ url: URL, limit: Limit = Limit(.normal), progress: @escaping Progress = { _ in }
+    _ url: URL, limit: Limit = Limit(.normal), allowRedirects: Bool = true,
+    progress: @escaping Progress = { _ in }
   ) async -> Reading {
-    let probe = Probe(url, limit, progress)
+    let probe = Probe(url, limit, allowRedirects, progress)
     return await withTaskCancellationHandler {
       await withCheckedContinuation { continuation in
         probe.serial.async { probe.begin(url, continuation) }
@@ -130,7 +133,7 @@ public final class Probe: NSObject, URLSessionDataDelegate, @unchecked Sendable 
     completionHandler: @escaping (URLRequest?) -> Void
   ) {
     redirects += 1
-    guard stopTime == nil, redirects <= 8, let url = request.url,
+    guard allowRedirects, stopTime == nil, redirects <= 8, let url = request.url,
       Input.parse(url.absoluteString) != nil,
       !(response.url?.scheme?.lowercased() == "https" && url.scheme?.lowercased() == "http")
     else {

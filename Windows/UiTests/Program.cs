@@ -142,6 +142,10 @@ internal static class Lifecycle
             failed.Edit(m.Links);
             await failed.Run();
             Check(failed.NeedsSample && failed.Winner == null && failed.Consumed == 10000, "short reference fails closed");
+            var moved = new Session(file, $"http://127.0.0.1:{port}/redirect");
+            moved.Edit(m.Links);
+            await moved.Run();
+            Check(moved.NeedsSample && moved.Winner == null && moved.Consumed == 0, "reject automatic redirects");
             failed.SetAutomatic(false);
             await failed.Run();
             Check(failed.Winner?.MeasuredReference == false, "manual override");

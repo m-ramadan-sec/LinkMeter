@@ -24,6 +24,7 @@ public sealed class Preferences
     public bool Private { get; set; }
     public int ModeIndex { get; set; } = 1;
     public int Trials { get; set; } = 1;
+    [System.Text.Json.Serialization.JsonPropertyName("automaticOVH1")]
     public bool? Automatic { get; set; }
     public double Manual { get; set; } = 30;
     public List<Result> History { get; set; } = [];
@@ -44,7 +45,7 @@ public sealed class Preferences
 }
 
 // Lives on the WPF dispatcher. Both views subscribe to the same test session.
-public sealed class Session(string path, string autoSource = "https://speed.cloudflare.com/__down?bytes=15000000")
+public sealed class Session(string path, string autoSource = "https://lil1-rbx.speedtest.network.ovh.net/files/10Mb.dat")
 {
     public Preferences Pref { get; } = Preferences.Read(path);
     public event Action? Changed;
@@ -146,7 +147,7 @@ public sealed class Session(string path, string autoSource = "https://speed.clou
     }
     public void Cancel() => worker?.Cancel();
 
-    private async Task<Sample> Transfer(Uri url, Mode mode, CancellationToken token)
+    private async Task<Sample> Transfer(Uri url, Mode mode, CancellationToken token, bool allowRedirects = true)
     {
         int id = ++generation;
         long offset = Consumed;
@@ -159,7 +160,7 @@ public sealed class Session(string path, string autoSource = "https://speed.clou
             Consumed = offset + s.Bytes;
             Refresh();
         });
-        var sample = await Task.Run(() => Probe.Run(url, mode, token, progress.Report));
+        var sample = await Task.Run(() => Probe.Run(url, mode, token, progress.Report, allowRedirects));
         ++generation;
         Consumed = offset + sample.Bytes;
         return sample;
@@ -203,9 +204,10 @@ public sealed class Session(string path, string autoSource = "https://speed.clou
             {
                 if (automatic) Reference = null;
                 var source = automatic ? new Uri(autoSource) : urls[0]!;
-                var sample = await Transfer(source, Mode.Options[1], job.Token);
+                var sample = await Transfer(source, automatic ? new Mode(10, 15) : Mode.Options[1], job.Token, allowRedirects: !automatic);
                 if (job.IsCancellationRequested) return;
-                if (sample.Problem != null || sample.Bytes < 500000 || sample.Elapsed < .2)
+                if (sample.Problem != null || sample.Bytes < 500000 ||
+                    (sample.Elapsed < .2 && !(automatic && sample.Bytes >= 10000000)))
                 {
                     Notice = T("Reference unavailable. Retry or use Manual in Settings. ",
                         "تعذر قياس الشبكة. أعد المحاولة أو اختر السرعة اليدوية في الإعدادات. ") +

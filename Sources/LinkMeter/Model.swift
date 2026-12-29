@@ -94,14 +94,14 @@ enum Page: String, CaseIterable {
   }
   var autoMessage: String {
     t(
-      "Before your first test, after a network change or after 15 minutes, LinkMeter samples speed.cloudflare.com for about 15 MB or 15 seconds. Extra traffic may apply. Cloudflare sees your IP, never your links. This estimates throughput to that host. Your choice is saved.",
-      "قبل أول اختبار وبعد تغيّر الشبكة أو مرور 15 دقيقة، ينزّل التطبيق عينة من speed.cloudflare.com بنحو 15 ميجابايت أو 15 ثانية وقد يزيد الاستهلاك. يرى المصدر عنوان IP ولا تصله روابطك. التقدير يخص هذا المصدر. يُحفظ اختيارك."
+      "Before your first test, after a network change or after 15 minutes, LinkMeter samples OVHcloud (Roubaix, France) for about 10 MB or 15 seconds. Extra traffic may apply. OVHcloud sees your IP, never your links. This estimates throughput to that host. Your choice is saved.",
+      "قبل أول اختبار وبعد تغيّر الشبكة أو مرور 15 دقيقة، ينزّل التطبيق عينة من OVHcloud (Roubaix, France) بنحو 10 ميجابايت أو 15 ثانية وقد يزيد الاستهلاك. يرى المصدر عنوان IP ولا تصله روابطك. التقدير يخص هذا المصدر. يُحفظ اختيارك."
     )
   }
   func setAutomatic(_ enabled: Bool) {
     guard !busy else { return }
     automatic = enabled
-    defaults.set(enabled, forKey: "automatic")
+    defaults.set(enabled, forKey: "automaticOVH1")
     measured = nil
     referenceNotice = ""
     notice = ""
@@ -116,9 +116,10 @@ enum Page: String, CaseIterable {
     referenceNotice = notice
   }
 
-  init(autoSource: URL = URL(string: "https://speed.cloudflare.com/__down?bytes=15000000")!) {
+  init(autoSource: URL = URL(string: "https://lil1-rbx.speedtest.network.ovh.net/files/10Mb.dat")!)
+  {
     self.autoSource = autoSource
-    automatic = defaults.object(forKey: "automatic") as? Bool
+    automatic = defaults.object(forKey: "automaticOVH1") as? Bool
     arabic =
       defaults.object(forKey: "arabic") as? Bool
       ?? (Locale.preferredLanguages.first?.hasPrefix("ar") == true)
@@ -140,7 +141,7 @@ enum Page: String, CaseIterable {
     text.split(whereSeparator: \.isNewline).map { String($0).trimmingCharacters(in: .whitespaces) }
       .filter { !$0.isEmpty }
   }
-  var estimate: Int { lines.count * mode.mb * repeats + (needsSample && !lines.isEmpty ? 15 : 0) }
+  var estimate: Int { lines.count * mode.mb * repeats + (needsSample && !lines.isEmpty ? 10 : 0) }
   var ranked: [ResultRow] { ResultRow.ranked(results) }
   var winner: ResultRow? { ranked.first(where: { $0.problem == nil }) }
   var active: ResultRow? { results.first(where: { $0.id == selected }) ?? winner ?? results.first }
@@ -201,12 +202,13 @@ enum Page: String, CaseIterable {
     }
   }
   func stop() { worker?.cancel() }
-  private func transfer(_ url: URL, limit: Limit) async -> Reading {
+  private func transfer(_ url: URL, limit: Limit, allowRedirects: Bool = true) async -> Reading {
     let current = UUID()
     trial = current
     sessionBefore = consumed
     live = Reading(host: url.host ?? "")
-    let r = await Probe.run(url, limit: limit, progress: progress(for: current))
+    let r = await Probe.run(
+      url, limit: limit, allowRedirects: allowRedirects, progress: progress(for: current))
     trial = UUID()
     consumed = sessionBefore + r.bytes
     return r
@@ -214,19 +216,23 @@ enum Page: String, CaseIterable {
 
   private func calibrate(_ url: URL, automatic isAuto: Bool) async -> Bool {
     if isAuto { measured = nil }
-    let sample = await transfer(url, limit: Limit(.normal))
+    let sample = await transfer(
+      url, limit: isAuto ? Limit(bytes: 10_000_000, seconds: 15) : Limit(.normal),
+      allowRedirects: !isAuto)
     guard !Task.isCancelled else { return false }
     referenceResult = sample
     if let problem = sample.problem {
       referenceNotice = problemLabel(problem)
-    } else if sample.bytes < 500_000 || sample.elapsed < 0.2 {
+    } else if sample.bytes < 500_000
+      || (sample.elapsed < 0.2 && !(isAuto && sample.bytes >= 10_000_000))
+    {
       referenceNotice = t("Sample too short.", "العينة قصيرة جدًا.")
     } else {
       measured = sample
       sampledAt = Date()
       if !isAuto {
         automatic = false
-        defaults.set(false, forKey: "automatic")
+        defaults.set(false, forKey: "automaticOVH1")
         referenceInput = ""
       }
       referenceNotice = t("Reference applied for this session.", "تم اعتماد القياس لهذه الجلسة.")

@@ -214,8 +214,8 @@ public sealed partial class Shell : Window
     private bool PromptSpeed(bool first)
     {
         var choice = MessageBox.Show(this, T(
-            "Estimate your connection speed automatically? Before the first test, after a network change or after 15 minutes, LinkMeter downloads about 15 MB or 15 seconds from speed.cloudflare.com. Extra traffic may apply. Cloudflare sees your IP, never your links. This estimates throughput to that host. Your choice is saved. No keeps manual speed.",
-            "قياس سرعة الشبكة تلقائيًا؟ قبل أول اختبار وبعد تغيّر الشبكة أو مرور 15 دقيقة، ينزّل التطبيق عينة من speed.cloudflare.com بنحو 15 ميجابايت أو 15 ثانية وقد يزيد الاستهلاك. يرى المصدر عنوان IP ولا تصله روابطك. التقدير لهذا المصدر. يُحفظ اختيارك. اختر لا للسرعة اليدوية."),
+            "Estimate your connection speed automatically? Before the first test, after a network change or after 15 minutes, LinkMeter downloads about 10 MB or 15 seconds from OVHcloud (Roubaix, France). Extra traffic may apply. OVHcloud sees your IP, never your links. This estimates throughput to that host. Your choice is saved. No keeps manual speed.",
+            "قياس سرعة الشبكة تلقائيًا؟ قبل أول اختبار وبعد تغيّر الشبكة أو مرور 15 دقيقة، ينزّل التطبيق عينة من OVHcloud (Roubaix, France) بنحو 10 ميجابايت أو 15 ثانية وقد يزيد الاستهلاك. يرى المصدر عنوان IP ولا تصله روابطك. التقدير لهذا المصدر. يُحفظ اختيارك. اختر لا للسرعة اليدوية."),
             T("Automatic speed", "السرعة التلقائية"), MessageBoxButton.YesNoCancel, MessageBoxImage.Question, MessageBoxResult.Cancel);
         if (choice == MessageBoxResult.Cancel || (!first && choice != MessageBoxResult.Yes)) return false;
         m.SetAutomatic(choice == MessageBoxResult.Yes);

@@ -19,7 +19,7 @@ public static class Probe
     }
 
     public static async Task<Sample> Run(Uri input, Mode mode, CancellationToken cancel,
-        Action<Sample>? update = null)
+        Action<Sample>? update = null, bool allowRedirects = true)
     {
         if (Parse(input.OriginalString) == null) throw new ArgumentException("Invalid HTTP input.");
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancel);
@@ -55,7 +55,7 @@ public static class Probe
                 status = (int)response.StatusCode;
                 if (status is 301 or 302 or 303 or 307 or 308)
                 {
-                    if (response.Headers.Location is not { } location ||
+                    if (!allowRedirects || response.Headers.Location is not { } location ||
                         !Uri.TryCreate(current, location, out var next) || Parse(next.AbsoluteUri) == null ||
                         current.Scheme == "https" && next.Scheme == "http") return Snapshot("redirect");
                     current = next;

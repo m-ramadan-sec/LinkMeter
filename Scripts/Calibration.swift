@@ -31,11 +31,11 @@ import Foundation
     model.text = base + "/small?marker=fixture_only"
     model.mode = .quick
     model.setAutomatic(true)
-    precondition(model.estimate == 19 && model.consumed == 0)
+    precondition(model.estimate == 14 && model.consumed == 0)
     model.run()
     try await waitForEnd(model)
     precondition(model.winner?.measuredReference == true && model.history.count == 1)
-    precondition(model.measured?.bytes == 15_000_000 && model.estimate == 4)
+    precondition(model.measured?.bytes == 10_000_000 && model.estimate == 4)
     let before = model.consumed
     model.run()
     try await waitForEnd(model)
@@ -58,6 +58,11 @@ import Foundation
     short.run()
     try await waitForEnd(short)
     precondition(short.results.isEmpty && short.consumed == 10000 && !short.notice.isEmpty)
+    let moved = Model(autoSource: URL(string: base + "/redirect")!)
+    moved.text = model.text
+    moved.run()
+    try await waitForEnd(moved)
+    precondition(moved.referenceResult?.problem == .redirect && moved.consumed == 0)
     short.setAutomatic(false)
     short.run()
     try await waitForEnd(short)

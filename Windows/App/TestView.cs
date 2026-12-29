@@ -93,7 +93,7 @@ public sealed partial class Shell
             go.Background = m.Busy ? Paint("#B63841") : Teal;
             go.IsEnabled = m.Busy || m.Lines.Length > 0;
             var current = Mode.Options[m.Pref.ModeIndex];
-            int extra = m.NeedsSample && m.Lines.Length > 0 ? 15 : 0;
+            int extra = m.NeedsSample && m.Lines.Length > 0 ? 10 : 0;
             data.Text = m.Calibrating ? T("Measuring connection…", "قياس الشبكة…") : m.Busy ? $"{m.Step} / {m.Total}" : $"≈ {current.MB * m.Pref.Trials * m.Lines.Length + extra} MB · {current.Seconds}s";
             notice.Text = m.Notice;
             notice.Visibility = m.Notice.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
