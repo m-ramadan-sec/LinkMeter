@@ -1,4 +1,5 @@
 import Combine
+import Network
 import SwiftUI
 
 @main struct LinkMeterApp: App {
@@ -47,10 +48,20 @@ private struct LinkCommands: Commands {
   let model = Model()
   private var dashboard: NSWindow?
   private var preference: AnyCancellable?
+  private let monitor = NWPathMonitor()
+  private var initialPathSeen = false
 
   func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 
   func applicationDidFinishLaunching(_ notification: Notification) {
+    monitor.pathUpdateHandler = { [weak self] _ in
+      Task { @MainActor in
+        guard let self else { return }
+        if self.initialPathSeen { self.model.invalidateNetwork() }
+        self.initialPathSeen = true
+      }
+    }
+    monitor.start(queue: .main)
     preference = model.$launch.sink { [weak self] mode in
       self?.setIcon(visible: mode != .window)
     }
@@ -158,8 +169,7 @@ struct QuickMenu: View {
       }
       HStack {
         Text(
-          (m.measured == nil ? m.t("Manual", "يدوي") : m.t("Measured", "مقاس")) + " · "
-            + (m.reference.map(rate) ?? "—"))
+          m.referenceLabel)
         Spacer()
         Text(m.t("Trials", "المحاولات") + " · \(m.repeats)×")
       }.font(.caption).foregroundStyle(.secondary)
@@ -254,8 +264,7 @@ struct MainWindow: View {
             m.page = .settings
           } label: {
             Label(
-              (m.measured == nil ? m.t("Manual", "يدوي") : m.t("Measured", "مقاس")) + " · "
-                + (m.reference.map(rate) ?? "—"), systemImage: "speedometer")
+              m.referenceLabel, systemImage: "speedometer")
           }.buttonStyle(.plain).font(.callout).foregroundStyle(.secondary)
           Divider().frame(height: 18)
           Toggle(isOn: $m.privacy) {

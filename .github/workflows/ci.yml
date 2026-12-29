@@ -16,6 +16,11 @@ jobs:
           persist-credentials: false
       - name: Test the measurement engine against loopback
         run: swift test
+      - name: Test automatic speed with a local source
+        run: |
+          mkdir -p .work
+          swiftc -swift-version 5 -target "$(uname -m)-apple-macos13.0" -parse-as-library Sources/LinkMeterCore/*.swift Sources/LinkMeter/Model.swift Sources/LinkMeter/Meter.swift Scripts/Calibration.swift -o .work/LinkMeterCalibrationChecks
+          .work/LinkMeterCalibrationChecks
       - name: Build both architectures and verify signed packages
         run: bash Scripts/package.sh
       - name: Exercise CLI input, output and error codes

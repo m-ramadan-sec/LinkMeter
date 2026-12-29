@@ -5,6 +5,7 @@ struct HistoryView: View {
   let compare: Bool
   @State private var selection: UUID?
   @State private var confirm = false
+  @State private var confirmAuto = false
   var body: some View {
     let filtered = m.history.filter { !m.favoriteFilter || m.favorites.contains($0.host) }
     let rows = compare ? ResultRow.ranked(filtered) : filtered
@@ -82,6 +83,7 @@ struct HistoryView: View {
 struct Preferences: View {
   @ObservedObject var m: Model
   @State private var confirm = false
+  @State private var confirmAuto = false
   var body: some View {
     VStack(alignment: .leading, spacing: 16) {
       VStack(alignment: .leading, spacing: 12) {
@@ -96,10 +98,21 @@ struct Preferences: View {
         HStack {
           Text(m.t("Current reference", "المرجع الحالي"))
           Spacer()
-          Text(m.reference.map(rate) ?? "—").font(.title2.bold()).foregroundStyle(ocean)
-          Text(m.measured == nil ? m.t("Manual", "يدوي") : m.t("Measured", "مقاس")).foregroundStyle(
+          Text(m.needsSample ? m.t("Next test", "الاختبار التالي") : m.reference.map(rate) ?? "—")
+            .font(.title2.bold()).foregroundStyle(ocean)
+          Text(m.sourceLabel).foregroundStyle(
             .secondary)
         }
+        Button(m.t("Automatic speed…", "قياس تلقائي…")) { confirmAuto = true }
+          .disabled(m.busy)
+          .alert(
+            m.t("Enable automatic speed?", "تفعيل القياس التلقائي؟"), isPresented: $confirmAuto
+          ) {
+            Button(m.t("Enable", "تفعيل")) { m.setAutomatic(true) }
+            Button(m.t("Cancel", "إلغاء"), role: .cancel) {}
+          } message: {
+            Text(m.autoMessage)
+          }
         if let r = m.measured {
           Text(r.host + " · " + mb(r.bytes) + " · " + decimal(r.elapsed) + " s").font(.caption)
         }
@@ -140,11 +153,10 @@ struct Preferences: View {
           Text("Mbps")
           Spacer()
           Button(m.t("Use manual", "استخدام اليدوي")) {
-            m.measured = nil
-            m.referenceNotice = ""
-          }.disabled(m.busy || m.measured == nil)
+            m.setAutomatic(false)
+          }.disabled(m.busy)
         }
-        if m.reference == nil {
+        if !m.needsSample && m.reference == nil {
           Text(m.t("Enter 0.01–1,000,000 Mbps.", "أدخل سرعة بين 0.01 و1,000,000 Mbps."))
             .foregroundStyle(.orange)
         }
@@ -198,7 +210,7 @@ struct About: View {
         Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 88, height: 88)
         VStack(alignment: .leading) {
           Text("LinkMeter").font(.largeTitle.bold())
-          Text("1.1.0  ·  Mohamed Ramadan  ·  MIT").foregroundStyle(.secondary)
+          Text("1.2.0  ·  Mohamed Ramadan  ·  MIT").foregroundStyle(.secondary)
         }
       }
       Text(m.t("How to read a test", "كيف تقرأ القياس")).font(.title2.bold())

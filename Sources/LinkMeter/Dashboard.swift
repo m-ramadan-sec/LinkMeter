@@ -3,9 +3,10 @@ import UniformTypeIdentifiers
 
 struct RunButton: View {
   @ObservedObject var m: Model
+  @State private var chooseSpeed = false
   var body: some View {
     Button {
-      if m.busy { m.stop() } else { m.run() }
+      if m.busy { m.stop() } else if m.automatic == nil { chooseSpeed = true } else { m.run() }
     } label: {
       Label(
         m.busy
@@ -17,6 +18,22 @@ struct RunButton: View {
     }.buttonStyle(.borderedProminent).tint(m.busy ? .red : ocean).controlSize(.large)
       .keyboardShortcut(.return, modifiers: .command)
       .disabled(!m.busy && m.lines.isEmpty)
+      .alert(
+        m.t("Estimate connection speed automatically?", "قياس سرعة الشبكة تلقائيًا؟"),
+        isPresented: $chooseSpeed
+      ) {
+        Button(m.t("Use automatic speed", "قياس تلقائي")) {
+          m.setAutomatic(true)
+          m.run()
+        }
+        Button(m.t("Use manual", "استخدام اليدوي")) {
+          m.setAutomatic(false)
+          m.run()
+        }
+        Button(m.t("Cancel", "إلغاء"), role: .cancel) {}
+      } message: {
+        Text(m.autoMessage)
+      }
   }
 }
 
@@ -82,7 +99,8 @@ struct InputBox: View {
       HStack(spacing: 10) {
         if m.busy {
           ProgressView().controlSize(.small)
-          Text("\(m.step) / \(m.total)").monospacedDigit()
+          Text(m.calibrating ? m.t("Connection…", "قياس الشبكة…") : "\(m.step) / \(m.total)")
+            .monospacedDigit()
         } else {
           Button {
             more.toggle()
@@ -94,8 +112,10 @@ struct InputBox: View {
           }
         }
         Spacer()
-        Text("≈ \(m.estimate) MB · \(m.mode.seconds)s").font(.caption).foregroundStyle(.secondary)
-          .environment(\.layoutDirection, .leftToRight)
+        if !m.busy {
+          Text("≈ \(m.estimate) MB · \(m.mode.seconds)s").font(.caption).foregroundStyle(.secondary)
+            .environment(\.layoutDirection, .leftToRight)
+        }
         RunButton(m: m)
       }
       if more {
@@ -343,7 +363,15 @@ struct Dashboard: View {
           )
         }.panel()
       }
-      if m.busy || m.winner != nil { Hero(m: m) }
+      if m.calibrating {
+        HStack {
+          Text(m.t("Measuring connection speed", "قياس سرعة الشبكة")).font(.headline)
+          Spacer()
+          Text(rate(m.live?.average ?? 0) + " · " + mb(m.live?.bytes ?? 0)).monospacedDigit()
+        }.panel()
+      } else if m.busy || m.winner != nil {
+        Hero(m: m)
+      }
       if !m.results.isEmpty {
         VStack(alignment: .leading, spacing: 10) {
           HStack {

@@ -74,7 +74,51 @@ enum Page: String, CaseIterable {
   private var trial = UUID()
   private var sessionBefore: Int64 = 0
 
-  init() {
+  @Published private(set) var automatic: Bool?
+  private let autoSource: URL
+  private var sampledAt: Date?
+  private var networkChanged = false
+  var needsSample: Bool {
+    guard automatic == true else { return false }
+    guard measured != nil, let sampledAt else { return true }
+    return !(0..<900).contains(Date().timeIntervalSince(sampledAt))
+  }
+  var sourceLabel: String {
+    automatic == true
+      ? t("Auto", "تلقائي") : measured == nil ? t("Manual", "يدوي") : t("Measured", "مقاس")
+  }
+  var referenceLabel: String {
+    if automatic == nil && measured == nil { return t("Connection speed…", "سرعة الاتصال…") }
+    return sourceLabel + " · "
+      + (needsSample ? t("Next test", "الاختبار التالي") : reference.map(rate) ?? "—")
+  }
+  var autoMessage: String {
+    t(
+      "Before your first test, after a network change or after 15 minutes, LinkMeter samples speed.cloudflare.com for about 15 MB or 15 seconds. Extra traffic may apply. Cloudflare sees your IP, never your links. This estimates throughput to that host. Your choice is saved.",
+      "قبل أول اختبار وبعد تغيّر الشبكة أو مرور 15 دقيقة، ينزّل التطبيق عينة من speed.cloudflare.com بنحو 15 ميجابايت أو 15 ثانية وقد يزيد الاستهلاك. يرى المصدر عنوان IP ولا تصله روابطك. التقدير يخص هذا المصدر. يُحفظ اختيارك."
+    )
+  }
+  func setAutomatic(_ enabled: Bool) {
+    guard !busy else { return }
+    automatic = enabled
+    defaults.set(enabled, forKey: "automatic")
+    measured = nil
+    referenceNotice = ""
+    notice = ""
+  }
+  func invalidateNetwork() {
+    guard measured != nil || calibrating else { return }
+    networkChanged = true
+    stop()
+    measured = nil
+    notice = t(
+      "Network changed. Previous reference cleared.", "تغيرت الشبكة. تم مسح المرجع السابق.")
+    referenceNotice = notice
+  }
+
+  init(autoSource: URL = URL(string: "https://speed.cloudflare.com/__down?bytes=15000000")!) {
+    self.autoSource = autoSource
+    automatic = defaults.object(forKey: "automatic") as? Bool
     arabic =
       defaults.object(forKey: "arabic") as? Bool
       ?? (Locale.preferredLanguages.first?.hasPrefix("ar") == true)
@@ -96,7 +140,7 @@ enum Page: String, CaseIterable {
     text.split(whereSeparator: \.isNewline).map { String($0).trimmingCharacters(in: .whitespaces) }
       .filter { !$0.isEmpty }
   }
-  var estimate: Int { lines.count * mode.mb * repeats }
+  var estimate: Int { lines.count * mode.mb * repeats + (needsSample && !lines.isEmpty ? 15 : 0) }
   var ranked: [ResultRow] { ResultRow.ranked(results) }
   var winner: ResultRow? { ranked.first(where: { $0.problem == nil }) }
   var active: ResultRow? { results.first(where: { $0.id == selected }) ?? winner ?? results.first }
@@ -157,6 +201,46 @@ enum Page: String, CaseIterable {
     }
   }
   func stop() { worker?.cancel() }
+  private func transfer(_ url: URL, limit: Limit) async -> Reading {
+    let current = UUID()
+    trial = current
+    sessionBefore = consumed
+    live = Reading(host: url.host ?? "")
+    let r = await Probe.run(url, limit: limit, progress: progress(for: current))
+    trial = UUID()
+    consumed = sessionBefore + r.bytes
+    return r
+  }
+
+  private func calibrate(_ url: URL, automatic isAuto: Bool) async -> Bool {
+    if isAuto { measured = nil }
+    let sample = await transfer(url, limit: Limit(.normal))
+    guard !Task.isCancelled else { return false }
+    referenceResult = sample
+    if let problem = sample.problem {
+      referenceNotice = problemLabel(problem)
+    } else if sample.bytes < 500_000 || sample.elapsed < 0.2 {
+      referenceNotice = t("Sample too short.", "العينة قصيرة جدًا.")
+    } else {
+      measured = sample
+      sampledAt = Date()
+      if !isAuto {
+        automatic = false
+        defaults.set(false, forKey: "automatic")
+        referenceInput = ""
+      }
+      referenceNotice = t("Reference applied for this session.", "تم اعتماد القياس لهذه الجلسة.")
+      return true
+    }
+    if isAuto {
+      notice =
+        t(
+          "Reference unavailable. Retry or use Manual in Settings. ",
+          "تعذر قياس الشبكة. أعد المحاولة أو اختر السرعة اليدوية في الإعدادات. ") + referenceNotice
+    }
+    return false
+  }
+
   func run(referenceTest: Bool = false) {
     guard !busy else { return }
     let inputs = referenceTest ? [referenceInput] : lines
@@ -168,7 +252,7 @@ enum Page: String, CaseIterable {
       if referenceTest { referenceNotice = invalid } else { notice = invalid }
       return
     }
-    guard referenceTest || reference != nil else {
+    guard referenceTest || needsSample || reference != nil else {
       notice = t("Set a valid connection speed in Settings.", "حدد سرعة اتصال صالحة في الإعدادات.")
       return
     }
@@ -180,13 +264,13 @@ enum Page: String, CaseIterable {
       }
       manualSize = Int64(n * (useGB ? 1e9 : 1e6))
     }
-    let useMeasured = measured != nil
-    let baseline = reference ?? 30
+    let auto = !referenceTest && needsSample
+    networkChanged = false
     let save = !privacy
     let count = referenceTest ? 1 : repeats
     let limit = Limit(referenceTest ? .normal : mode)
     busy = true
-    calibrating = referenceTest
+    calibrating = referenceTest || auto
     if referenceTest {
       referenceResult = nil
       referenceNotice = ""
@@ -200,45 +284,34 @@ enum Page: String, CaseIterable {
     total = urls.count * count
     worker = Task {
       defer {
+        if Task.isCancelled && !networkChanged {
+          if referenceTest {
+            referenceNotice = t("Cancelled", "تم الإلغاء")
+          } else {
+            notice = t("Cancelled", "تم الإلغاء")
+          }
+        }
         busy = false
         calibrating = false
         worker = nil
         live = nil
         trial = UUID()
       }
+      if calibrating {
+        guard await calibrate(auto ? autoSource : urls[0], automatic: auto), !referenceTest else {
+          return
+        }
+        calibrating = false
+      }
+      guard let baseline = reference else { return }
+      let useMeasured = measured != nil
       for (index, url) in urls.enumerated() {
         var samples = [Reading]()
         for _ in 0..<count {
           if Task.isCancelled { return }
           step += 1
-          let current = UUID()
-          trial = current
-          sessionBefore = consumed
-          live = Reading(host: url.host ?? "")
-          let r = await Probe.run(url, limit: limit, progress: progress(for: current))
-          trial = UUID()
-          consumed = sessionBefore + r.bytes
-          if Task.isCancelled || r.problem == .cancelled {
-            let msg = t("Cancelled", "تم الإلغاء")
-            if referenceTest { referenceNotice = msg } else { notice = msg }
-            return
-          }
-          if referenceTest {
-            referenceResult = r
-            if let problem = r.problem {
-              referenceNotice = problemLabel(problem)
-            } else if r.bytes < 500_000 || r.elapsed < 0.2 {
-              referenceNotice = t(
-                "Sample too short. Choose a larger file.", "العينة قصيرة جدًا. اختر ملفًا أكبر.")
-            } else {
-              measured = r
-              referenceInput = ""
-              referenceNotice = t(
-                "Measured reference applied to future tests.",
-                "سيُستخدم القياس المرجعي في الاختبارات التالية.")
-            }
-            return
-          }
+          let r = await transfer(url, limit: limit)
+          if Task.isCancelled || r.problem == .cancelled { return }
           samples.append(r)
           if r.problem != nil { break }
         }
