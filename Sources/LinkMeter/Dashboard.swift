@@ -8,7 +8,9 @@ struct RunButton: View {
       if m.busy { m.stop() } else { m.run() }
     } label: {
       Label(
-        m.busy ? m.t("Stop", "إيقاف") : m.t("Start test", "ابدأ القياس"),
+        m.busy
+          ? m.t("Stop", "إيقاف")
+          : (m.lines.count > 1 ? m.t("Compare", "قارن الروابط") : m.t("Start test", "ابدأ القياس")),
         systemImage: m.busy ? "stop.fill" : "play.fill"
       )
       .fontWeight(.semibold).frame(minWidth: 94)
@@ -22,6 +24,7 @@ struct InputBox: View {
   @ObservedObject var m: Model
   var compact = false
   @State private var targeting = false
+  @State private var more = false
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
       HStack {
@@ -32,8 +35,7 @@ struct InputBox: View {
         Spacer()
         if !m.text.isEmpty {
           Button(m.t("Clear", "مسح")) {
-            m.text = ""
-            m.notice = ""
+            m.clearSession()
           }.buttonStyle(.plain).foregroundStyle(.secondary).disabled(m.busy)
         }
         Button {
@@ -46,7 +48,7 @@ struct InputBox: View {
         if m.text.isEmpty {
           Text(
             m.t(
-              "Paste or drop direct links, one per line",
+              "Paste a direct link or drop several links to the same file, one per line",
               "الصق أو اسحب روابط مباشرة، رابط واحد في كل سطر")
           ).foregroundStyle(.secondary).padding(.horizontal, 9).padding(.top, 7)
         }
@@ -77,42 +79,50 @@ struct InputBox: View {
           }
           return true
         }
-      HStack {
-        Picker(m.t("Mode", "الوضع"), selection: $m.mode) {
-          ForEach(Mode.allCases, id: \.self) { mode in Text(m.modeName(mode)).tag(mode) }
-        }.labelsHidden().pickerStyle(.segmented).frame(maxWidth: compact ? 230 : 245).disabled(
-          m.busy)
-        if !compact {
-          Picker(m.t("Trials", "المحاولات"), selection: $m.repeats) {
-            ForEach([1, 3, 5], id: \.self) { n in Text("\(n)×").tag(n) }
-          }.frame(width: 115).disabled(m.busy)
-          Spacer()
-          TextField(m.t("File MB (optional)", "حجم اختياري MB"), text: $m.fileMB).frame(width: 128)
-            .disabled(m.busy).help(
-              m.t(
-                "Override the file size for all mirrors in decimal MB",
-                "حجم يدوي لكل الروابط بالميجابايت"))
-        }
-        Spacer(minLength: 4)
-        if !compact { RunButton(m: m) }
-      }
-      HStack {
-        if m.busy && !m.calibrating {
+      HStack(spacing: 10) {
+        if m.busy {
           ProgressView().controlSize(.small)
-          Text("\(m.step) / \(m.total)  ·  \(m.live?.host ?? "")").lineLimit(1)
+          Text("\(m.step) / \(m.total)").monospacedDigit()
         } else {
-          Text(
-            m.t(
-              "≈ \(m.estimate) MB max  ·  \(m.mode.seconds)s per trial",
-              "نحو \(m.estimate) م.ب.  ·  \(m.mode.seconds) ث للمحاولة"))
+          Button {
+            more.toggle()
+          } label: {
+            Label(m.t("Options", "الخيارات"), systemImage: "slider.horizontal.3")
+          }.buttonStyle(.borderless).foregroundStyle(.primary)
+          if !compact {
+            Text(m.modeName(m.mode) + " · \(m.repeats)×").foregroundStyle(.secondary)
+          }
         }
         Spacer()
-        if compact {
-          RunButton(m: m)
-        } else {
-          Text(m.t("Sequential", "بالتتابع")).foregroundStyle(.secondary)
-        }
-      }.font(.caption).foregroundStyle(.secondary)
+        Text("≈ \(m.estimate) MB · \(m.mode.seconds)s").font(.caption).foregroundStyle(.secondary)
+          .environment(\.layoutDirection, .leftToRight)
+        RunButton(m: m)
+      }
+      if more {
+        VStack(alignment: .leading, spacing: 10) {
+          HStack {
+            Picker(m.t("Mode", "الوضع"), selection: $m.mode) {
+              ForEach(Mode.allCases, id: \.self) { mode in Text(m.modeName(mode)).tag(mode) }
+            }.labelsHidden().pickerStyle(.segmented).frame(maxWidth: 225)
+            Picker(m.t("Trials", "المحاولات"), selection: $m.repeats) {
+              ForEach([1, 3, 5], id: \.self) { n in Text("\(n)×").tag(n) }
+            }.labelsHidden().frame(width: 72)
+          }
+          HStack {
+            Text(m.t("File size", "حجم الملف"))
+            TextField(m.t("Auto", "تلقائي"), text: $m.fileMB).frame(width: 90)
+            Picker(m.t("Unit", "الوحدة"), selection: $m.useGB) {
+              Text("GB").tag(true)
+              Text("MB").tag(false)
+            }
+            .labelsHidden().pickerStyle(.segmented).frame(width: 94)
+          }
+        }.disabled(m.busy)
+      }
+      if !more && !m.fileMB.isEmpty {
+        Text(m.t("File size", "حجم الملف") + " · " + m.fileMB + (m.useGB ? " GB" : " MB")).font(
+          .caption)
+      }
       if !m.notice.isEmpty { Text(m.notice).foregroundStyle(.orange).font(.caption) }
     }
   }
@@ -143,7 +153,7 @@ struct Rows: View {
       HStack(spacing: 12) {
         Text("#").frame(width: 24)
         Text(m.t("Server", "السيرفر")).frame(maxWidth: .infinity, alignment: .leading)
-        Text(m.t("Median", "الوسيط")).frame(width: 107, alignment: .trailing)
+        Text(m.t("Speed", "السرعة")).frame(width: 107, alignment: .trailing)
         Text(m.t("Rating", "التقييم")).frame(width: 102)
         Text(historical ? m.t("Tested", "التاريخ") : m.t("Full download", "زمن التنزيل")).frame(
           width: 115, alignment: .trailing)
@@ -256,39 +266,108 @@ struct Detail: View {
     .frame(maxWidth: .infinity, alignment: .leading)
   }
 }
+
+struct Welcome: View {
+  @ObservedObject var m: Model
+  var body: some View {
+    ZStack(alignment: .leading) {
+      Canvas { context, size in
+        for i in 0..<24 {
+          let h = CGFloat(i)
+          var path = Path()
+          path.move(to: CGPoint(x: 0, y: 140 + h))
+          path.addCurve(
+            to: CGPoint(x: size.width, y: 24 + 4 * h),
+            control1: CGPoint(x: size.width * 0.62, y: 150 - h * 0.4),
+            control2: CGPoint(x: size.width * 0.73, y: -44 + 9 * h))
+          context.stroke(
+            path,
+            with: .linearGradient(
+              Gradient(colors: [aqua.opacity(0), aqua.opacity(0.08), aqua.opacity(0.65)]),
+              startPoint: CGPoint(x: size.width * 0.4, y: 0), endPoint: CGPoint(x: size.width, y: 0)
+            ), lineWidth: 1)
+        }
+      }.environment(\.layoutDirection, .leftToRight).scaleEffect(x: m.arabic ? -1 : 1, y: 1)
+      VStack(alignment: .leading, spacing: 10) {
+        Label(m.t("DIRECT DOWNLOADS", "تنزيل مباشر"), systemImage: "arrow.down.to.line")
+          .font(.caption.bold()).foregroundStyle(aqua)
+        Text(m.t("Find your fastest link", "اعرف أسرع رابط")).font(
+          .system(size: 32, weight: .bold, design: .rounded))
+        Text(
+          m.t(
+            "Test a single file or compare mirrors before downloading.",
+            "اختبر رابطًا أو قارن بين مصادر الملف نفسه قبل التنزيل.")
+        )
+        .foregroundStyle(.white.opacity(0.8))
+      }.padding(28).foregroundStyle(.white)
+    }.frame(height: 166)
+      .background(
+        LinearGradient(
+          colors: [ink, Color(red: 0.045, green: 0.22, blue: 0.31)], startPoint: .leading,
+          endPoint: .trailing)
+      )
+      .clipShape(RoundedRectangle(cornerRadius: 20))
+  }
+}
+
 struct Dashboard: View {
   @ObservedObject var m: Model
   var body: some View {
     VStack(spacing: 14) {
-      InputBox(m: m).panel()
-      Hero(m: m)
-      VStack(alignment: .leading, spacing: 13) {
-        HStack {
-          Text(m.t("Server results", "نتائج السيرفرات")).font(.headline)
-          if let best = m.winner, !m.busy {
-            Label(
-              m.t("Recommended #\(best.ordinal)", "الموصى به رقم \(best.ordinal)"),
-              systemImage: "crown.fill"
+      if !m.busy && m.results.isEmpty { Welcome(m: m) }
+      InputBox(m: m).panel(20)
+      if let best = m.winner, !m.busy {
+        HStack(spacing: 15) {
+          Image(systemName: "crown.fill").font(.title2).foregroundStyle(.orange)
+          VStack(alignment: .leading, spacing: 4) {
+            Text(
+              (m.lines.count > 1 ? m.t("Fastest", "الأسرع") : m.t("Result", "النتيجة"))
+                + " · #\(best.ordinal)  " + best.host
             )
-            .font(.caption.bold()).foregroundStyle(ocean)
+            .font(.headline).lineLimit(1).truncationMode(.middle)
+            Text(
+              rate(best.mbps)
+                + (best.eta.map { "  ·  " + m.t("Estimated time ", "الوقت المتوقع ") + eta($0) }
+                  ?? "")
+            )
+            .font(.callout).foregroundStyle(.secondary)
           }
           Spacer()
-          ShareResults(m: m, rows: m.ranked)
-        }
-        if m.results.isEmpty {
-          Label(
-            m.busy
-              ? m.t("Waiting for the first sample…", "في انتظار أول عينة…")
-              : m.t(
-                "Test mirrors of the same file to compare them here.",
-                "قارن روابط مختلفة لنفس الملف لعرض النتائج هنا."), systemImage: "rectangle.stack"
+          Button {
+            m.copyWinner()
+          } label: {
+            Label(m.t("Copy link", "نسخ الرابط"), systemImage: "doc.on.doc")
+          }
+          .help(
+            m.t("Copies the full URL, including any signature", "ينسخ الرابط كاملًا بما فيه التوقيع")
           )
-          .foregroundStyle(.secondary).frame(maxWidth: .infinity, minHeight: 45)
-        } else {
+        }.panel()
+      }
+      if m.busy || m.winner != nil { Hero(m: m) }
+      if !m.results.isEmpty {
+        VStack(alignment: .leading, spacing: 10) {
+          HStack {
+            Text(m.t("Results", "النتائج")).font(.headline)
+            Spacer()
+            ShareResults(m: m, rows: m.ranked)
+          }
           Rows(m: m, rows: m.ranked, recommended: m.winner?.id, selection: $m.selected)
-          if let row = m.active { Detail(m: m, row: row) }
-        }
-      }.panel()
+          if let row = m.active {
+            if row.problem != nil {
+              Detail(m: m, row: row)
+            } else {
+              DisclosureGroup(m.t("Network details", "تفاصيل الشبكة")) { Detail(m: m, row: row) }
+            }
+          }
+        }.panel()
+      } else if !m.busy {
+        Label(
+          m.t(
+            "Only a sample is requested. Small files may finish.",
+            "نطلب عيّنة فقط، وقد يكتمل تنزيل الملفات الصغيرة."), systemImage: "info.circle"
+        )
+        .font(.callout).foregroundStyle(.secondary)
+      }
     }
   }
 }

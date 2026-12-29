@@ -172,6 +172,7 @@ struct QuickMenu: View {
         Text(mb(m.busy ? m.live?.bytes ?? 0 : m.winner?.bytes ?? 0)).font(.callout)
       }
       if !m.busy, let row = m.winner {
+        Button(m.t("Copy link", "نسخ الرابط")) { m.copyWinner() }
         Text(decimal(row.percent) + "% · " + m.gradeName(row.grade ?? .verySlow)).foregroundStyle(
           ocean)
       }

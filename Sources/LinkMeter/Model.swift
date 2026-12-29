@@ -31,7 +31,30 @@ enum Page: String, CaseIterable {
   @Published var measured: Reading?
   @Published var referenceInput = ""
   @Published var referenceResult: Reading?
-  @Published var text = ""
+  @Published var text = "" {
+    didSet {
+      guard oldValue != text, !busy else { return }
+      results = []
+      readings = [:]
+      selected = nil
+      notice = ""
+    }
+  }
+  @Published var useGB = true
+  var winningLink: String? {
+    guard !busy, let best = winner, lines.indices.contains(best.ordinal - 1) else { return nil }
+    return lines[best.ordinal - 1]
+  }
+
+  func copyWinner() {
+    guard let link = winningLink else { return }
+    let board = NSPasteboard.general
+    board.clearContents()
+    notice =
+      board.setString(link, forType: .string)
+      ? t("Full link copied.", "تم نسخ الرابط الكامل.")
+      : t("Clipboard unavailable.", "الحافظة غير متاحة.")
+  }
   @Published var fileMB = ""
   @Published var results = [ResultRow]()
   @Published var readings = [UUID: Reading]()
@@ -151,11 +174,11 @@ enum Page: String, CaseIterable {
     }
     var manualSize: Int64?
     if !referenceTest && !fileMB.isEmpty {
-      guard let n = number(fileMB), n >= 0.000001, n < 1e12 else {
-        notice = t("Enter a positive file size in MB.", "أدخل حجمًا موجبًا بالميجابايت.")
+      guard let n = number(fileMB), n >= 0.000001, n < 1e9 else {
+        notice = t("Enter a positive file size.", "أدخل حجمًا موجبًا.")
         return
       }
-      manualSize = Int64(n * 1e6)
+      manualSize = Int64(n * (useGB ? 1e9 : 1e6))
     }
     let useMeasured = measured != nil
     let baseline = reference ?? 30

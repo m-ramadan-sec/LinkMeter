@@ -1,6 +1,6 @@
 import AppKit
 
-// A download arrow doubles as the needle of an open dial.
+// Two offset folded strokes form an L and a descending M.
 let root = URL(fileURLWithPath: "Assets/LinkMeter.iconset")
 try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
 func rgb(_ r: CGFloat, _ g: CGFloat, _ b: CGFloat) -> NSColor {
@@ -26,47 +26,35 @@ for side in [16, 32, 128, 256, 512] {
     rgb(10, 30, 52).setFill()
     tile.fill()
     NSGraphicsContext.restoreGraphicsState()
-    NSGradient(colors: [rgb(8, 20, 50), rgb(18, 55, 99), rgb(30, 114, 140)])!.draw(
+    NSGradient(colors: [rgb(6, 15, 31), rgb(13, 31, 52), rgb(23, 55, 80)])!.draw(
       in: tile, angle: 70)
     tile.lineWidth = 6
     NSColor.white.withAlphaComponent(0.2).setStroke()
     tile.stroke()
-    let center = NSPoint(x: 512, y: 480)
-    let ring = NSBezierPath()
-    ring.appendArc(withCenter: center, radius: 279, startAngle: -32, endAngle: 212)
-    ring.lineWidth = 83
-    ring.lineCapStyle = .round
-    rgb(41, 228, 204).setStroke()
-    ring.stroke()
-    let sheen = NSBezierPath()
-    sheen.appendArc(withCenter: center, radius: 279, startAngle: 58, endAngle: 212)
-    sheen.lineWidth = 83
-    sheen.lineCapStyle = .round
-    rgb(105, 194, 255).setStroke()
-    sheen.stroke()
-    if n > 32 {
-      for i in 0...6 {
-        let a = Double(i) * Double.pi / 6
-        let mark = NSBezierPath()
-        mark.move(to: NSPoint(x: 512 + 190 * cos(a), y: 480 + 190 * sin(a)))
-        mark.line(to: NSPoint(x: 512 + 207 * cos(a), y: 480 + 207 * sin(a)))
-        mark.lineWidth = 12
-        mark.lineCapStyle = .round
-        NSColor.white.withAlphaComponent(0.52).setStroke()
-        mark.stroke()
+    func facet(_ points: [(Int, Int)], _ colors: [NSColor], _ angle: CGFloat = 90) {
+      let path = NSBezierPath()
+      for (i, pair) in points.enumerated() {
+        let point = NSPoint(x: pair.0, y: 1024 - pair.1)
+        if i == 0 { path.move(to: point) } else { path.line(to: point) }
       }
+      path.close()
+      NSGradient(colors: colors)!.draw(in: path, angle: angle)
     }
-    let arrow = NSBezierPath()
-    arrow.move(to: NSPoint(x: 616, y: 609))
-    arrow.line(to: NSPoint(x: 438, y: 243))
-    arrow.move(to: NSPoint(x: 370, y: 419))
-    arrow.line(to: NSPoint(x: 438, y: 243))
-    arrow.line(to: NSPoint(x: 633, y: 305))
-    arrow.lineWidth = 81
-    arrow.lineJoinStyle = .round
-    arrow.lineCapStyle = .round
-    NSColor.white.setStroke()
-    arrow.stroke()
+    let cyan = rgb(56, 226, 241)
+    let mint = rgb(111, 255, 205)
+    let blue = rgb(51, 131, 255)
+    let ice = rgb(213, 255, 250)
+    facet([(268, 285), (389, 285), (323, 623), (182, 730)], [blue, cyan, ice], 72)
+    facet([(182, 730), (323, 623), (507, 623), (417, 730)], [rgb(34, 93, 210), cyan], -20)
+    facet(
+      [(365, 581), (422, 285), (534, 285), (575, 473), (493, 580), (474, 471), (452, 581)],
+      [blue, cyan], 84)
+    facet(
+      [(493, 580), (534, 285), (613, 441), (728, 285), (843, 285), (589, 602)], [cyan, mint, ice],
+      54)
+    facet(
+      [(728, 285), (843, 285), (776, 622), (829, 622), (679, 768), (587, 622), (652, 622)],
+      [blue, cyan, mint], 80)
     NSGraphicsContext.current = nil
     let suffix = scale == 2 ? "@2x" : ""
     try rep.representation(using: .png, properties: [:])!.write(
