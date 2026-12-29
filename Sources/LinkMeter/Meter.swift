@@ -30,7 +30,7 @@ extension Grade {
   }
 }
 extension View {
-  func panel(_ padding: CGFloat = 16) -> some View {
+  func panel(_ padding: CGFloat = 12) -> some View {
     self.padding(padding).background(.background, in: RoundedRectangle(cornerRadius: 16))
       .overlay(RoundedRectangle(cornerRadius: 16).stroke(.primary.opacity(0.08)))
   }
@@ -122,8 +122,8 @@ struct Hero: View {
     let peak = active ? sample?.peak : row?.peak
     let stability = active ? sample?.stability : row?.stability
     let usage = active ? sample?.bytes ?? 0 : row?.bytes ?? 0
-    VStack(spacing: 16) {
-      HStack(spacing: 26) {
+    VStack(spacing: 10) {
+      HStack(spacing: 16) {
         VStack(alignment: .leading, spacing: 8) {
           HStack(spacing: 7) {
             Circle().fill(aqua).frame(width: 7, height: 7)
@@ -131,7 +131,7 @@ struct Hero: View {
               .font(.system(size: 11, weight: .bold)).tracking(m.arabic ? 0 : 1.1)
           }.foregroundStyle(aqua)
           HStack(alignment: .lastTextBaseline, spacing: 7) {
-            Text(decimal(speed, 2)).font(.system(size: 55, weight: .semibold, design: .rounded))
+            Text(decimal(speed, 2)).font(.system(size: 44, weight: .semibold, design: .rounded))
               .monospacedDigit().lineLimit(1).minimumScaleFactor(0.48)
             Text("Mbps").font(.title3.weight(.medium)).foregroundStyle(.white.opacity(0.8))
           }.environment(\.layoutDirection, .leftToRight)
@@ -143,7 +143,7 @@ struct Hero: View {
             Text(sample?.host ?? m.t("Ready to measure", "جاهز للقياس")).lineLimit(1)
               .truncationMode(.middle)
           }.font(.caption).foregroundStyle(.white.opacity(0.72))
-        }.frame(width: 235, alignment: .leading)
+        }.frame(width: 196, alignment: .leading)
         VStack(alignment: .leading, spacing: 9) {
           HStack {
             Text(m.t("Throughput", "معدل النقل")).fontWeight(.medium)
@@ -152,7 +152,7 @@ struct Hero: View {
               .foregroundStyle(.white.opacity(0.78))
           }
           SpeedGraph(points: sample?.points ?? [], reference: reference).id(sample?.host ?? "idle")
-            .frame(height: 110)
+            .frame(height: 88)
             .overlay {
               if sample == nil {
                 Text(m.t("Start a test to see the live trace", "ابدأ القياس لعرض الرسم المباشر"))
@@ -173,7 +173,7 @@ struct Hero: View {
         metric(m.t("Data received", "حجم البيانات"), mb(usage), "arrow.down.circle")
       }
     }
-    .padding(.horizontal, 24).padding(.vertical, 20)
+    .padding(.horizontal, 16).padding(.vertical, 13)
     .foregroundStyle(.white)
     .background(
       LinearGradient(

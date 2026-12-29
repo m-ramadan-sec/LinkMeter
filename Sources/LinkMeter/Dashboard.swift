@@ -73,7 +73,7 @@ struct InputBox: View {
           .scrollContentBackground(.hidden)
           .disableAutocorrection(true).environment(\.layoutDirection, .leftToRight)
           .padding(4).disabled(m.busy)
-      }.frame(height: compact ? 60 : 64)
+      }.frame(height: compact ? 54 : 56)
         .background(.secondary.opacity(0.055), in: RoundedRectangle(cornerRadius: 9))
         .overlay(
           RoundedRectangle(cornerRadius: 9).stroke(
@@ -173,8 +173,8 @@ struct Rows: View {
       HStack(spacing: 12) {
         Text("#").frame(width: 24)
         Text(m.t("Server", "السيرفر")).frame(maxWidth: .infinity, alignment: .leading)
-        Text(m.t("Speed", "السرعة")).frame(width: 107, alignment: .trailing)
-        Text(m.t("Rating", "التقييم")).frame(width: 102)
+        Text(m.t("Speed", "السرعة")).frame(width: 90, alignment: .trailing)
+        Text(m.t("Rating", "التقييم")).frame(width: 85)
         Text(historical ? m.t("Tested", "التاريخ") : m.t("Full download", "زمن التنزيل")).frame(
           width: 115, alignment: .trailing)
         Color.clear.frame(width: 22, height: 1)
@@ -195,7 +195,7 @@ struct Rows: View {
                 Text("· \(row.ordinal)").foregroundStyle(.secondary)
               }.frame(maxWidth: .infinity, alignment: .leading)
               Text(row.problem == nil ? rate(row.mbps) : "—").monospacedDigit().fontWeight(.medium)
-                .frame(width: 107, alignment: .trailing)
+                .frame(width: 90, alignment: .trailing)
               Group {
                 if let grade = row.grade {
                   Text(m.gradeName(grade)).foregroundStyle(grade.color).padding(.horizontal, 9)
@@ -204,7 +204,7 @@ struct Rows: View {
                   Label(m.t("Failed", "فشل"), systemImage: "exclamationmark.circle")
                     .foregroundStyle(.red)
                 }
-              }.font(.caption.weight(.semibold)).frame(width: 102)
+              }.font(.caption.weight(.semibold)).frame(width: 85)
               Text(historical ? row.date.formatted(date: .numeric, time: .shortened) : eta(row.eta))
                 .font(.caption).lineLimit(1).minimumScaleFactor(0.7).frame(
                   width: 115, alignment: .trailing)
@@ -217,7 +217,7 @@ struct Rows: View {
               .foregroundStyle(m.favorites.contains(row.host) ? Color.orange : .secondary).frame(
                 width: 22)
           }.buttonStyle(.plain).help(m.t("Favorite domain", "تفضيل النطاق")).disabled(m.privacy)
-        }.padding(.horizontal, 8).frame(height: 37)
+        }.padding(.horizontal, 8).frame(height: 33)
           .background(
             row.id == selection ? ocean.opacity(0.12) : Color.clear,
             in: RoundedRectangle(cornerRadius: 8))
@@ -295,10 +295,10 @@ struct Welcome: View {
         for i in 0..<24 {
           let h = CGFloat(i)
           var path = Path()
-          path.move(to: CGPoint(x: 0, y: 140 + h))
+          path.move(to: CGPoint(x: 0, y: 100 + h))
           path.addCurve(
-            to: CGPoint(x: size.width, y: 24 + 4 * h),
-            control1: CGPoint(x: size.width * 0.62, y: 150 - h * 0.4),
+            to: CGPoint(x: size.width, y: 15 + 3.6 * h),
+            control1: CGPoint(x: size.width * 0.62, y: 115 - h * 0.4),
             control2: CGPoint(x: size.width * 0.73, y: -44 + 9 * h))
           context.stroke(
             path,
@@ -312,15 +312,15 @@ struct Welcome: View {
         Label(m.t("DIRECT DOWNLOADS", "تنزيل مباشر"), systemImage: "arrow.down.to.line")
           .font(.caption.bold()).foregroundStyle(aqua)
         Text(m.t("Find your fastest link", "اعرف أسرع رابط")).font(
-          .system(size: 32, weight: .bold, design: .rounded))
+          .system(size: 26, weight: .bold, design: .rounded))
         Text(
           m.t(
             "Test a single file or compare mirrors before downloading.",
             "اختبر رابطًا أو قارن بين مصادر الملف نفسه قبل التنزيل.")
         )
         .foregroundStyle(.white.opacity(0.8))
-      }.padding(28).foregroundStyle(.white)
-    }.frame(height: 166)
+      }.padding(18).foregroundStyle(.white)
+    }.frame(height: 125)
       .background(
         LinearGradient(
           colors: [ink, Color(red: 0.045, green: 0.22, blue: 0.31)], startPoint: .leading,
@@ -333,9 +333,9 @@ struct Welcome: View {
 struct Dashboard: View {
   @ObservedObject var m: Model
   var body: some View {
-    VStack(spacing: 14) {
+    VStack(spacing: 10) {
       if !m.busy && m.results.isEmpty { Welcome(m: m) }
-      InputBox(m: m).panel(20)
+      InputBox(m: m).panel(14)
       if let best = m.winner, !m.busy {
         HStack(spacing: 15) {
           Image(systemName: "crown.fill").font(.title2).foregroundStyle(.orange)

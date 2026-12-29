@@ -44,9 +44,9 @@ public sealed partial class Shell : Window
         FontFamily = new FontFamily("Segoe UI");
         FontSize = 14;
         WindowStartupLocation = mini ? WindowStartupLocation.Manual : WindowStartupLocation.CenterScreen;
-        Width = mini ? 434 : Math.Min(1140, SystemParameters.WorkArea.Width);
-        Height = mini ? Math.Min(550, SystemParameters.WorkArea.Height) : Math.Min(840, SystemParameters.WorkArea.Height);
-        MinWidth = mini ? 380 : Math.Min(930, SystemParameters.WorkArea.Width);
+        Width = mini ? 410 : Math.Min(900, SystemParameters.WorkArea.Width);
+        Height = mini ? Math.Min(500, SystemParameters.WorkArea.Height) : Math.Min(660, SystemParameters.WorkArea.Height);
+        MinWidth = mini ? 380 : Math.Min(820, SystemParameters.WorkArea.Width);
         MinHeight = mini ? 360 : 500;
         if (mini) { ShowInTaskbar = false; Topmost = true; WindowStyle = WindowStyle.None; ResizeMode = ResizeMode.NoResize; }
         Icon = BitmapFrame.Create(new Uri("pack://application:,,,/LinkMeter;component/LinkMeter.ico"));
@@ -98,7 +98,7 @@ public sealed partial class Shell : Window
     private static StackPanel Stack(params FrameworkElement[] elements)
     {
         var stack = new StackPanel();
-        foreach (var x in elements) { if (stack.Children.Count > 0) x.Margin = new Thickness(0, 12, 0, 0); stack.Children.Add(x); }
+        foreach (var x in elements) { if (stack.Children.Count > 0) x.Margin = new Thickness(0, 9, 0, 0); stack.Children.Add(x); }
         return stack;
     }
     private static Grid Row(int fill, params FrameworkElement[] elements)
@@ -117,7 +117,7 @@ public sealed partial class Shell : Window
     private Border Card(UIElement body, Brush? background = null) => new()
     {
         Background = background ?? card, CornerRadius = new CornerRadius(16),
-        Padding = new Thickness(mini ? 13 : 20), BorderThickness = new Thickness(1), BorderBrush = edge, Child = body
+        Padding = new Thickness(mini ? 10 : 14), BorderThickness = new Thickness(1), BorderBrush = edge, Child = body
     };
     private Button Btn(string name, Action click, bool primary = false)
     {
@@ -147,21 +147,21 @@ public sealed partial class Shell : Window
     {
         FlowDirection = m.Pref.Arabic ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
         update = null;
-        var brand = Row(1, new Image { Source = BitmapFrame.Create(new Uri("pack://application:,,,/LinkMeter;component/LinkMeter.ico")).Decoder!.Frames.Last(), Height = 36, Width = 36,
-            FlowDirection = FlowDirection.LeftToRight }, Txt("LinkMeter", 20, text, true));
+        var brand = Row(1, new Image { Source = BitmapFrame.Create(new Uri("pack://application:,,,/LinkMeter;component/LinkMeter.ico")).Decoder!.Frames.Last(), Height = 29, Width = 29,
+            FlowDirection = FlowDirection.LeftToRight }, Txt("LinkMeter", 17, text, true));
         var used = Txt("", 13, muted, true);
         var privacy = new CheckBox { Content = T("Private", "خاص"), Foreground = text, IsChecked = m.Pref.Private,
             VerticalAlignment = VerticalAlignment.Center };
         privacy.Click += (_, _) => { m.Pref.Private = privacy.IsChecked == true; m.Save(); m.Refresh(); };
         var connection = Btn("", () => Navigate(Page.Settings));
         var top = mini ? Row(0, brand, Btn(T("Open app", "فتح التطبيق"), () => desktop.Show())) :
-            Row(0, Txt(NameOf(page), 26, text, true), connection, privacy);
+            Row(0, Txt(NameOf(page), 22, text, true), connection, privacy);
         var content = page switch
         {
             Page.Test => TestView(), Page.Settings => SettingsView(), Page.About => AboutView(), _ => HistoryView()
         };
         var scroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = content };
-        var pane = new DockPanel { Margin = new Thickness(mini ? 12 : 24) };
+        var pane = new DockPanel { Margin = new Thickness(mini ? 10 : 16) };
         top.Margin = new Thickness(0, 0, 0, 16);
         DockPanel.SetDock(top, Dock.Top);
         pane.Children.Add(top);
@@ -175,8 +175,8 @@ public sealed partial class Shell : Window
         if (mini) Content = pane;
         else
         {
-            var nav = new DockPanel { Width = 192, Background = card, LastChildFill = false };
-            brand.Margin = new Thickness(14, 26, 0, 32);
+            var nav = new DockPanel { Width = 155, Background = card, LastChildFill = false };
+            brand.Margin = new Thickness(12, 20, 0, 22);
             DockPanel.SetDock(brand, Dock.Top);
             nav.Children.Add(brand);
             used.Margin = new Thickness(20);

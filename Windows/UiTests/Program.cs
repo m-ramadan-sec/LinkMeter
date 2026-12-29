@@ -68,9 +68,13 @@ internal static class Lifecycle
             await Task.Delay(300);
             var window = desktop.Dashboard!;
             Check(window.IsVisible && desktop.IconVisible, "first launch");
+            Check(window.Width <= 900 && window.Height <= 660, "compact dashboard");
             Render(window, "home");
             window.Navigate(Page.Settings);
+            window.Width = window.MinWidth;
+            window.Height = window.MinHeight;
             window.UpdateLayout();
+            Render(window, "compact-settings");
             Check(Find<Button>(window).Any(b => b.Content?.ToString()?.Contains("FAST.com") == true), "optional external comparison");
             m.StartMode(Launch.Window);
             Check(!desktop.IconVisible, "remove tray icon");
@@ -108,6 +112,8 @@ internal static class Lifecycle
             m.Redraw();
             await Task.Delay(200);
             Render(window, "results");
+            window.Width = 900;
+            window.Height = 660;
             m.Pref.Arabic = true;
             m.Redraw();
             Check(window.FlowDirection == FlowDirection.RightToLeft, "Arabic");

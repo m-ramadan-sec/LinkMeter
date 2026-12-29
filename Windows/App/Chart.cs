@@ -9,7 +9,7 @@ public sealed class Chart : FrameworkElement
     private int hover = -1;
     public Chart()
     {
-        Height = 122;
+        Height = 100;
         FlowDirection = FlowDirection.LeftToRight;
         MouseMove += (_, e) =>
         {

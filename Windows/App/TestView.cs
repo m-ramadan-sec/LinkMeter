@@ -17,7 +17,7 @@ public sealed partial class Shell
         var links = Field(T("Direct links, one per line", "روابط مباشرة، رابط في كل سطر"), m.Links);
         links.Name = "Links";
         links.AcceptsReturn = true;
-        links.Height = mini ? 68 : 86;
+        links.Height = mini ? 60 : 69;
         links.VerticalContentAlignment = VerticalAlignment.Top;
         links.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
         links.TextWrapping = TextWrapping.NoWrap;
@@ -64,18 +64,18 @@ public sealed partial class Shell
         var input = Card(Stack(Row(0, Txt(T("Download links", "روابط التنزيل"), 15, text, true), clear, paste),
             linkBox, Row(1, more, data, go), settings, notice));
         var welcome = Card(Row(0, Stack(Txt(T("DIRECT DOWNLOADS", "تنزيل مباشر"), 12, Mint, true),
-            Txt(T("Find your fastest link", "اعرف أسرع رابط"), 30, Brushes.White, true),
+            Txt(T("Find your fastest link", "اعرف أسرع رابط"), 25, Brushes.White, true),
             Txt(T("Test a single file or compare mirrors before downloading.", "اختبر رابطًا أو قارن بين مصادر الملف نفسه قبل التنزيل."), 14, Brushes.LightSteelBlue)),
-            new Chart { Width = 245 }), Navy);
+            new Chart { Width = 165 }), Navy);
         var tip = Txt(T("One direct URL per line. Small files may finish.", "رابط مباشر في كل سطر. قد يكتمل تنزيل الملفات الصغيرة."), 13, muted);
         var result = new StackPanel();
         var chart = new Chart();
         var headline = Txt("", 12, Mint, true);
-        var speed = Txt("", mini ? 23 : 36, Brushes.White, true);
+        var speed = Txt("", mini ? 22 : 30, Brushes.White, true);
         var units = Txt("", 14, Brushes.LightSteelBlue);
         var metrics = Txt("", 13, Brushes.White);
         var rate = Stack(headline, speed, units);
-        if (!mini) rate.Width = 258;
+        if (!mini) rate.Width = 200;
         var graph = Card(Stack(mini ? (FrameworkElement)rate : Row(1, rate, chart), metrics), Navy);
         var best = new StackPanel();
         int shown = -1;

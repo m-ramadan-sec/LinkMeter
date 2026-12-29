@@ -132,7 +132,7 @@ private struct LinkCommands: Commands {
     NSApp.setActivationPolicy(.regular)
     if dashboard == nil {
       let window = NSWindow(
-        contentRect: NSRect(x: 0, y: 0, width: 1130, height: 850),
+        contentRect: NSRect(x: 0, y: 0, width: 900, height: 660),
         styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
         backing: .buffered, defer: false)
       window.title = "LinkMeter"
@@ -141,9 +141,9 @@ private struct LinkCommands: Commands {
       window.isReleasedWhenClosed = false
       window.isRestorable = false
       window.contentView = NSHostingView(rootView: DashboardRoot(m: model))
-      window.contentMinSize = NSSize(width: 1000, height: 700)
+      window.contentMinSize = NSSize(width: 800, height: 520)
       window.center()
-      window.setFrameAutosaveName("LinkMeterDashboard")
+      window.setFrameAutosaveName("LinkMeterCompactDashboard")
       window.delegate = self
       dashboard = window
     }
@@ -157,7 +157,7 @@ struct QuickMenu: View {
   @ObservedObject var m: Model
   let openMain: () -> Void
   var body: some View {
-    VStack(alignment: .leading, spacing: 14) {
+    VStack(alignment: .leading, spacing: 10) {
       HStack {
         Image(systemName: "speedometer").foregroundStyle(ocean)
         Text("LinkMeter").font(.headline)
@@ -203,7 +203,7 @@ struct QuickMenu: View {
         Spacer()
         Button(m.t("Quit", "إنهاء")) { NSApp.terminate(nil) }.buttonStyle(.plain)
       }
-    }.frame(width: 350).padding(18).background(.background)
+    }.frame(width: 338).padding(14).background(.background)
       .environment(\.layoutDirection, m.arabic ? .rightToLeft : .leftToRight)
       .fixedSize()
   }
@@ -226,9 +226,9 @@ struct MainWindow: View {
     HStack(spacing: 0) {
       VStack(alignment: .leading, spacing: 7) {
         HStack(spacing: 7) {
-          Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 37, height: 37)
-          Text("LinkMeter").font(.system(size: 19, weight: .bold, design: .rounded))
-        }.padding(.bottom, 26)
+          Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 29, height: 29)
+          Text("LinkMeter").font(.system(size: 17, weight: .bold, design: .rounded))
+        }.padding(.bottom, 15)
         ForEach(Page.allCases, id: \.self) { p in
           if p == .settings {
             Spacer()
@@ -239,9 +239,10 @@ struct MainWindow: View {
           } label: {
             HStack(spacing: 10) {
               Image(systemName: p.symbol).frame(width: 19)
-              Text(m.pageName(p)).fontWeight(m.page == p ? .semibold : .regular)
+              Text(m.pageName(p)).lineLimit(1).minimumScaleFactor(0.85).fontWeight(
+                m.page == p ? .semibold : .regular)
               Spacer()
-            }.frame(height: 37).padding(.horizontal, 11).contentShape(Rectangle())
+            }.frame(height: 33).padding(.horizontal, 11).contentShape(Rectangle())
               .background(
                 m.page == p ? ocean.opacity(0.17) : Color.clear,
                 in: RoundedRectangle(cornerRadius: 9)
@@ -253,12 +254,12 @@ struct MainWindow: View {
         Label(m.t("Session data", "بيانات الجلسة"), systemImage: "arrow.down.circle").eyebrow()
         Text(mb(m.consumed)).font(.system(size: 18, weight: .semibold, design: .rounded))
           .monospacedDigit()
-      }.padding(.horizontal, 15).padding(.top, 27).padding(.bottom, 22).frame(width: 190)
+      }.padding(.horizontal, 11).padding(.top, 27).padding(.bottom, 22).frame(width: 158)
         .frame(maxHeight: .infinity).background(.ultraThinMaterial)
       Divider()
       VStack(spacing: 0) {
         HStack(spacing: 12) {
-          Text(m.pageName(m.page)).font(.system(size: 25, weight: .bold, design: .rounded))
+          Text(m.pageName(m.page)).font(.system(size: 22, weight: .bold, design: .rounded))
           Spacer()
           Button {
             m.page = .settings
@@ -270,7 +271,7 @@ struct MainWindow: View {
           Toggle(isOn: $m.privacy) {
             Label(m.t("Private", "خاص"), systemImage: m.privacy ? "lock.fill" : "lock.open")
           }.toggleStyle(.switch).controlSize(.small)
-        }.padding(.horizontal, 26).padding(.vertical, 17)
+        }.padding(.horizontal, 17).padding(.vertical, 12)
         ScrollView {
           Group {
             switch m.page {
@@ -280,10 +281,10 @@ struct MainWindow: View {
             case .settings: Preferences(m: m)
             case .about: About(m: m)
             }
-          }.padding(.horizontal, 26).padding(.bottom, 24)
+          }.padding(.horizontal, 17).padding(.bottom, 24)
         }.id(m.page)
       }.background(
         scheme == .dark ? Color(white: 0.105) : Color(red: 0.954, green: 0.963, blue: 0.975))
-    }.frame(minWidth: 1000, minHeight: 700)
+    }.frame(minWidth: 800, minHeight: 520)
   }
 }
