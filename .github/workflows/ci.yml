@@ -1,0 +1,22 @@
+name: macOS
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Test the measurement engine against loopback
+        run: swift test
+      - name: Build both architectures and verify signed packages
+        run: bash Scripts/package.sh
+      - name: Exercise CLI input, output and error codes
+        run: python3 Scripts/smoke.py dist/linkmeter
