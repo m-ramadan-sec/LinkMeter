@@ -11,6 +11,7 @@ public final class Probe: NSObject, URLSessionDataDelegate, @unchecked Sendable 
   private var task: URLSessionDataTask?
   private var waiter: CheckedContinuation<Reading, Never>?
   private var timer: DispatchSourceTimer?
+  private var ticker: DispatchSourceTimer?
   private var start = 0.0, last = 0.0
   private var lastBytes: Int64 = 0
   private var lastChunk = 0.0
@@ -75,8 +76,26 @@ public final class Probe: NSObject, URLSessionDataDelegate, @unchecked Sendable 
     timer.schedule(deadline: .now() + limit.seconds)
     timer.setEventHandler { [weak self] in self?.deadline() }
     timer.resume()
+    let ticker = DispatchSource.makeTimerSource(queue: serial)
+    self.ticker = ticker
+    ticker.schedule(deadline: .now() + 0.2, repeating: .milliseconds(200))
+    ticker.setEventHandler { [weak self] in self?.tick() }
+    ticker.resume()
     task?.resume()
     session.finishTasksAndInvalidate()
+  }
+
+  // Sampling on a clock also represents intervals when no packets arrive.
+  private func tick() {
+    guard stopTime == nil, task != nil else { return }
+    let clock = now
+    guard clock - last > 0.05 else { return }
+    state.elapsed = clock - start
+    state.points.append(
+      Point(state.elapsed, Double(state.bytes - lastBytes) * 8 / (clock - last) / 1e6))
+    last = clock
+    lastBytes = state.bytes
+    progress(state)
   }
 
   private func deadline() {
@@ -90,6 +109,19 @@ public final class Probe: NSObject, URLSessionDataDelegate, @unchecked Sendable 
     stopTime = now
     timer?.cancel()
     task?.cancel()
+  }
+
+  public func urlSession(
+    _ session: URLSession, task: URLSessionTask, didReceive challenge: URLAuthenticationChallenge,
+    completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void
+  ) {
+    if challenge.protectionSpace.authenticationMethod == NSURLAuthenticationMethodServerTrust {
+      completionHandler(.performDefaultHandling, nil)
+    } else {
+      state.status = (challenge.failureResponse as? HTTPURLResponse)?.statusCode
+      stop(.auth)
+      completionHandler(.cancelAuthenticationChallenge, nil)
+    }
   }
 
   public func urlSession(
@@ -209,13 +241,6 @@ public final class Probe: NSObject, URLSessionDataDelegate, @unchecked Sendable 
     let clock = now
     lastChunk = clock
     state.elapsed = clock - start
-    if clock - last >= 0.2 {
-      state.points.append(
-        Point(state.elapsed, Double(state.bytes - lastBytes) * 8 / (clock - last) / 1e6))
-      last = clock
-      lastBytes = state.bytes
-      progress(state)
-    }
     if state.bytes >= limit.bytes || state.elapsed >= limit.seconds { stop(nil) }
   }
 
@@ -238,6 +263,8 @@ public final class Probe: NSObject, URLSessionDataDelegate, @unchecked Sendable 
   ) {
     timer?.cancel()
     timer = nil
+    ticker?.cancel()
+    ticker = nil
     state.elapsed = max(0.000001, (stopTime ?? now) - start)
     if cancelled {
       state.problem = .cancelled

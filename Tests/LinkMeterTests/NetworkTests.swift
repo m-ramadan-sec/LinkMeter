@@ -72,6 +72,16 @@ final class NetworkTests: XCTestCase {
       XCTAssertNotNil(r.problem, route)
     }
   }
+  func testStallShowsZeroAndTimesOut() async {
+    let result = await run("stall", seconds: 2.6)
+    XCTAssertGreaterThan(result.bytes, 0)
+    XCTAssertEqual(result.points.last?.mbps, 0)
+    XCTAssertEqual(result.problem, .timeout)
+  }
+  func testAuthChallengeIsNotRetried() async {
+    let result = await run("challenge")
+    XCTAssertEqual(result.problem, .auth)
+  }
   func testCancellation() async throws {
     let job = Task { await self.run("wait", seconds: 15) }
     try await Task.sleep(nanoseconds: 120_000_000)

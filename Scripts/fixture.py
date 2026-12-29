@@ -17,6 +17,11 @@ class Handler(BaseHTTPRequestHandler):
                                           "unsafe": "ftp://127.0.0.1/test"}[route])
             self.end_headers()
             return
+        if route == "challenge":
+            self.send_response(401)
+            self.send_header("WWW-Authenticate", 'Basic realm="test"')
+            self.end_headers()
+            return
         if route.isdigit():
             self.send_error(int(route))
             return

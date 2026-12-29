@@ -169,9 +169,18 @@ public struct ResultRow: Identifiable, Codable, Sendable {
 public enum Export {
   public static func json(_ rows: [ResultRow]) throws -> Data {
     let encoder = JSONEncoder()
-    encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
     encoder.dateEncodingStrategy = .iso8601
-    return try encoder.encode(rows)
+    // Enrich exports without duplicating derived values in saved history.
+    var records =
+      try JSONSerialization.jsonObject(with: encoder.encode(rows)) as? [[String: Any]] ?? []
+    for (i, row) in rows.enumerated() where row.problem == nil {
+      records[i]["utilizationPercent"] = row.percent
+      records[i]["grade"] = row.grade?.rawValue
+      records[i]["etaSeconds"] = row.eta
+      records[i]["possibleCap"] = row.possibleCap
+    }
+    return try JSONSerialization.data(
+      withJSONObject: records, options: [.prettyPrinted, .sortedKeys])
   }
   public static func csv(_ rows: [ResultRow]) -> String {
     let iso = ISO8601DateFormatter()

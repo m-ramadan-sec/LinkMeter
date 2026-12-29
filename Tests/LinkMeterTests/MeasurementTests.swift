@@ -45,6 +45,22 @@ final class MeasurementTests: XCTestCase {
     XCTAssertFalse(Export.csv([r]).contains("secret"))
     XCTAssertFalse(String(decoding: try Export.json([r]), as: UTF8.self).contains("secret"))
   }
+  func testPartialFailuresAndExports() throws {
+    var ok = Reading(host: "site.test")
+    ok.bytes = 1_000_000
+    ok.elapsed = 1
+    var failed = Reading(host: "site.test")
+    failed.problem = .limited
+    failed.bytes = 32
+    let row = ResultRow(samples: [ok, failed], ordinal: 1, reference: 4)
+    XCTAssertEqual(row.successes, 1)
+    XCTAssertEqual(row.bytes, 1_000_032)
+    XCTAssertEqual(row.percent, 200)
+    let records = try XCTUnwrap(
+      JSONSerialization.jsonObject(with: Export.json([row])) as? [[String: Any]])
+    XCTAssertEqual(records.first?["utilizationPercent"] as? Double, 200)
+    XCTAssertEqual(records.first?["grade"] as? String, "excellent")
+  }
   func testCapRequiresMeasuredReference() {
     var r = Reading(host: "x.test")
     r.elapsed = 6
