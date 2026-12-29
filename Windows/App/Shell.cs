@@ -2,7 +2,6 @@ using System.Windows.Input;
 using System.Windows.Media.Imaging;
 using System.Windows.Automation;
 using System.Windows.Controls.Primitives;
-using Microsoft.Win32;
 using System.Runtime.InteropServices;
 
 namespace LinkMeter;
@@ -18,7 +17,7 @@ public sealed partial class Shell : Window
     private Action? update;
     private readonly Brush canvas, card, soft, text, muted, edge, accent;
     private static readonly Brush Mint = Paint("#55E5D2");
-    private static readonly Brush Navy = Paint("#0B2036");
+    private static readonly Brush GraphSurface = Paint("#090909");
     private static readonly Brush Teal = Paint("#08797D");
 
     [DllImport("dwmapi.dll")]
@@ -29,15 +28,21 @@ public sealed partial class Shell : Window
         m = session;
         desktop = owner;
         mini = compact;
-        bool dark = Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize",
-            "AppsUseLightTheme", 1) is 0;
-        canvas = Paint(dark ? "#10171F" : "#F1F5F9");
-        card = Paint(dark ? "#19232D" : "#FFFFFF");
-        soft = Paint(dark ? "#22303D" : "#E9EFF5");
-        text = Paint(dark ? "#F1F5FC" : "#11263B");
-        muted = Paint(dark ? "#B3C1CE" : "#516378");
-        edge = Paint(dark ? "#304150" : "#D9E2EC");
-        accent = dark ? Mint : Teal;
+        bool highContrast = SystemParameters.HighContrast;
+        if (!highContrast)
+        {
+            // Use the native dark WPF templates for pickers and scroll bars too.
+#pragma warning disable WPF0001
+            ThemeMode = System.Windows.ThemeMode.Dark;
+#pragma warning restore WPF0001
+        }
+        canvas = highContrast ? SystemColors.WindowBrush : Brushes.Black;
+        card = highContrast ? SystemColors.WindowBrush : Paint("#111111");
+        soft = highContrast ? SystemColors.ControlBrush : Paint("#242424");
+        text = highContrast ? SystemColors.WindowTextBrush : Paint("#F6F6F6");
+        muted = highContrast ? text : Paint("#B9BDBF");
+        edge = highContrast ? text : Paint("#363636");
+        accent = highContrast ? text : Mint;
         Background = canvas;
         Foreground = text;
         Title = "LinkMeter";
@@ -53,7 +58,8 @@ public sealed partial class Shell : Window
         Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/LinkMeter;component/Theme.xaml") });
         SourceInitialized += (_, _) =>
         {
-            int active = dark ? 1 : 0;
+            if (highContrast) return;
+            int active = 1;
             DwmSetWindowAttribute(new System.Windows.Interop.WindowInteropHelper(this).Handle, 20, ref active, sizeof(int));
         };
         m.Rebuild += Build;

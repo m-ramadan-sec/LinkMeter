@@ -3,7 +3,8 @@ import SwiftUI
 
 let aqua = Color(red: 0.19, green: 0.87, blue: 0.78)
 let ocean = Color(red: 0.02, green: 0.49, blue: 0.52)
-let ink = Color(red: 0.04, green: 0.105, blue: 0.193)
+let ink = Color(white: 0.035)
+let surface = Color(white: 0.068)
 
 func decimal(_ value: Double, _ digits: Int = 1) -> String {
   String(format: "%.\(digits)f", locale: Locale(identifier: "en_US_POSIX"), value)
@@ -31,7 +32,7 @@ extension Grade {
 }
 extension View {
   func panel(_ padding: CGFloat = 12) -> some View {
-    self.padding(padding).background(.background, in: RoundedRectangle(cornerRadius: 11))
+    self.padding(padding).background(surface, in: RoundedRectangle(cornerRadius: 11))
       .overlay(RoundedRectangle(cornerRadius: 11).stroke(.primary.opacity(0.08)))
   }
   func eyebrow() -> some View {
@@ -53,7 +54,7 @@ struct SpeedGraph: View {
           .interpolationMethod(.monotone)
           .foregroundStyle(
             LinearGradient(
-              colors: [aqua.opacity(0.45), aqua.opacity(0.01)], startPoint: .top, endPoint: .bottom)
+              colors: [aqua.opacity(0.28), aqua.opacity(0.01)], startPoint: .top, endPoint: .bottom)
           )
         LineMark(x: .value("s", p.time), y: .value("Mbps", p.mbps))
           .interpolationMethod(.monotone).lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round))
@@ -175,10 +176,8 @@ struct Hero: View {
     }
     .padding(.horizontal, 16).padding(.vertical, 13)
     .foregroundStyle(.white)
-    .background(
-      LinearGradient(
-        colors: [ink, Color(red: 0.055, green: 0.207, blue: 0.29)], startPoint: .bottomLeading,
-        endPoint: .topTrailing), in: RoundedRectangle(cornerRadius: 12))
+    .background(ink, in: RoundedRectangle(cornerRadius: 12))
+    .overlay(RoundedRectangle(cornerRadius: 12).stroke(.white.opacity(0.14)))
   }
   private func metric(_ label: String, _ value: String, _ icon: String) -> some View {
     VStack(alignment: .leading, spacing: 5) {

@@ -47,7 +47,7 @@ struct InputBox: View {
       HStack {
         Label(m.t("Download links", "روابط التنزيل"), systemImage: "link").font(.headline)
         if !m.lines.isEmpty {
-          Text("\(m.lines.count)").font(.caption.bold()).foregroundStyle(ocean)
+          Text("\(m.lines.count)").font(.caption.bold()).foregroundStyle(aqua)
         }
         Spacer()
         if !m.text.isEmpty {
@@ -77,7 +77,7 @@ struct InputBox: View {
         .background(.secondary.opacity(0.055), in: RoundedRectangle(cornerRadius: 9))
         .overlay(
           RoundedRectangle(cornerRadius: 9).stroke(
-            targeting ? ocean : .secondary.opacity(0.22), lineWidth: targeting ? 2 : 1)
+            targeting ? aqua : .secondary.opacity(0.22), lineWidth: targeting ? 2 : 1)
         )
         .onDrop(of: [UTType.url, UTType.plainText], isTargeted: $targeting) { providers in
           guard !m.busy else { return false }

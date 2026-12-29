@@ -75,6 +75,7 @@ internal static class Lifecycle
             var window = desktop.Dashboard!;
             Check(window.IsVisible && desktop.IconVisible, "first launch");
             Check(window.Width <= 900 && window.Height <= 660, "compact dashboard");
+            Check(SystemParameters.HighContrast || window.Background == Brushes.Black, "black dashboard");
             Render(window, "home");
             window.Navigate(Page.Settings);
             window.Width = window.MinWidth;
@@ -94,6 +95,7 @@ internal static class Lifecycle
             await Task.Delay(100);
             var panel = desktop.Quick!;
             Check(panel.IsVisible, "quick panel");
+            Check(SystemParameters.HighContrast || panel.Background == Brushes.Black, "black quick panel");
             var input = Find<TextBox>(panel).Single(b => b.Name == "Links");
             m.Pref.Private = true;
             m.Pref.ModeIndex = 0;

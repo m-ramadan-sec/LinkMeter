@@ -55,6 +55,7 @@ final class StatusController: NSObject, NSApplicationDelegate, NSWindowDelegate,
   func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 
   func applicationDidFinishLaunching(_ notification: Notification) {
+    NSApp.appearance = NSAppearance(named: .darkAqua)
     monitor.pathUpdateHandler = { [weak self] _ in
       Task { @MainActor in
         guard let self else { return }
@@ -183,6 +184,7 @@ final class StatusController: NSObject, NSApplicationDelegate, NSWindowDelegate,
         contentRect: NSRect(x: 0, y: 0, width: 900, height: 660),
         styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
         backing: .buffered, defer: false)
+      window.backgroundColor = .black
       window.title = "LinkMeter"
       window.titlebarAppearsTransparent = true
       window.titleVisibility = .hidden
@@ -232,7 +234,7 @@ struct QuickMenu: View {
       if !m.busy, let row = m.winner {
         Button(m.t("Copy link", "نسخ الرابط")) { m.copyWinner() }
         Text(decimal(row.percent) + "% · " + m.gradeName(row.grade ?? .verySlow)).foregroundStyle(
-          ocean)
+          aqua)
       }
       if m.busy {
         Text(m.live?.host ?? "").lineLimit(1)
@@ -242,7 +244,7 @@ struct QuickMenu: View {
             Text("#\(row.ordinal) " + row.host).lineLimit(1)
             Spacer()
             Text(row.problem.map(m.problemLabel) ?? rate(row.mbps)).foregroundStyle(
-              row.problem == nil ? ocean : .red)
+              row.problem == nil ? aqua : .red)
           }
         }
       }
@@ -251,7 +253,7 @@ struct QuickMenu: View {
         Spacer()
         Button(m.t("Quit", "إنهاء")) { NSApp.terminate(nil) }.buttonStyle(.plain)
       }
-    }.frame(width: 338).padding(14).background(.background)
+    }.frame(width: 338).padding(14).background(ink)
       .environment(\.layoutDirection, m.arabic ? .rightToLeft : .leftToRight)
       .fixedSize()
   }
@@ -269,7 +271,6 @@ private struct DashboardRoot: View {
 struct MainWindow: View {
   @ObservedObject var m: Model
   @Environment(\.accessibilityReduceMotion) var reduced
-  @Environment(\.colorScheme) var scheme
   var body: some View {
     HStack(spacing: 0) {
       VStack(alignment: .leading, spacing: 7) {
@@ -295,7 +296,7 @@ struct MainWindow: View {
                 m.page == p ? ocean.opacity(0.17) : Color.clear,
                 in: RoundedRectangle(cornerRadius: 9)
               )
-              .foregroundStyle(m.page == p ? (scheme == .dark ? aqua : ocean) : Color.primary)
+              .foregroundStyle(m.page == p ? aqua : Color.primary)
           }.buttonStyle(.plain)
         }
         Divider().padding(.vertical, 8)
@@ -303,7 +304,7 @@ struct MainWindow: View {
         Text(mb(m.consumed)).font(.system(size: 18, weight: .semibold, design: .rounded))
           .monospacedDigit()
       }.padding(.horizontal, 11).padding(.top, 27).padding(.bottom, 22).frame(width: 158)
-        .frame(maxHeight: .infinity).background(.ultraThinMaterial)
+        .frame(maxHeight: .infinity).background(ink)
       Divider()
       VStack(spacing: 0) {
         HStack(spacing: 12) {
@@ -331,8 +332,7 @@ struct MainWindow: View {
             }
           }.padding(.horizontal, 17).padding(.bottom, 24)
         }.id(m.page)
-      }.background(
-        scheme == .dark ? Color(white: 0.105) : Color(red: 0.954, green: 0.963, blue: 0.975))
+      }.background(Color.black)
     }.frame(minWidth: 800, minHeight: 520)
   }
 }

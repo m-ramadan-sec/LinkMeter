@@ -31,7 +31,7 @@ public sealed class Chart : FrameworkElement
         double Y(double v) => h - v / max * h;
         var grid = new Pen(new SolidColorBrush(Color.FromArgb(35, 220, 240, 255)), 1);
         for (int i = 0; i <= 4; i++) dc.DrawLine(grid, new(0, h * i / 4), new(w, h * i / 4));
-        var reference = new Pen(Brushes.LightSteelBlue, 1) { DashStyle = DashStyles.Dash };
+        var reference = new Pen(Brushes.LightGray, 1) { DashStyle = DashStyles.Dash };
         dc.DrawLine(reference, new(0, Y(Reference)), new(w, Y(Reference)));
         var data = Sample.Trace;
         if (data.Length == 0) return;
@@ -44,7 +44,7 @@ public sealed class Chart : FrameworkElement
             foreach (var dot in data) context.LineTo(XY(dot), true, true);
             context.LineTo(new(XY(data[^1]).X, h), false, false);
         }
-        dc.DrawGeometry(new LinearGradientBrush(Color.FromArgb(105, 57, 224, 204), Colors.Transparent, 90),
+        dc.DrawGeometry(new LinearGradientBrush(Color.FromArgb(72, 57, 224, 204), Colors.Transparent, 90),
             new Pen(Brushes.Turquoise, 2.6), plot);
         dc.DrawEllipse(Brushes.White, null, XY(hover >= 0 && hover < data.Length ? data[hover] : data[^1]), 4, 4);
     }

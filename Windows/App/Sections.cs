@@ -39,12 +39,12 @@ public sealed partial class Shell
             label.TextWrapping = TextWrapping.NoWrap;
             label.TextTrimming = TextTrimming.CharacterEllipsis;
             var value = Txt(r.Problem != null ? m.Error(r.Problem) : Rate(r.Mbps), 14,
-                r.Problem != null ? Paint("#DB6153") : accent, true);
+                r.Problem != null ? Paint("#FF8484") : accent, true);
             FrameworkElement content;
             if (mini) content = Row(0, label, value);
             else
             {
-                var grade = Txt(Grade(r.Grade), 13, r.Grade is "good" or "excellent" ? accent : Paint("#CB7923"), true);
+                var grade = Txt(Grade(r.Grade), 13, r.Grade is "good" or "excellent" ? accent : Paint("#FFBC6B"), true);
                 grade.Width = 78;
                 value.Width = 111;
                 var time = Txt(history ? r.Date.LocalDateTime.ToString("g") : Eta(r.EtaSeconds), 13, muted);
@@ -188,7 +188,7 @@ public sealed partial class Shell
         return Stack(baseline, Card(prefs));
     }
 
-    private FrameworkElement AboutView() => Card(Stack(Txt("LinkMeter   1.4.1", 25, text, true), Txt("Mohamed Ramadan · MIT", 14, accent),
+    private FrameworkElement AboutView() => Card(Stack(Txt("LinkMeter   1.5.0", 25, text, true), Txt("Mohamed Ramadan · MIT", 14, accent),
         Txt(T("Compare direct links to the same file. Each runs separately. The fastest successful median wins. A result above 100% means the transfer exceeded the reference.",
         "قارن روابط مباشرة لنفس الملف بالتتابع. يفوز أعلى وسيط ناجح، وتجاوز 100٪ يعني أن النقل أسرع من المرجع.")),
         Txt(T("Quick 4 MB / 5 s    ·    Normal 15 MB / 15 s    ·    Accurate 40 MB / 30 s", "سريع 4 م.ب / 5 ث   ·   عادي 15 م.ب / 15 ث   ·   دقيق 40 م.ب / 30 ث")),

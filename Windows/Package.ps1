@@ -12,7 +12,7 @@ Copy-Item "$cache/microsoft.netcore.app.runtime.win-x64/*/LICENSE.TXT" "$destina
 Copy-Item "$cache/microsoft.netcore.app.runtime.win-x64/*/THIRD-PARTY-NOTICES.TXT" $destination
 Copy-Item LICENSE "$destination/LinkMeter-LICENSE.txt"
 Copy-Item Windows/README.md "$destination/README.txt"
-$zip = "dist/LinkMeter-1.4.1-Windows-x64.zip"
+$zip = "dist/LinkMeter-1.5.0-Windows-x64.zip"
 [System.IO.Compression.ZipFile]::CreateFromDirectory($destination, $zip, [IO.Compression.CompressionLevel]::Optimal, $true)
 $check = Join-Path $PWD "dist/check"
 Expand-Archive $zip -DestinationPath $check

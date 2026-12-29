@@ -79,11 +79,11 @@ public sealed partial class Shell
         var chart = new Chart();
         var headline = Txt("", 12, Mint, true);
         var speed = Txt("", mini ? 22 : 30, Brushes.White, true);
-        var units = Txt("", 14, Brushes.LightSteelBlue);
+        var units = Txt("", 14, Brushes.LightGray);
         var metrics = Txt("", 13, Brushes.White);
         var rate = Stack(headline, speed, units);
         if (!mini) rate.Width = 200;
-        var graph = Card(Stack(mini ? (FrameworkElement)rate : Row(1, rate, chart), metrics), Navy);
+        var graph = Card(Stack(mini ? (FrameworkElement)rate : Row(1, rate, chart), metrics), GraphSurface);
         var best = new StackPanel();
         int shown = -1;
         bool previousBusy = false;

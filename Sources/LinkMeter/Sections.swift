@@ -28,7 +28,7 @@ struct HistoryView: View {
       if rows.isEmpty {
         VStack(spacing: 14) {
           Image(systemName: compare ? "chart.bar" : "clock").font(.largeTitle).foregroundStyle(
-            ocean)
+            aqua)
           Text(m.t("No saved measurements here", "لا توجد قياسات محفوظة هنا")).font(.headline)
           Text(m.t("Private tests stay out of history.", "لا تُحفظ الاختبارات الخاصة في السجل."))
             .foregroundStyle(.secondary)
@@ -52,7 +52,7 @@ struct HistoryView: View {
                     width: 170, alignment: .leading)
                   GeometryReader { g in
                     Capsule().fill(.secondary.opacity(0.1)).overlay(alignment: .leading) {
-                      Capsule().fill(ocean.gradient).frame(
+                      Capsule().fill(aqua).frame(
                         width: g.size.width * r.mbps / (successes.first?.mbps ?? 1))
                     }
                   }.frame(height: 10)
@@ -100,7 +100,7 @@ struct Preferences: View {
           Text(m.t("Current reference", "المرجع الحالي"))
           Spacer()
           Text(m.needsSample ? m.t("Next test", "الاختبار التالي") : m.reference.map(rate) ?? "—")
-            .font(.title2.bold()).foregroundStyle(ocean)
+            .font(.title2.bold()).foregroundStyle(aqua)
           Text(m.sourceLabel).foregroundStyle(
             .secondary)
         }
@@ -240,7 +240,7 @@ struct About: View {
         Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 88, height: 88)
         VStack(alignment: .leading) {
           Text("LinkMeter").font(.largeTitle.bold())
-          Text("1.4.1  ·  Mohamed Ramadan  ·  MIT").foregroundStyle(.secondary)
+          Text("1.5.0  ·  Mohamed Ramadan  ·  MIT").foregroundStyle(.secondary)
         }
       }
       Text(m.t("How to read a test", "كيف تقرأ القياس")).font(.title2.bold())
