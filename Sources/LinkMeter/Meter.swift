@@ -1,10 +1,7 @@
 import Charts
 import SwiftUI
 
-let aqua = Color(red: 0.19, green: 0.87, blue: 0.78)
-let ocean = Color(red: 0.02, green: 0.49, blue: 0.52)
-let ink = Color(white: 0.035)
-let surface = Color(white: 0.068)
+let mintAccent = Color(.sRGB, red: 110 / 255, green: 231 / 255, blue: 191 / 255)
 
 func decimal(_ value: Double, _ digits: Int = 1) -> String {
   String(format: "%.\(digits)f", locale: Locale(identifier: "en_US_POSIX"), value)
@@ -23,7 +20,7 @@ extension Grade {
   var color: Color {
     switch self {
     case .excellent: return .green
-    case .good: return .teal
+    case .good: return mintAccent
     case .average: return .orange
     case .slow: return .orange
     case .verySlow: return .red
@@ -32,8 +29,8 @@ extension Grade {
 }
 extension View {
   func panel(_ padding: CGFloat = 12) -> some View {
-    self.padding(padding).background(surface, in: RoundedRectangle(cornerRadius: 11))
-      .overlay(RoundedRectangle(cornerRadius: 11).stroke(.primary.opacity(0.08)))
+    self.padding(padding).background(Color.black, in: RoundedRectangle(cornerRadius: 11))
+      .overlay(RoundedRectangle(cornerRadius: 11).stroke(.white.opacity(0.18)))
   }
   func eyebrow() -> some View {
     self.font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary)
@@ -54,11 +51,12 @@ struct SpeedGraph: View {
           .interpolationMethod(.monotone)
           .foregroundStyle(
             LinearGradient(
-              colors: [aqua.opacity(0.28), aqua.opacity(0.01)], startPoint: .top, endPoint: .bottom)
+              colors: [mintAccent.opacity(0.28), mintAccent.opacity(0.01)], startPoint: .top,
+              endPoint: .bottom)
           )
         LineMark(x: .value("s", p.time), y: .value("Mbps", p.mbps))
           .interpolationMethod(.monotone).lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round))
-          .foregroundStyle(aqua)
+          .foregroundStyle(mintAccent)
       }
       if let point = hover ?? points.last {
         PointMark(x: .value("s", point.time), y: .value("Mbps", point.mbps)).symbolSize(50)
@@ -105,7 +103,7 @@ struct SpeedGraph: View {
       if let hover {
         Text("\(decimal(hover.time,2)) s   \(rate(hover.mbps))").font(.caption.monospacedDigit())
           .padding(6)
-          .background(ink, in: Capsule()).allowsHitTesting(false)
+          .background(Color.black, in: Capsule()).allowsHitTesting(false)
       }
     }
     .environment(\.layoutDirection, .leftToRight)
@@ -127,10 +125,10 @@ struct Hero: View {
       HStack(spacing: 16) {
         VStack(alignment: .leading, spacing: 8) {
           HStack(spacing: 7) {
-            if active { Circle().fill(aqua).frame(width: 7, height: 7) }
+            if active { Circle().fill(mintAccent).frame(width: 7, height: 7) }
             Text(active ? m.t("Live speed", "السرعة الآن") : m.t("Download speed", "سرعة التنزيل"))
               .font(.system(size: 13, weight: .semibold))
-          }.foregroundStyle(aqua)
+          }.foregroundStyle(mintAccent)
           HStack(alignment: .lastTextBaseline, spacing: 7) {
             Text(decimal(speed, 2)).font(.system(size: 44, weight: .semibold, design: .rounded))
               .monospacedDigit().lineLimit(1).minimumScaleFactor(0.48)
@@ -176,7 +174,7 @@ struct Hero: View {
     }
     .padding(.horizontal, 16).padding(.vertical, 13)
     .foregroundStyle(.white)
-    .background(ink, in: RoundedRectangle(cornerRadius: 12))
+    .background(Color.black, in: RoundedRectangle(cornerRadius: 12))
     .overlay(RoundedRectangle(cornerRadius: 12).stroke(.white.opacity(0.14)))
   }
   private func metric(_ label: String, _ value: String, _ icon: String) -> some View {

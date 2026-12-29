@@ -2,14 +2,17 @@ import Combine
 import Network
 import SwiftUI
 
-@main struct LinkMeterApp: App {
-  @NSApplicationDelegateAdaptor(StatusController.self) private var status
+#if !MENU_CHECKS
+  @main struct LinkMeterApp: App {
+    @NSApplicationDelegateAdaptor(StatusController.self) private var status
 
-  var body: some Scene {
-    Settings { EmptyView() }
-      .commands { LinkCommands(status: status, model: status.model) }
+    var body: some Scene {
+      Settings { EmptyView() }
+        .commands { LinkCommands(status: status, model: status.model) }
+    }
   }
-}
+
+#endif
 
 private struct LinkCommands: Commands {
   let status: StatusController
@@ -24,7 +27,7 @@ private struct LinkCommands: Commands {
       Button(model.pageName(.settings)) { status.show(.settings) }.keyboardShortcut(",")
     }
     CommandMenu("LinkMeter") {
-      Button(model.t("Close dashboard", "إغلاق النافذة")) {
+      Button(model.t("Close window or panel", "إغلاق النافذة أو اللوحة")) {
         status.closeDashboard()
       }.keyboardShortcut("w")
 
@@ -44,8 +47,10 @@ private struct LinkCommands: Commands {
 
 @MainActor
 final class StatusController: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPopoverDelegate {
-  private var item: NSStatusItem?
-  private var popover: NSPopover?
+  private(set) var item: NSStatusItem?
+  private(set) var popover: NSPopover?
+  private var releasePanel: Task<Void, Never>?
+  private var dismissalTime: TimeInterval?
   let model = Model()
   private var dashboard: NSWindow?
   private var preference: AnyCancellable?
@@ -110,7 +115,9 @@ final class StatusController: NSObject, NSApplicationDelegate, NSWindowDelegate,
 
   private func setIcon(visible: Bool) {
     if !visible {
-      popover?.performClose(nil)
+      popover?.close()
+      releasePanel?.cancel()
+      releasePanel = nil
       if let item { NSStatusBar.system.removeStatusItem(item) }
       item = nil
       popover = nil
@@ -122,7 +129,9 @@ final class StatusController: NSObject, NSApplicationDelegate, NSWindowDelegate,
     status.button?.image = menuIcon()
     status.button?.toolTip = "LinkMeter"
     status.button?.target = self
-    status.button?.action = #selector(toggle)
+    // A transient popover may dismiss on mouse-down, before a normal mouse-up action.
+    status.button?.sendAction(on: .leftMouseDown)
+    status.button?.action = #selector(menuPressed)
   }
 
   // Menu-only launch needs the status item, not a hidden SwiftUI hierarchy.
@@ -131,6 +140,7 @@ final class StatusController: NSObject, NSApplicationDelegate, NSWindowDelegate,
     popover.delegate = self
     popover.behavior = .transient
     popover.animates = false
+    popover.appearance = NSAppearance(named: .darkAqua)
     let controller = NSHostingController(
       rootView: QuickMenu(m: model) { [weak self] in
         self?.show(.meter)
@@ -142,7 +152,28 @@ final class StatusController: NSObject, NSApplicationDelegate, NSWindowDelegate,
 
   func popoverDidClose(_ notification: Notification) {
     guard let closed = notification.object as? NSPopover, closed === popover else { return }
-    popover = nil
+    if let event = NSApp.currentEvent, event.type == .leftMouseDown {
+      dismissalTime = event.timestamp
+    }
+    // Keep short reopen cycles cheap, then drop the editor and its observers.
+    releasePanel?.cancel()
+    releasePanel = Task { @MainActor [weak self, weak closed] in
+      do { try await Task.sleep(nanoseconds: 3_000_000_000) } catch { return }
+      guard let self, let closed, self.popover === closed, !closed.isShown else { return }
+      self.popover = nil
+      self.releasePanel = nil
+    }
+  }
+
+  @objc private func menuPressed() {
+    // Consume only the click that already closed the panel. Never debounce a second click.
+    defer { dismissalTime = nil }
+    if let event = NSApp.currentEvent, event.type == .leftMouseDown,
+      event.timestamp == dismissalTime
+    {
+      return
+    }
+    toggle()
   }
 
   func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool
@@ -161,22 +192,26 @@ final class StatusController: NSObject, NSApplicationDelegate, NSWindowDelegate,
     if model.launch == .menu { NSApp.setActivationPolicy(.accessory) }
   }
 
-  func closeDashboard() { dashboard?.close() }
+  func closeDashboard() {
+    if let popover, popover.isShown { popover.close() } else { dashboard?.close() }
+  }
 
   @objc func toggle() {
     guard let button = item?.button else { return }
     if let popover, popover.isShown {
-      popover.performClose(nil)
-    } else {
-      let popover = makePanel()
-      self.popover = popover
-      NSApp.activate(ignoringOtherApps: true)
-      popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
-      popover.contentViewController?.view.window?.makeKey()
+      popover.close()
+      return
     }
+    releasePanel?.cancel()
+    releasePanel = nil
+    let panel = popover ?? makePanel()
+    popover = panel
+    panel.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+    if !NSApp.isActive { NSApp.activate(ignoringOtherApps: true) }
+    panel.contentViewController?.view.window?.makeKey()
   }
   func show(_ page: Page) {
-    popover?.performClose(nil)
+    popover?.close()
     model.page = page
     NSApp.setActivationPolicy(.regular)
     if dashboard == nil {
@@ -234,7 +269,7 @@ struct QuickMenu: View {
       if !m.busy, let row = m.winner {
         Button(m.t("Copy link", "نسخ الرابط")) { m.copyWinner() }
         Text(decimal(row.percent) + "% · " + m.gradeName(row.grade ?? .verySlow)).foregroundStyle(
-          aqua)
+          mintAccent)
       }
       if m.busy {
         Text(m.live?.host ?? "").lineLimit(1)
@@ -244,7 +279,7 @@ struct QuickMenu: View {
             Text("#\(row.ordinal) " + row.host).lineLimit(1)
             Spacer()
             Text(row.problem.map(m.problemLabel) ?? rate(row.mbps)).foregroundStyle(
-              row.problem == nil ? aqua : .red)
+              row.problem == nil ? mintAccent : .red)
           }
         }
       }
@@ -253,7 +288,7 @@ struct QuickMenu: View {
         Spacer()
         Button(m.t("Quit", "إنهاء")) { NSApp.terminate(nil) }.buttonStyle(.plain)
       }
-    }.frame(width: 338).padding(14).background(ink)
+    }.frame(width: 338).padding(14).background(Color.black)
       .environment(\.layoutDirection, m.arabic ? .rightToLeft : .leftToRight)
       .fixedSize()
   }
@@ -293,10 +328,10 @@ struct MainWindow: View {
               Spacer()
             }.frame(height: 33).padding(.horizontal, 11).contentShape(Rectangle())
               .background(
-                m.page == p ? ocean.opacity(0.17) : Color.clear,
+                m.page == p ? mintAccent.opacity(0.12) : Color.clear,
                 in: RoundedRectangle(cornerRadius: 9)
               )
-              .foregroundStyle(m.page == p ? aqua : Color.primary)
+              .foregroundStyle(m.page == p ? mintAccent : Color.primary)
           }.buttonStyle(.plain)
         }
         Divider().padding(.vertical, 8)
@@ -304,7 +339,7 @@ struct MainWindow: View {
         Text(mb(m.consumed)).font(.system(size: 18, weight: .semibold, design: .rounded))
           .monospacedDigit()
       }.padding(.horizontal, 11).padding(.top, 27).padding(.bottom, 22).frame(width: 158)
-        .frame(maxHeight: .infinity).background(ink)
+        .frame(maxHeight: .infinity).background(Color.black)
       Divider()
       VStack(spacing: 0) {
         HStack(spacing: 12) {

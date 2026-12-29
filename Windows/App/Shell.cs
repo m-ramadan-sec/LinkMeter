@@ -15,10 +15,8 @@ public sealed partial class Shell : Window
     private bool options, onlyStars, editing;
     private Result? selected;
     private Action? update;
-    private readonly Brush canvas, card, soft, text, muted, edge, accent;
-    private static readonly Brush Mint = Paint("#55E5D2");
-    private static readonly Brush GraphSurface = Paint("#090909");
-    private static readonly Brush Teal = Paint("#08797D");
+    private readonly Brush canvas, soft, text, muted, edge, accent;
+    private static readonly Brush Mint = Paint("#6EE7BF");
 
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int key, ref int value, int length);
@@ -37,7 +35,6 @@ public sealed partial class Shell : Window
 #pragma warning restore WPF0001
         }
         canvas = highContrast ? SystemColors.WindowBrush : Brushes.Black;
-        card = highContrast ? SystemColors.WindowBrush : Paint("#111111");
         soft = highContrast ? SystemColors.ControlBrush : Paint("#242424");
         text = highContrast ? SystemColors.WindowTextBrush : Paint("#F6F6F6");
         muted = highContrast ? text : Paint("#B9BDBF");
@@ -122,13 +119,13 @@ public sealed partial class Shell : Window
     }
     private Border Card(UIElement body, Brush? background = null) => new()
     {
-        Background = background ?? card, CornerRadius = new CornerRadius(11),
+        Background = background ?? canvas, CornerRadius = new CornerRadius(11),
         Padding = new Thickness(mini ? 10 : 14), BorderThickness = new Thickness(1), BorderBrush = edge, Child = body
     };
     private Button Btn(string name, Action click, bool primary = false)
     {
-        var b = new Button { Content = name, Background = primary ? Teal : soft,
-            Foreground = primary ? Brushes.White : text, BorderBrush = Brushes.Transparent };
+        var b = new Button { Content = name, Background = primary ? Mint : soft,
+            Foreground = primary ? Brushes.Black : text, BorderBrush = Brushes.Transparent };
         b.Click += (_, _) => click();
         return b;
     }
@@ -181,7 +178,7 @@ public sealed partial class Shell : Window
         if (mini) Content = pane;
         else
         {
-            var nav = new DockPanel { Width = 155, Background = card, LastChildFill = false };
+            var nav = new DockPanel { Width = 155, Background = canvas, LastChildFill = false };
             brand.Margin = new Thickness(12, 20, 0, 22);
             DockPanel.SetDock(brand, Dock.Top);
             nav.Children.Add(brand);
@@ -194,7 +191,7 @@ public sealed partial class Shell : Window
                 b.Content = Row(1, new TextBlock { Text = new[] { "\uE945", "\uE9D2", "\uE81C", "\uE713", "\uE946" }[(int)p],
                     FontFamily = new FontFamily("Segoe MDL2 Assets"), VerticalAlignment = VerticalAlignment.Center }, Txt(NameOf(p), 14, p == page ? accent : text, true));
                 b.HorizontalContentAlignment = HorizontalAlignment.Stretch;
-                b.Background = p == page ? soft : Brushes.Transparent;
+                b.Background = p == page ? Paint("#10261F") : Brushes.Transparent;
                 b.Margin = new Thickness(10, 3, 10, 3);
                 DockPanel.SetDock(b, p is Page.Settings or Page.About ? Dock.Bottom : Dock.Top);
                 nav.Children.Add(b);

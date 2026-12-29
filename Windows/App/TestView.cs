@@ -83,7 +83,7 @@ public sealed partial class Shell
         var metrics = Txt("", 13, Brushes.White);
         var rate = Stack(headline, speed, units);
         if (!mini) rate.Width = 200;
-        var graph = Card(Stack(mini ? (FrameworkElement)rate : Row(1, rate, chart), metrics), GraphSurface);
+        var graph = Card(Stack(mini ? (FrameworkElement)rate : Row(1, rate, chart), metrics), Brushes.Black);
         var best = new StackPanel();
         int shown = -1;
         bool previousBusy = false;
@@ -97,7 +97,8 @@ public sealed partial class Shell
             links.IsReadOnly = m.Busy;
             paste.IsEnabled = clear.IsEnabled = settings.IsEnabled = !m.Busy;
             go.Content = m.Busy ? T("Stop", "إيقاف") : m.Lines.Length > 1 ? T("Compare", "قارن الروابط") : T("Start test", "ابدأ القياس");
-            go.Background = m.Busy ? Paint("#B63841") : Teal;
+            go.Background = m.Busy ? Paint("#B63841") : Mint;
+            go.Foreground = m.Busy ? Brushes.White : Brushes.Black;
             go.IsEnabled = m.Busy || m.Lines.Length > 0;
             var current = Mode.Options[m.Pref.ModeIndex];
             int extra = m.NeedsSample && m.Lines.Length > 0 ? 10 : 0;

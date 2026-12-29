@@ -44,8 +44,8 @@ public sealed class Chart : FrameworkElement
             foreach (var dot in data) context.LineTo(XY(dot), true, true);
             context.LineTo(new(XY(data[^1]).X, h), false, false);
         }
-        dc.DrawGeometry(new LinearGradientBrush(Color.FromArgb(72, 57, 224, 204), Colors.Transparent, 90),
-            new Pen(Brushes.Turquoise, 2.6), plot);
+        dc.DrawGeometry(new LinearGradientBrush(Color.FromArgb(72, 110, 231, 191), Colors.Transparent, 90),
+            new Pen(new SolidColorBrush(Color.FromRgb(110, 231, 191)), 2.6), plot);
         dc.DrawEllipse(Brushes.White, null, XY(hover >= 0 && hover < data.Length ? data[hover] : data[^1]), 4, 4);
     }
 }

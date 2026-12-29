@@ -15,7 +15,8 @@ struct RunButton: View {
         systemImage: m.busy ? "stop.fill" : "play.fill"
       )
       .fontWeight(.semibold).frame(minWidth: 94)
-    }.buttonStyle(.borderedProminent).tint(m.busy ? .red : ocean).controlSize(.large)
+      .foregroundStyle(m.busy ? Color.white : Color.black)
+    }.buttonStyle(.borderedProminent).tint(m.busy ? .red : mintAccent).controlSize(.large)
       .keyboardShortcut(.return, modifiers: .command)
       .disabled(!m.busy && m.lines.isEmpty)
       .alert(
@@ -47,7 +48,7 @@ struct InputBox: View {
       HStack {
         Label(m.t("Download links", "روابط التنزيل"), systemImage: "link").font(.headline)
         if !m.lines.isEmpty {
-          Text("\(m.lines.count)").font(.caption.bold()).foregroundStyle(aqua)
+          Text("\(m.lines.count)").font(.caption.bold()).foregroundStyle(mintAccent)
         }
         Spacer()
         if !m.text.isEmpty {
@@ -74,10 +75,10 @@ struct InputBox: View {
           .disableAutocorrection(true).environment(\.layoutDirection, .leftToRight)
           .padding(4).disabled(m.busy)
       }.frame(height: compact ? 54 : (m.results.isEmpty && !m.busy ? 104 : 60))
-        .background(.secondary.opacity(0.055), in: RoundedRectangle(cornerRadius: 9))
+        .background(Color.black, in: RoundedRectangle(cornerRadius: 9))
         .overlay(
           RoundedRectangle(cornerRadius: 9).stroke(
-            targeting ? aqua : .secondary.opacity(0.22), lineWidth: targeting ? 2 : 1)
+            targeting ? mintAccent : .secondary.opacity(0.22), lineWidth: targeting ? 2 : 1)
         )
         .onDrop(of: [UTType.url, UTType.plainText], isTargeted: $targeting) { providers in
           guard !m.busy else { return false }
@@ -219,7 +220,7 @@ struct Rows: View {
           }.buttonStyle(.plain).help(m.t("Favorite domain", "تفضيل النطاق")).disabled(m.privacy)
         }.padding(.horizontal, 8).frame(height: 33)
           .background(
-            row.id == selection ? ocean.opacity(0.12) : Color.clear,
+            row.id == selection ? mintAccent.opacity(0.1) : Color.clear,
             in: RoundedRectangle(cornerRadius: 8))
       }
     }

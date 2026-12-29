@@ -28,7 +28,7 @@ struct HistoryView: View {
       if rows.isEmpty {
         VStack(spacing: 14) {
           Image(systemName: compare ? "chart.bar" : "clock").font(.largeTitle).foregroundStyle(
-            aqua)
+            mintAccent)
           Text(m.t("No saved measurements here", "لا توجد قياسات محفوظة هنا")).font(.headline)
           Text(m.t("Private tests stay out of history.", "لا تُحفظ الاختبارات الخاصة في السجل."))
             .foregroundStyle(.secondary)
@@ -52,7 +52,7 @@ struct HistoryView: View {
                     width: 170, alignment: .leading)
                   GeometryReader { g in
                     Capsule().fill(.secondary.opacity(0.1)).overlay(alignment: .leading) {
-                      Capsule().fill(aqua).frame(
+                      Capsule().fill(mintAccent).frame(
                         width: g.size.width * r.mbps / (successes.first?.mbps ?? 1))
                     }
                   }.frame(height: 10)
@@ -100,7 +100,7 @@ struct Preferences: View {
           Text(m.t("Current reference", "المرجع الحالي"))
           Spacer()
           Text(m.needsSample ? m.t("Next test", "الاختبار التالي") : m.reference.map(rate) ?? "—")
-            .font(.title2.bold()).foregroundStyle(aqua)
+            .font(.title2.bold()).foregroundStyle(mintAccent)
           Text(m.sourceLabel).foregroundStyle(
             .secondary)
         }
