@@ -154,6 +154,14 @@ struct Preferences: View {
           Text("English").tag(false)
           Text("العربية").tag(true)
         }.frame(width: 250)
+        Toggle(m.t("Menu bar only", "شريط القوائم فقط"), isOn: $m.menuOnly).toggleStyle(.switch)
+        Text(
+          m.t(
+            "Close the dashboard to hide the Dock icon. Future launches start with only the menu bar icon. Choose Open app there to return, or Quit to exit completely.",
+            "أغلق النافذة لإخفاء أيقونة Dock. عند التشغيل التالي ستظهر أيقونة شريط القوائم فقط. اختر فتح التطبيق للعودة، أو إنهاء لإغلاقه بالكامل."
+          )
+        )
+        .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         Toggle(m.t("Private mode", "الوضع الخاص"), isOn: $m.privacy).toggleStyle(.switch)
         Text(
           m.t(
@@ -184,7 +192,7 @@ struct About: View {
         Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 88, height: 88)
         VStack(alignment: .leading) {
           Text("LinkMeter").font(.largeTitle.bold())
-          Text("1.0.0  ·  Mohamed Ramadan  ·  MIT").foregroundStyle(.secondary)
+          Text("1.1.0  ·  Mohamed Ramadan  ·  MIT").foregroundStyle(.secondary)
         }
       }
       Text(m.t("How to read a test", "كيف تقرأ القياس")).font(.title2.bold())

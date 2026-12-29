@@ -16,6 +16,9 @@ enum Page: String, CaseIterable {
 
 @MainActor final class Model: ObservableObject {
   private let defaults = UserDefaults.standard
+  @Published var menuOnly = UserDefaults.standard.bool(forKey: "menuOnly") {
+    didSet { defaults.set(menuOnly, forKey: "menuOnly") }
+  }
   @Published var page = Page.meter
   @Published var arabic = false { didSet { defaults.set(arabic, forKey: "arabic") } }
   @Published var privacy = false { didSet { defaults.set(privacy, forKey: "private") } }

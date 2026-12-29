@@ -2,50 +2,47 @@ import SwiftUI
 
 @main struct LinkMeterApp: App {
   @NSApplicationDelegateAdaptor(StatusController.self) private var status
-  @StateObject private var model = Model()
+  private var model: Model { status.model }
   var body: some Scene {
-    Window("LinkMeter", id: "main") {
-      MainWindow(status: status, m: model)
-        .environment(\.layoutDirection, model.arabic ? .rightToLeft : .leftToRight)
-        .environment(\.locale, Locale(identifier: model.arabic ? "ar" : "en"))
-    }
-    .defaultSize(width: 1130, height: 850)
-    .windowStyle(.hiddenTitleBar)
-    .commands {
-      CommandGroup(replacing: .appInfo) {
-        Button(model.t("About LinkMeter", "حول LinkMeter")) {
-          status.show(.about)
+    Settings { EmptyView() }
+      .commands {
+        CommandGroup(replacing: .appInfo) {
+          Button(model.t("About LinkMeter", "حول LinkMeter")) {
+            status.show(.about)
+          }
+        }
+        CommandGroup(replacing: .appSettings) {
+          Button(model.pageName(.settings)) { status.show(.settings) }.keyboardShortcut(",")
+        }
+        CommandMenu("LinkMeter") {
+          Button(model.t("Close dashboard", "إغلاق النافذة")) {
+            status.closeDashboard()
+          }.keyboardShortcut("w")
+
+          Button(model.t("Quick test", "قياس سريع")) { status.toggle() }
+            .keyboardShortcut("m", modifiers: [.command, .shift])
+          ForEach(Array(Page.allCases.enumerated()), id: \.offset) { i, p in
+            Button(model.pageName(p)) { status.show(p) }.keyboardShortcut(
+              KeyEquivalent(Character(String(i + 1))))
+          }
+          Button(model.t("Stop", "إيقاف")) { model.stop() }.keyboardShortcut(".").disabled(
+            !model.busy)
+          Button(model.t("Clear current test", "مسح القياس الحالي")) { model.clearSession() }
+            .keyboardShortcut("k").disabled(model.busy)
         }
       }
-      CommandGroup(replacing: .appSettings) {
-        Button(model.pageName(.settings)) { status.show(.settings) }.keyboardShortcut(",")
-      }
-      CommandMenu("LinkMeter") {
-        Button(model.t("Quick test", "قياس سريع")) { status.toggle() }
-          .keyboardShortcut("m", modifiers: [.command, .shift])
-        ForEach(Array(Page.allCases.enumerated()), id: \.offset) { i, p in
-          Button(model.pageName(p)) { status.show(p) }.keyboardShortcut(
-            KeyEquivalent(Character(String(i + 1))))
-        }
-        Button(model.t("Stop", "إيقاف")) { model.stop() }.keyboardShortcut(".").disabled(
-          !model.busy)
-        Button(model.t("Clear current test", "مسح القياس الحالي")) { model.clearSession() }
-          .keyboardShortcut("k").disabled(model.busy)
-      }
-    }
   }
 }
 
-@MainActor final class StatusController: NSObject, NSApplicationDelegate {
+@MainActor final class StatusController: NSObject, NSApplicationDelegate, NSWindowDelegate {
   private var item: NSStatusItem?
   private let popover = NSPopover()
-  private var open: ((Page) -> Void)?
+  let model = Model()
+  private var dashboard: NSWindow?
 
   func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 
-  func install(_ model: Model, open: @escaping (Page) -> Void) {
-    self.open = open
-    guard item == nil else { return }
+  func applicationDidFinishLaunching(_ notification: Notification) {
     let status = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     item = status
     status.button?.image = NSImage(
@@ -61,7 +58,26 @@ import SwiftUI
       })
     controller.sizingOptions = [.preferredContentSize]
     popover.contentViewController = controller
+    if !model.menuOnly { show(.meter) }
   }
+
+  func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool
+  {
+    if dashboard == nil && model.menuOnly {
+      if !popover.isShown { toggle() }
+    } else {
+      show(model.page)
+    }
+    return false
+  }
+
+  func windowWillClose(_ notification: Notification) {
+    guard let closing = notification.object as? NSWindow, closing === dashboard else { return }
+    dashboard = nil
+    if model.menuOnly { NSApp.setActivationPolicy(.accessory) }
+  }
+
+  func closeDashboard() { dashboard?.close() }
 
   @objc func toggle() {
     guard let button = item?.button else { return }
@@ -75,7 +91,27 @@ import SwiftUI
   }
   func show(_ page: Page) {
     popover.performClose(nil)
-    open?(page)
+    model.page = page
+    NSApp.setActivationPolicy(.regular)
+    if dashboard == nil {
+      let window = NSWindow(
+        contentRect: NSRect(x: 0, y: 0, width: 1130, height: 850),
+        styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
+        backing: .buffered, defer: false)
+      window.title = "LinkMeter"
+      window.titlebarAppearsTransparent = true
+      window.titleVisibility = .hidden
+      window.isReleasedWhenClosed = false
+      window.isRestorable = false
+      window.contentView = NSHostingView(rootView: DashboardRoot(m: model))
+      window.contentMinSize = NSSize(width: 1000, height: 700)
+      window.center()
+      window.setFrameAutosaveName("LinkMeterDashboard")
+      window.delegate = self
+      dashboard = window
+    }
+    dashboard?.deminiaturize(nil)
+    dashboard?.makeKeyAndOrderFront(nil)
     NSApp.activate(ignoringOtherApps: true)
   }
 }
@@ -136,9 +172,16 @@ struct QuickMenu: View {
   }
 }
 
+private struct DashboardRoot: View {
+  @ObservedObject var m: Model
+  var body: some View {
+    MainWindow(m: m)
+      .environment(\.layoutDirection, m.arabic ? .rightToLeft : .leftToRight)
+      .environment(\.locale, Locale(identifier: m.arabic ? "ar" : "en"))
+  }
+}
+
 struct MainWindow: View {
-  let status: StatusController
-  @Environment(\.openWindow) var openWindow
   @ObservedObject var m: Model
   @Environment(\.accessibilityReduceMotion) var reduced
   @Environment(\.colorScheme) var scheme
@@ -206,11 +249,5 @@ struct MainWindow: View {
       }.background(
         scheme == .dark ? Color(white: 0.105) : Color(red: 0.954, green: 0.963, blue: 0.975))
     }.frame(minWidth: 1000, minHeight: 700)
-      .onAppear {
-        status.install(m) { [openWindow, m] page in
-          m.page = page
-          openWindow(id: "main")
-        }
-      }
   }
 }
