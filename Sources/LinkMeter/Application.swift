@@ -42,9 +42,10 @@ private struct LinkCommands: Commands {
   }
 }
 
-@MainActor final class StatusController: NSObject, NSApplicationDelegate, NSWindowDelegate {
+@MainActor
+final class StatusController: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPopoverDelegate {
   private var item: NSStatusItem?
-  private let popover = NSPopover()
+  private var popover: NSPopover?
   let model = Model()
   private var dashboard: NSWindow?
   private var preference: AnyCancellable?
@@ -74,10 +75,10 @@ private struct LinkCommands: Commands {
 
   private func setIcon(visible: Bool) {
     if !visible {
-      popover.performClose(nil)
+      popover?.performClose(nil)
       if let item { NSStatusBar.system.removeStatusItem(item) }
       item = nil
-      popover.contentViewController = nil
+      popover = nil
       return
     }
     guard item == nil else { return }
@@ -88,6 +89,12 @@ private struct LinkCommands: Commands {
     status.button?.toolTip = "LinkMeter"
     status.button?.target = self
     status.button?.action = #selector(toggle)
+  }
+
+  // Menu-only launch needs the status item, not a hidden SwiftUI hierarchy.
+  private func makePanel() -> NSPopover {
+    let popover = NSPopover()
+    popover.delegate = self
     popover.behavior = .transient
     popover.animates = false
     let controller = NSHostingController(
@@ -96,12 +103,18 @@ private struct LinkCommands: Commands {
       })
     controller.sizingOptions = [.preferredContentSize]
     popover.contentViewController = controller
+    return popover
+  }
+
+  func popoverDidClose(_ notification: Notification) {
+    guard let closed = notification.object as? NSPopover, closed === popover else { return }
+    popover = nil
   }
 
   func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool
   {
     if dashboard == nil && model.launch == .menu {
-      if !popover.isShown { toggle() }
+      if popover?.isShown != true { toggle() }
     } else {
       show(model.page)
     }
@@ -118,16 +131,18 @@ private struct LinkCommands: Commands {
 
   @objc func toggle() {
     guard let button = item?.button else { return }
-    if popover.isShown {
+    if let popover, popover.isShown {
       popover.performClose(nil)
     } else {
+      let popover = makePanel()
+      self.popover = popover
       NSApp.activate(ignoringOtherApps: true)
       popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
       popover.contentViewController?.view.window?.makeKey()
     }
   }
   func show(_ page: Page) {
-    popover.performClose(nil)
+    popover?.performClose(nil)
     model.page = page
     NSApp.setActivationPolicy(.regular)
     if dashboard == nil {

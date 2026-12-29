@@ -45,8 +45,11 @@ public sealed class Desktop : IDisposable
     public void LaunchApp()
     {
         if (!session.Pref.Introduced || session.Pref.Start != Launch.Tray) Show();
-        session.Pref.Introduced = true;
-        session.Save();
+        if (!session.Pref.Introduced)
+        {
+            session.Pref.Introduced = true;
+            session.Save();
+        }
     }
     public void Show(Page page = Page.Test)
     {
@@ -89,6 +92,8 @@ public sealed class Desktop : IDisposable
     public void Dispose()
     {
         NetworkChange.NetworkAddressChanged -= OnNetworkChange;
+        session.TrayChanged -= UpdateIcon;
+        session.Rebuild -= UpdateIcon;
         session.Cancel();
         tray.Visible = false;
         tray.ContextMenuStrip?.Dispose();

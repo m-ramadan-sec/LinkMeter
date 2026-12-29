@@ -12,6 +12,7 @@ final class MeasurementTests: XCTestCase {
     ] {
       XCTAssertNil(Input.parse(s))
     }
+    XCTAssertNil(Input.parse("https://example.test/" + String(repeating: "a", count: 16384)))
     let signed = "https://example.test/r%2Fx?a=%2B%2F&b=" + String(repeating: "a", count: 6000)
     XCTAssertEqual(Input.parse(signed)?.absoluteString, signed)
   }

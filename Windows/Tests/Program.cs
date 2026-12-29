@@ -10,6 +10,7 @@ void Check(bool condition, string name)
 }
 foreach (string invalid in new[] { "file:///bad", "ftp://host", "https://user:pwd@host", "http://", "https://bad\n.test", "https://a:99999" })
     Check(Probe.Parse(invalid) == null, "invalid input");
+Check(Probe.Parse("https://files.test/" + new string('x', 16384)) == null, "oversize link");
 Check(Probe.Parse("https://files.test/a?x=" + new string('x', 8000)) != null, "long link");
 var trace = Enumerable.Range(1, 10).Select(i => new Point(i, 2)).ToArray();
 Sample Trial(int n) => new("example.test", n * 1000000, 4, "confirmed", 10000000, 206, null,

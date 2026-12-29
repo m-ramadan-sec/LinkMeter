@@ -33,6 +33,7 @@ public struct Limit: Sendable {
 
 public enum Input {
   public static func parse(_ raw: String) -> URL? {
+    guard raw.utf8.count <= 16 * 1024 else { return nil }
     let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !text.contains("\\"),
       !text.unicodeScalars.contains(where: CharacterSet.controlCharacters.contains),

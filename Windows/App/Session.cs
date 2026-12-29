@@ -84,7 +84,16 @@ public sealed class Session(string path, string autoSource = "https://lil1-rbx.s
     }
 
     public double Baseline => Reference?.Mbps ?? Pref.Manual;
-    public string[] Lines => Links.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    private const int MaxLinks = 32;
+    private const int MaxInputBytes = 128 * 1024;
+    private static bool TooLarge(string value) =>
+        value.Length > MaxInputBytes || System.Text.Encoding.UTF8.GetByteCount(value) > MaxInputBytes;
+    private void LimitNotice()
+    {
+        Notice = T("Use up to 32 links and 128 KiB of text per test.", "الحد الأقصى 32 رابطًا و128 كيلوبايت لكل اختبار.");
+        Refresh();
+    }
+    public string[] Lines { get; private set; } = [];
     public List<(Result Row, Sample Detail)> Results { get; } = [];
     public IEnumerable<(Result Row, Sample Detail)> Ranked => Results.OrderByDescending(x => x.Row.Mbps);
     public Result? Winner => Ranked.Select(x => x.Row).FirstOrDefault(x => x.Problem == null);
@@ -126,15 +135,21 @@ public sealed class Session(string path, string autoSource = "https://lil1-rbx.s
     public void Edit(string text)
     {
         if (Busy || text == Links) return;
+        if (TooLarge(text)) { LimitNotice(); return; }
         Links = text;
+        Lines = text.Split(['\r', '\n'], MaxLinks + 1, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         Results.Clear();
+        if (Lines.Length > MaxLinks) { LimitNotice(); return; }
         Notice = "";
         Refresh();
     }
 
     public void Ingest(string raw)
     {
+        if (Busy) return;
+        if (TooLarge(raw)) { LimitNotice(); return; }
         var items = Regex.Split(raw, @"\s+").Select(s => s.Trim('<', '>', '"')).Where(s => Probe.Parse(s) != null).ToList();
+        if (Lines.Length + items.Count > MaxLinks) { LimitNotice(); return; }
         if (items.Count != 0) Edit(string.Join(Environment.NewLine, Lines.Concat(items)));
         else { Notice = T("No direct links found.", "لم يتم العثور على روابط مباشرة."); Refresh(); }
     }
@@ -169,6 +184,7 @@ public sealed class Session(string path, string autoSource = "https://lil1-rbx.s
     public async Task Run(bool reference = false)
     {
         if (Busy) return;
+        if (!reference && Lines.Length > MaxLinks) { LimitNotice(); return; }
         var urls = (reference ? new[] { ReferenceInput } : Lines).Select(Probe.Parse).ToArray();
         if (urls.Length == 0 || urls.Any(u => u == null))
         {
@@ -186,6 +202,7 @@ public sealed class Session(string path, string autoSource = "https://lil1-rbx.s
             }
             size = (long)(n * (Gigabytes ? 1e9 : 1e6));
         }
+        bool historyChanged = false;
         bool store = !Pref.Private && !reference;
         int attempts = reference ? 1 : Pref.Trials;
         var mode = Mode.Options[reference ? 1 : Pref.ModeIndex];
@@ -244,13 +261,14 @@ public sealed class Session(string path, string autoSource = "https://lil1-rbx.s
                 if (store && !Pref.Private)
                 {
                     Pref.History.Insert(0, result.Row);
-                    Pref.History = Pref.History.Take(300).ToList();
-                    Save();
+                    if (Pref.History.Count > 300) Pref.History.RemoveRange(300, Pref.History.Count - 300);
+                    historyChanged = true;
                 }
             }
         }
         finally
         {
+            if (historyChanged) Save();
             if (job.IsCancellationRequested && !networkChanged) Notice = T("Cancelled", "تم الإلغاء");
             ++generation;
             worker = null;

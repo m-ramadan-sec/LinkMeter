@@ -62,6 +62,12 @@ internal static class Lifecycle
             var file = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "prefs.json");
             var m = new Session(file, $"http://127.0.0.1:{port}/line");
             Check(m.Pref.Automatic == null && !m.NeedsSample, "no reference without consent");
+            m.Ingest(new string('a', 131073));
+            Check(m.Lines.Length == 0 && m.Notice.Length > 0, "oversize paste");
+            m.Edit(string.Join("\n", Enumerable.Repeat($"http://127.0.0.1:{port}/small", 33)));
+            await m.Run();
+            Check(!m.Busy && m.Consumed == 0 && m.Notice.Length > 0, "reject large batch before requests");
+            m.Edit("");
             m.SetAutomatic(false);
             using var desktop = new Desktop(m);
             desktop.LaunchApp();

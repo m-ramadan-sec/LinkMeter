@@ -31,6 +31,14 @@ enum Page: String, CaseIterable {
   @Published var measured: Reading?
   @Published var referenceInput = ""
   @Published var referenceResult: Reading?
+  private let maxInputBytes = 128 * 1024
+  private let maxLinks = 32
+  private(set) var lines = [String]()
+  private var limitMessage: String {
+    t(
+      "Use up to 32 links and 128 KiB of text per test.",
+      "الحد الأقصى 32 رابطًا و128 كيلوبايت لكل اختبار.")
+  }
   @Published var text = "" {
     didSet {
       guard oldValue != text, !busy else { return }
@@ -38,6 +46,15 @@ enum Page: String, CaseIterable {
       readings = [:]
       selected = nil
       notice = ""
+      guard text.utf8.count <= maxInputBytes else {
+        text = oldValue
+        notice = limitMessage
+        return
+      }
+      lines = text.split(whereSeparator: \.isNewline).lazy
+        .map { String($0).trimmingCharacters(in: .whitespaces) }
+        .filter { !$0.isEmpty }.prefix(maxLinks + 1).map { $0 }
+      if lines.count > maxLinks { notice = limitMessage }
     }
   }
   @Published var useGB = true
@@ -137,10 +154,6 @@ enum Page: String, CaseIterable {
     favorites = Set(defaults.stringArray(forKey: "favorites") ?? [])
   }
   func t(_ en: String, _ ar: String) -> String { arabic ? ar : en }
-  var lines: [String] {
-    text.split(whereSeparator: \.isNewline).map { String($0).trimmingCharacters(in: .whitespaces) }
-      .filter { !$0.isEmpty }
-  }
   var estimate: Int { lines.count * mode.mb * repeats + (needsSample && !lines.isEmpty ? 10 : 0) }
   var ranked: [ResultRow] { ResultRow.ranked(results) }
   var winner: ResultRow? { ranked.first(where: { $0.problem == nil }) }
@@ -157,6 +170,11 @@ enum Page: String, CaseIterable {
     return Double(ascii)
   }
   func ingest(_ raw: String) {
+    guard !busy else { return }
+    guard raw.utf8.count <= maxInputBytes else {
+      notice = limitMessage
+      return
+    }
     let items = raw.split(whereSeparator: \.isWhitespace).compactMap { part -> String? in
       let field = String(part).trimmingCharacters(in: CharacterSet(charactersIn: "<>\""))
       return Input.parse(field) == nil ? nil : field
@@ -166,8 +184,11 @@ enum Page: String, CaseIterable {
         "No direct HTTP or HTTPS links found.", "لم يتم العثور على رابط HTTP أو HTTPS صالح.")
       return
     }
+    guard lines.count + items.count <= maxLinks else {
+      notice = limitMessage
+      return
+    }
     text = (lines + items).joined(separator: "\n")
-    notice = ""
   }
   func paste() {
     ingest(
@@ -250,6 +271,10 @@ enum Page: String, CaseIterable {
   func run(referenceTest: Bool = false) {
     guard !busy else { return }
     let inputs = referenceTest ? [referenceInput] : lines
+    guard inputs.count <= maxLinks else {
+      notice = limitMessage
+      return
+    }
     let urls = inputs.compactMap(Input.parse)
     let invalid = t(
       "Enter one direct HTTP(S) URL per line, without login credentials.",
@@ -289,7 +314,11 @@ enum Page: String, CaseIterable {
     step = 0
     total = urls.count * count
     worker = Task {
+      var historyChanged = false
       defer {
+        if historyChanged {
+          defaults.set(try? JSONEncoder().encode(history), forKey: "history")
+        }
         if Task.isCancelled && !networkChanged {
           if referenceTest {
             referenceNotice = t("Cancelled", "تم الإلغاء")
@@ -329,8 +358,8 @@ enum Page: String, CaseIterable {
         results.append(result)
         if save && !privacy {
           history.insert(result, at: 0)
-          history = Array(history.prefix(300))
-          defaults.set(try? JSONEncoder().encode(history), forKey: "history")
+          if history.count > 300 { history.removeLast(history.count - 300) }
+          historyChanged = true
         }
       }
     }

@@ -28,6 +28,11 @@ import Foundation
       fatalError("Calibration timed out")
     }
     precondition(model.automatic == nil && !model.needsSample)
+    model.ingest(String(repeating: "a", count: 131073))
+    precondition(model.lines.isEmpty && !model.notice.isEmpty)
+    model.text = Array(repeating: base + "/small", count: 33).joined(separator: "\n")
+    model.run()
+    precondition(!model.busy && !model.notice.isEmpty && model.consumed == 0)
     model.text = base + "/small?marker=fixture_only"
     model.mode = .quick
     model.setAutomatic(true)

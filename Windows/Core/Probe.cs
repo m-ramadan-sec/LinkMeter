@@ -10,6 +10,7 @@ public static class Probe
 {
     public static Uri? Parse(string raw)
     {
+        if (raw.Length > 16384 || Encoding.UTF8.GetByteCount(raw) > 16384) return null;
         string s = raw.Trim();
         if (s.Length == 0 || s.Contains('\\') || s.Any(char.IsControl) ||
             !Uri.TryCreate(s, UriKind.Absolute, out var u) || u.Scheme is not ("http" or "https") ||
