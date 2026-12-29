@@ -60,7 +60,9 @@ internal static class Lifecycle
         {
             var port = int.Parse((await server.StandardOutput.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(8)))!);
             var file = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "prefs.json");
-            var m = new Session(file);
+            var m = new Session(file, $"http://127.0.0.1:{port}/line");
+            Check(m.Pref.Automatic == null && !m.NeedsSample, "no reference without consent");
+            m.SetAutomatic(false);
             using var desktop = new Desktop(m);
             desktop.LaunchApp();
             await Task.Delay(300);
@@ -122,6 +124,27 @@ internal static class Lifecycle
             var restored = new Session(file);
             Check(restored.Pref.History.Count == 3 && restored.Pref.Start == Launch.Tray &&
                 !File.ReadAllText(file).Contains("fixture_only") && !File.ReadAllText(file).Contains("http://"), "redacted history");
+            m.SetAutomatic(true);
+            m.Pref.Private = true;
+            m.Edit($"http://127.0.0.1:{port}/small");
+            await m.Run();
+            Check(m.Winner?.MeasuredReference == true && !m.NeedsSample, "automatic baseline");
+            long before = m.Consumed;
+            await m.Run();
+            Check(m.Consumed == before + 10000, "reuse for another batch");
+            m.InvalidateNetwork();
+            Check(m.NeedsSample && m.Reference == null, "new network");
+            var waiting = m.Run();
+            m.Cancel();
+            await waiting;
+            Check(m.NeedsSample && m.Results.Count == 0, "cancel during calibration");
+            var failed = new Session(file, $"http://127.0.0.1:{port}/small");
+            failed.Edit(m.Links);
+            await failed.Run();
+            Check(failed.NeedsSample && failed.Winner == null && failed.Consumed == 10000, "short reference fails closed");
+            failed.SetAutomatic(false);
+            await failed.Run();
+            Check(failed.Winner?.MeasuredReference == false, "manual override");
             File.Delete(file);
         }
         finally { if (!server.HasExited) server.Kill(); }

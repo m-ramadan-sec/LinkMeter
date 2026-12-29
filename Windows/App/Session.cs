@@ -24,6 +24,7 @@ public sealed class Preferences
     public bool Private { get; set; }
     public int ModeIndex { get; set; } = 1;
     public int Trials { get; set; } = 1;
+    public bool? Automatic { get; set; }
     public double Manual { get; set; } = 30;
     public List<Result> History { get; set; } = [];
     public HashSet<string> Stars { get; set; } = [];
@@ -43,7 +44,7 @@ public sealed class Preferences
 }
 
 // Lives on the WPF dispatcher. Both views subscribe to the same test session.
-public sealed class Session(string path)
+public sealed class Session(string path, string autoSource = "https://speed.cloudflare.com/__down?bytes=15000000")
 {
     public Preferences Pref { get; } = Preferences.Read(path);
     public event Action? Changed;
@@ -54,6 +55,33 @@ public sealed class Session(string path)
     public bool Gigabytes = true;
     public string ReferenceInput = "";
     public Sample? Reference;
+    private DateTimeOffset sampledAt;
+    private bool networkChanged;
+    public bool NeedsSample => Pref.Automatic == true && (Reference == null ||
+        DateTimeOffset.UtcNow < sampledAt || DateTimeOffset.UtcNow - sampledAt >= TimeSpan.FromMinutes(15));
+    public string Source => Pref.Automatic == true ? T("Auto", "تلقائي") :
+        Reference == null ? T("Manual", "يدوي") : T("Measured", "مقاس");
+
+    public void SetAutomatic(bool enabled)
+    {
+        if (Busy) return;
+        Pref.Automatic = enabled;
+        Reference = null;
+        Notice = "";
+        Save();
+        Redraw();
+    }
+
+    public void InvalidateNetwork()
+    {
+        if (Reference == null && !Calibrating) return;
+        Reference = null;
+        networkChanged = true;
+        Cancel();
+        Notice = T("Network changed. Previous reference cleared.", "تغيرت الشبكة. تم مسح المرجع السابق.");
+        Refresh();
+    }
+
     public double Baseline => Reference?.Mbps ?? Pref.Manual;
     public string[] Lines => Links.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
     public List<(Result Row, Sample Detail)> Results { get; } = [];
@@ -118,6 +146,25 @@ public sealed class Session(string path)
     }
     public void Cancel() => worker?.Cancel();
 
+    private async Task<Sample> Transfer(Uri url, Mode mode, CancellationToken token)
+    {
+        int id = ++generation;
+        long offset = Consumed;
+        Live = null;
+        Refresh();
+        IProgress<Sample> progress = new Progress<Sample>(s =>
+        {
+            if (id != generation) return;
+            Live = s;
+            Consumed = offset + s.Bytes;
+            Refresh();
+        });
+        var sample = await Task.Run(() => Probe.Run(url, mode, token, progress.Report));
+        ++generation;
+        Consumed = offset + sample.Bytes;
+        return sample;
+    }
+
     public async Task Run(bool reference = false)
     {
         if (Busy) return;
@@ -141,51 +188,52 @@ public sealed class Session(string path)
         bool store = !Pref.Private && !reference;
         int attempts = reference ? 1 : Pref.Trials;
         var mode = Mode.Options[reference ? 1 : Pref.ModeIndex];
-        var baseline = Baseline;
+        bool automatic = !reference && NeedsSample;
+        networkChanged = false;
         using var job = new CancellationTokenSource();
         worker = job;
         Step = 0;
         Total = attempts * urls.Length;
         Notice = "";
-        Calibrating = reference;
+        Calibrating = reference || automatic;
         if (!reference) Results.Clear();
         try
         {
+            if (Calibrating)
+            {
+                if (automatic) Reference = null;
+                var source = automatic ? new Uri(autoSource) : urls[0]!;
+                var sample = await Transfer(source, Mode.Options[1], job.Token);
+                if (job.IsCancellationRequested) return;
+                if (sample.Problem != null || sample.Bytes < 500000 || sample.Elapsed < .2)
+                {
+                    Notice = T("Reference unavailable. Retry or use Manual in Settings. ",
+                        "تعذر قياس الشبكة. أعد المحاولة أو اختر السرعة اليدوية في الإعدادات. ") +
+                        (sample.Problem != null ? Error(sample.Problem) : T("Sample too short.", "عينة قصيرة جدًا."));
+                    return;
+                }
+                Reference = sample;
+                sampledAt = DateTimeOffset.UtcNow;
+                Calibrating = false;
+                if (reference)
+                {
+                    Pref.Automatic = false;
+                    ReferenceInput = "";
+                    Notice = T("Measured reference applied for this session.", "تم اعتماد القياس لهذه الجلسة.");
+                    Save();
+                    return;
+                }
+            }
+            var baseline = Baseline;
             for (int i = 0; i < urls.Length; ++i)
             {
                 var url = urls[i]!;
                 var samples = new List<Sample>();
                 for (int trial = 0; trial < attempts; ++trial)
                 {
-                    int id = ++generation;
-                    long offset = Consumed;
-                    Live = null;
                     Step++;
-                    Refresh();
-                    var progress = new Progress<Sample>(s =>
-                    {
-                        if (id != generation) return;
-                        Live = s;
-                        Consumed = offset + s.Bytes;
-                        Refresh();
-                    });
-                    var sample = await Task.Run(() => Probe.Run(url, mode, job.Token, ((IProgress<Sample>)progress).Report));
-                    ++generation;
-                    Consumed = offset + sample.Bytes;
-                    if (job.IsCancellationRequested) { Notice = T("Cancelled", "تم الإلغاء"); return; }
-                    if (reference)
-                    {
-                        if (sample.Problem != null) Notice = Error(sample.Problem);
-                        else if (sample.Bytes < 500000 || sample.Elapsed < .2)
-                            Notice = T("Sample too short. Choose a larger file.", "عينة قصيرة. اختر ملفًا أكبر.");
-                        else
-                        {
-                            Reference = sample;
-                            ReferenceInput = "";
-                            Notice = T("Measured reference applied for this session.", "تم اعتماد القياس لهذه الجلسة.");
-                        }
-                        return;
-                    }
+                    var sample = await Transfer(url, mode, job.Token);
+                    if (job.IsCancellationRequested) return;
                     samples.Add(sample);
                     if (sample.Problem != null) break;
                 }
@@ -199,7 +247,15 @@ public sealed class Session(string path)
                 }
             }
         }
-        finally { ++generation; worker = null; Live = null; Calibrating = false; Refresh(); }
+        finally
+        {
+            if (job.IsCancellationRequested && !networkChanged) Notice = T("Cancelled", "تم الإلغاء");
+            ++generation;
+            worker = null;
+            Live = null;
+            Calibrating = false;
+            Refresh();
+        }
     }
 
     public string Error(string? key) => key switch

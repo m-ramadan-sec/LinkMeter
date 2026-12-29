@@ -1,3 +1,4 @@
+using System.Net.NetworkInformation;
 using System.Windows.Interop;
 using System.Windows.Media.Imaging;
 using Forms = System.Windows.Forms;
@@ -16,6 +17,7 @@ public sealed class Desktop : IDisposable
     public Desktop(Session model)
     {
         session = model;
+        NetworkChange.NetworkAddressChanged += OnNetworkChange;
         using var stream = Application.GetResourceStream(new Uri("pack://application:,,,/LinkMeter;component/LinkMeter.ico")).Stream;
         icon = new System.Drawing.Icon(stream, 32, 32);
         tray.Icon = icon;
@@ -25,6 +27,9 @@ public sealed class Desktop : IDisposable
         session.Rebuild += UpdateIcon;
         UpdateIcon();
     }
+
+    private void OnNetworkChange(object? sender, EventArgs args) =>
+        Application.Current?.Dispatcher.BeginInvoke(session.InvalidateNetwork);
 
     private void UpdateIcon()
     {
@@ -69,7 +74,7 @@ public sealed class Desktop : IDisposable
         panel.Closed += (_, _) => Quick = null;
         panel.Deactivated += (_, _) =>
         {
-            panel.Dispatcher.BeginInvoke(() => { if (!panel.IsActive && panel.IsVisible) panel.Close(); });
+            panel.Dispatcher.BeginInvoke(() => { if (!panel.ChoosingSpeed && !panel.IsActive && panel.IsVisible) panel.Close(); });
         };
         panel.SourceInitialized += (_, _) =>
         {
@@ -83,6 +88,7 @@ public sealed class Desktop : IDisposable
     }
     public void Dispose()
     {
+        NetworkChange.NetworkAddressChanged -= OnNetworkChange;
         session.Cancel();
         tray.Visible = false;
         tray.ContextMenuStrip?.Dispose();

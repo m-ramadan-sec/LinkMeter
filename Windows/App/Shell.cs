@@ -153,8 +153,9 @@ public sealed partial class Shell : Window
         var privacy = new CheckBox { Content = T("Private", "خاص"), Foreground = text, IsChecked = m.Pref.Private,
             VerticalAlignment = VerticalAlignment.Center };
         privacy.Click += (_, _) => { m.Pref.Private = privacy.IsChecked == true; m.Save(); m.Refresh(); };
+        var connection = Btn("", () => Navigate(Page.Settings));
         var top = mini ? Row(0, brand, Btn(T("Open app", "فتح التطبيق"), () => desktop.Show())) :
-            Row(0, Txt(NameOf(page), 26, text, true), Btn($"{(m.Reference == null ? T("Manual", "يدوي") : T("Measured", "مقاس"))} · {Rate(m.Baseline)}", () => Navigate(Page.Settings)), privacy);
+            Row(0, Txt(NameOf(page), 26, text, true), connection, privacy);
         var content = page switch
         {
             Page.Test => TestView(), Page.Settings => SettingsView(), Page.About => AboutView(), _ => HistoryView()
@@ -196,15 +197,35 @@ public sealed partial class Shell : Window
         }
         update += () =>
         {
+            connection.Content = m.Pref.Automatic == null ? T("Connection speed…", "سرعة الاتصال…") : m.Source + " · " + (m.NeedsSample ? T("Next test", "الاختبار التالي") : Rate(m.Baseline));
             used.Text = T("Session", "الجلسة") + " · " + MB(m.Consumed);
             privacy.IsChecked = m.Pref.Private;
         };
         Render();
     }
     private void Render() { if (!editing) update?.Invoke(); }
+    public bool ChoosingSpeed { get; private set; }
+    private bool ChooseSpeed(bool first)
+    {
+        ChoosingSpeed = true;
+        try { return PromptSpeed(first); }
+        finally { ChoosingSpeed = false; }
+    }
+    private bool PromptSpeed(bool first)
+    {
+        var choice = MessageBox.Show(this, T(
+            "Estimate your connection speed automatically? Before the first test, after a network change or after 15 minutes, LinkMeter downloads about 15 MB or 15 seconds from speed.cloudflare.com. Extra traffic may apply. Cloudflare sees your IP, never your links. This estimates throughput to that host. Your choice is saved. No keeps manual speed.",
+            "قياس سرعة الشبكة تلقائيًا؟ قبل أول اختبار وبعد تغيّر الشبكة أو مرور 15 دقيقة، ينزّل التطبيق عينة من speed.cloudflare.com بنحو 15 ميجابايت أو 15 ثانية وقد يزيد الاستهلاك. يرى المصدر عنوان IP ولا تصله روابطك. التقدير لهذا المصدر. يُحفظ اختيارك. اختر لا للسرعة اليدوية."),
+            T("Automatic speed", "السرعة التلقائية"), MessageBoxButton.YesNoCancel, MessageBoxImage.Question, MessageBoxResult.Cancel);
+        if (choice == MessageBoxResult.Cancel || (!first && choice != MessageBoxResult.Yes)) return false;
+        m.SetAutomatic(choice == MessageBoxResult.Yes);
+        return true;
+    }
+
     private async void Start(bool reference = false)
     {
         if (m.Busy) { m.Cancel(); return; }
+        if (!reference && m.Pref.Automatic == null && !ChooseSpeed(true)) return;
         selected = null;
         try { await m.Run(reference); }
         catch (Exception) { m.Notice = T("Test could not finish.", "تعذر إكمال الاختبار."); }

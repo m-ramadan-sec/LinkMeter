@@ -136,11 +136,16 @@ public sealed partial class Shell
         {
             var v = Session.Number(manual.Text);
             if (v is not (>= .01 and <= 1000000)) { m.Notice = T("Use 0.01–1,000,000 Mbps.", "أدخل سرعة بين 0.01 و1,000,000."); m.Refresh(); return; }
-            m.Reference = null; m.Pref.Manual = v; m.Notice = ""; m.Save(); m.Redraw();
+            m.Pref.Manual = v; m.SetAutomatic(false);
         });
+        var auto = Btn(T("Automatic speed…", "قياس تلقائي…"), () => ChooseSpeed(false));
+        var source = Txt("", 20, accent, true);
         var notice = Txt("", 14, accent);
         update += () =>
         {
+            auto.IsEnabled = !m.Busy;
+            source.Text = m.Source + " · " + (m.NeedsSample ? T("Next test", "الاختبار التالي") : Rate(m.Baseline)) +
+                (m.Reference == null ? "" : " · " + m.Reference.Host);
             notice.Text = m.Calibrating ? Rate(m.Live?.Mbps ?? 0) + " · " + MB(m.Live?.Bytes ?? 0) : m.Notice;
             run.Content = m.Calibrating ? T("Stop", "إيقاف") : T("Measure reference…", "قياس المرجع…");
             run.IsEnabled = !m.Busy || m.Calibrating;
@@ -149,7 +154,7 @@ public sealed partial class Shell
         var baseline = Card(Stack(Txt(T("Connection reference", "سرعة الاتصال المرجعية"), 19, text, true),
             Txt(T("Choose a large file from a trusted source. This measures throughput to that host for this session. Your actual line capacity may differ.",
             "اختر ملفًا كبيرًا من مصدر موثوق. القياس يخص هذا المصدر وهذه الجلسة فقط، وقد تختلف سرعة الخط."), 14, muted),
-            Txt((m.Reference == null ? T("Manual", "يدوي") : T("Measured", "مقاس") + " · " + m.Reference.Host) + "  ·  " + Rate(m.Baseline), 20, accent, true),
+            Row(0, source, auto),
             Row(0, reference, run), notice, Row(1, Txt(T("Manual speed", "سرعة يدوية")), manual, Txt("Mbps"), apply)));
         var prefs = Stack(Row(0, Txt(T("Language", "اللغة")), Picker("Language", ["English", "العربية"], m.Pref.Arabic ? 1 : 0,
             i => { m.Pref.Arabic = i == 1; m.Save(); m.Redraw(); })),
@@ -164,7 +169,7 @@ public sealed partial class Shell
         return Stack(baseline, Card(prefs));
     }
 
-    private FrameworkElement AboutView() => Card(Stack(Txt("LinkMeter   1.1.0", 25, text, true), Txt("Mohamed Ramadan · MIT", 14, accent),
+    private FrameworkElement AboutView() => Card(Stack(Txt("LinkMeter   1.2.0", 25, text, true), Txt("Mohamed Ramadan · MIT", 14, accent),
         Txt(T("Compare direct links to the same file. Each runs separately. The fastest successful median wins. A result above 100% means the transfer exceeded the reference.",
         "قارن روابط مباشرة لنفس الملف بالتتابع. يفوز أعلى وسيط ناجح، وتجاوز 100٪ يعني أن النقل أسرع من المرجع.")),
         Txt(T("Quick 4 MB / 5 s    ·    Normal 15 MB / 15 s    ·    Accurate 40 MB / 30 s", "سريع 4 م.ب / 5 ث   ·   عادي 15 م.ب / 15 ث   ·   دقيق 40 م.ب / 30 ث")),

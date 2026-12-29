@@ -93,7 +93,8 @@ public sealed partial class Shell
             go.Background = m.Busy ? Paint("#B63841") : Teal;
             go.IsEnabled = m.Busy || m.Lines.Length > 0;
             var current = Mode.Options[m.Pref.ModeIndex];
-            data.Text = m.Busy ? $"{m.Step} / {m.Total}" : $"≈ {current.MB * m.Pref.Trials * m.Lines.Length} MB · {current.Seconds}s";
+            int extra = m.NeedsSample && m.Lines.Length > 0 ? 15 : 0;
+            data.Text = m.Calibrating ? T("Measuring connection…", "قياس الشبكة…") : m.Busy ? $"{m.Step} / {m.Total}" : $"≈ {current.MB * m.Pref.Trials * m.Lines.Length + extra} MB · {current.Seconds}s";
             notice.Text = m.Notice;
             notice.Visibility = m.Notice.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
             bool empty = !m.Busy && m.Results.Count == 0;
@@ -105,14 +106,14 @@ public sealed partial class Shell
             var reading = m.Busy ? m.Live : active.Detail;
             double value = r?.Mbps ?? reading?.Trace.LastOrDefault()?.Mbps ?? 0;
             double baseline = r?.Reference ?? m.Baseline;
-            chart.Reference = baseline;
+            chart.Reference = m.Calibrating ? 0 : baseline;
             chart.Sample = reading;
             chart.InvalidateVisual();
-            headline.Text = (m.Busy ? T("LIVE", "مباشر") : T("DOWNLOAD", "التنزيل")) + "   ·   " + (reading?.Host ?? "…");
+            headline.Text = m.Calibrating ? T("CONNECTION REFERENCE", "سرعة الشبكة المرجعية") : (m.Busy ? T("LIVE", "مباشر") : T("DOWNLOAD", "التنزيل")) + "   ·   " + (reading?.Host ?? "…");
             speed.Text = Rate(value);
             units.Text = $"{value / 8:F2} MB/s    ·    {value * 125:F0} KB/s";
             var stability = r?.Stability ?? reading?.Stability;
-            metrics.Text = $"{T("Utilization", "الاستفادة")} {100 * value / baseline:F1}%   ·   {T("Peak", "الذروة")} {Rate(r?.Peak ?? reading?.Peak ?? 0)}   ·   " +
+            metrics.Text = m.Calibrating ? MB(m.Live?.Bytes ?? 0) : $"{T("Utilization", "الاستفادة")} {100 * value / baseline:F1}%   ·   {T("Peak", "الذروة")} {Rate(r?.Peak ?? reading?.Peak ?? 0)}   ·   " +
                 $"{T("Stability", "الاستقرار")} {(stability.HasValue ? $"{stability:F0}%" : "—")}   ·   {MB(r?.Bytes ?? reading?.Bytes ?? 0)}";
             if (shown == m.Results.Count && previousBusy == m.Busy) return;
             previousBusy = m.Busy;
