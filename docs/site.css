@@ -19,7 +19,7 @@ h1 { font-size: clamp(48px, 5vw, 80px); line-height: 1.02; letter-spacing: -.06e
 h1 span { color: var(--teal) }
 p, small, figcaption, footer { color: #b9cbdd }
 .actions { margin: 32px 0 20px; font-size: 15px; font-weight: 650; gap: 18px }
-.primary { color: #061927; padding: 13px 22px; background: var(--teal); border-radius: 12px; text-decoration: none }
+.primary { min-width: 142px; text-align: center; color: #061927; padding: 13px 22px; background: var(--teal); border-radius: 12px; text-decoration: none }
 .primary:hover { color: #061927; background: #94fff1 }
 small, figcaption { font-size: 13px }
 figure { margin: 0; min-width: 0 }
@@ -33,6 +33,8 @@ footer { border-top: 1px solid var(--rule) }
 @media(max-width: 920px) {
   .hero, .points { grid-template-columns: 1fr; gap: 36px }
   .hero { padding-top: 22px }
+  .actions { gap: 12px }
+  .primary { flex: 1 1 130px; min-width: 0; max-width: 240px; padding-inline: 10px }
   h1 { font-size: clamp(40px, 10vw, 70px) }
   .hero p { max-width: 570px }
   header, nav { font-size: 14px; gap: 12px }
