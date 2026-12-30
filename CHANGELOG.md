@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.5.0](https://github.com/m-ramadan-sec/LinkMeter/releases/tag/v1.5.0) — 2026-12-30
+
+- Use a black background with an amber link icon. Choose one of six accent colors in Settings for both the dashboard and quick panel.
+- Omit debug maps from Mac distribution builds and check the packaged executables for local build paths.
+- On macOS, toggle on mouse-down and avoid reopening on the same dismissal event. Reuse the hidden panel for three seconds, then release it. Add a desktop regression check for repeated toggles and cleanup.
+
 ## [1.4.1](https://github.com/m-ramadan-sec/LinkMeter/releases/tag/v1.4.1) — 2026-12-29
 
 - Use a shared link and speedometer icon for the Mac app, quick panel, Windows app and tray. The macOS menu bar uses a monochrome variant.

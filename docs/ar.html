@@ -8,6 +8,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
   <title>LinkMeter — قارن سرعة روابط التحميل على ويندوز وماك</title>
   <link rel="icon" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <meta name="theme-color" content="#000000">
   <link rel="stylesheet" href="site.css">
   <script src="estimate.js" defer></script>
   <link rel="canonical" href="https://linkmeter.moramadan.com/ar.html">
@@ -20,7 +22,7 @@
   <meta property="og:url" content="https://linkmeter.moramadan.com/ar.html">
   <meta property="og:image" content="https://linkmeter.moramadan.com/results.png">
   <meta name="twitter:card" content="summary_large_image">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "LinkMeter", "url": "https://linkmeter.moramadan.com/ar.html", "description": "اعرف أسرع سيرفر لنفس الملف وقدّر وقت التنزيل من جهازك. تطبيق مجاني ومفتوح المصدر لويندوز وماك.", "softwareVersion": "1.4.1", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Windows x64, macOS 13+", "license": "https://opensource.org/license/mit", "sameAs": "https://github.com/m-ramadan-sec/LinkMeter", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "maintainer": {"@type": "Person", "name": "Mohamed Ramadan", "url": "https://www.moramadan.com/"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "LinkMeter", "url": "https://linkmeter.moramadan.com/ar.html", "description": "اعرف أسرع سيرفر لنفس الملف وقدّر وقت التنزيل من جهازك. تطبيق مجاني ومفتوح المصدر لويندوز وماك.", "image": "https://linkmeter.moramadan.com/icon.png", "softwareVersion": "1.5.0", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Windows x64, macOS 13+", "license": "https://opensource.org/license/mit", "sameAs": "https://github.com/m-ramadan-sec/LinkMeter", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "maintainer": {"@type": "Person", "name": "Mohamed Ramadan", "url": "https://www.moramadan.com/"}}</script>
 </head>
 <body>
   <header>
@@ -38,10 +40,10 @@
         <h1>أي رابط أسرع للتنزيل؟</h1>
         <p>الصق روابط مختلفة لنفس الملف. يجرّب LinkMeter عيّنة من كل رابط على جهازك ويحسب الوقت المتوقع لتنزيل الملف كاملًا.</p>
         <div class="actions">
-          <a class="button" href="https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.4.1/LinkMeter-1.4.1-macOS.dmg"><img alt="" width="21" height="21" src="brands/apple.svg"> <span dir="ltr">macOS 13+<span class="size">DMG · 2.9 MB</span></span></a>
-          <a class="button" href="https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.4.1/LinkMeter-1.4.1-Windows-x64.zip"><img alt="" width="19" height="19" src="brands/windows.svg"> <span dir="ltr">Windows x64<span class="size">ZIP · 76.5 MB</span></span></a>
+          <a class="button" href="https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.5.0/LinkMeter-1.5.0-macOS.dmg"><img alt="" width="21" height="21" src="brands/apple.svg"> <span dir="ltr">macOS 13+<span class="size">DMG · 2.1 MB</span></span></a>
+          <a class="button" href="https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.5.0/LinkMeter-1.5.0-Windows-x64.zip"><img alt="" width="19" height="19" src="brands/windows.svg"> <span dir="ltr">Windows x64<span class="size">ZIP · 76.5 MB</span></span></a>
         </div>
-        <small>مجاني · يدعم العربية والإنجليزية · <a href="https://github.com/m-ramadan-sec/LinkMeter/releases/tag/v1.4.1"><bdi>v1.4.1</bdi> · سطر الأوامر والبصمات</a></small>
+        <small>مجاني · يدعم العربية والإنجليزية · <a href="https://github.com/m-ramadan-sec/LinkMeter/releases/tag/v1.5.0"><bdi>v1.5.0</bdi> · سطر الأوامر والبصمات</a></small>
         <small>نسخة ويندوز غير موقّعة ونسخة ماك غير موثّقة من آبل. <a href="#install">طريقة التثبيت</a></small>
       </div>
       <figure>
@@ -51,48 +53,59 @@
     </section>
     <section class="calc" id="estimate">
       <div>
-        <h2>التحميل هياخد وقت قد إيه؟</h2>
-        <p>جرّب حجم الملف والسرعة اللي عندك. الحاسبة بتشتغل في الصفحة دي من غير تنزيل عينة، وبتفترض ثبات السرعة.</p>
+        <h2>كم يستغرق التنزيل؟</h2>
+        <p>أدخل حجم الملف وسرعة التنزيل. تفترض الحاسبة ثبات السرعة وتعمل داخل الصفحة دون تنزيل عيّنة.</p>
       </div>
       <div class="fields">
         <label>حجم الملف <bdi>GB</bdi><input id="size" type="number" min="0.001" max="1000000" step="any" value="12" dir="ltr"></label>
-        <label>السرعة <bdi>Mbps</bdi><input id="speed" type="number" min="0.01" max="1000000" step="any" value="21.14" dir="ltr"></label>
+        <label>السرعة <bdi>Mbps</bdi><input id="speed" type="number" min="0.01" max="1000000" step="any" value="20.90" dir="ltr"></label>
         <output aria-live="polite" for="size speed">—</output>
         <noscript>فعّل جافاسكريبت لتشغيل الحاسبة.</noscript>
       </div>
     </section>
     <section class="guide" id="guide">
       <div>
-        <h2>قبل ما تبدأ التحميل</h2>
-        <p>جرّب الرابط من شريط القوائم على الماك أو من جنب الساعة على ويندوز. افتح النافذة الكاملة للرسم البياني والسجل وتصدير النتائج.</p>
+        <h2>قبل التنزيل</h2>
+        <p>اختبر الروابط من شريط القوائم على ماك أو منطقة الإعلام على ويندوز. افتح النافذة الرئيسية لعرض الرسم البياني والسجل وتصدير النتائج. من الإعدادات، اختر لون الواجهة من بين ستة ألوان.</p>
         <a href="https://github.com/m-ramadan-sec/LinkMeter#local-demo">جرّب المثال المحلي ↗</a>
       </div>
       <div>
         <details open>
-          <summary>هيقيس سرعة الشبكة تلقائيًا؟</summary>
-          <p>أيوه. وافق مرة واحدة على عينة مستقلة من OVHcloud في فرنسا بحجم حوالي 10 ميجابايت أو 15 ثانية. ممكن يزيد الاستهلاك شوية. القياس بيتجدد عند أول اختبار بعد تغيّر الشبكة أو مرور 15 دقيقة. تقدر تختار السرعة اليدوية من الإعدادات.</p>
-          <p>التقدير بيعتمد على المسار للسيرفر، فممكن رابط أسرع يعدّي 100٪. للمقارنة تقدر تفتح FAST.com من الإعدادات، وده بيستهلك بيانات إضافية.</p>
+          <summary>هل يمكن تقدير سرعة اتصالي تلقائيًا؟</summary>
+          <p>بعد موافقتك، ينزّل التطبيق عيّنة مستقلة من OVHcloud في فرنسا بحد مستهدف قدره 10 ميجابايت أو 15 ثانية، أيهما أقرب. قد يزيد الاستهلاك الفعلي قليلًا. يتجدد التقدير مع أول اختبار بعد رصد تغيير الشبكة أو مرور 15 دقيقة. يمكنك إدخال السرعة يدويًا من الإعدادات.</p>
+          <p>يعتمد التقدير على مسار الاتصال بالخادم المرجعي. إذا كان رابط الملف أسرع، فقد تتجاوز النسبة 100٪. يمكنك فتح FAST.com للمقارنة في المتصفح. يستهلك هذا الاختبار بيانات إضافية.</p>
         </details>
         <details>
-          <summary>إيه الروابط المدعومة؟</summary>
-          <p>استخدم روابط HTTP أو HTTPS مباشرة مسموح لك باختبارها لنفس نسخة الملف. صفحات تسجيل الدخول مش روابط ملفات. الوضع السريع بيستهدف 4 ميجابايت أو 5 ثواني لكل رابط. الملفات الصغيرة ممكن تكتمل.</p>
+          <summary>ما الروابط المدعومة؟</summary>
+          <p>استخدم روابط HTTP أو HTTPS مباشرة مسموح لك باختبارها لنفس نسخة الملف. يفضّل استخدام HTTPS من مصدر موثوق وتجنّب صفحات تسجيل الدخول. يستهدف الوضع السريع 4 ميجابايت أو 5 ثوانٍ لكل رابط. قد يكتمل تنزيل ملف صغير.</p>
         </details>
         <details>
-          <summary>مين بيشوف الروابط؟</summary>
-          <p>الطلبات بتروح للسيرفرات اللي اخترتها وتحويلاتها. OVHcloud بيشوف عنوان الاتصال وقت القياس المرجعي من غير روابط ملفاتك. الوضع الخاص بيمنع إضافة نتائج للسجل. الموقع مفيهوش خانة روابط أو وسيط تنزيل أو تحليلات.</p>
+          <summary>من يتلقى طلبات التنزيل؟</summary>
+          <p>تصل الطلبات إلى الخوادم التي تختارها والوجهات التي تحوّلك إليها. تتلقى OVHcloud عنوان اتصالك أثناء القياس التلقائي دون روابط ملفاتك. يمنع الوضع الخاص إضافة نتائج جديدة للسجل. قد تتضمن التقارير المصدّرة أسماء الخوادم. لا يستقبل هذا الموقع روابطك ولا يستخدم أدوات تحليل الزيارات.</p>
         </details>
         <details>
           <summary>هل يستهلك الإنترنت في الخلفية؟</summary>
           <p>لا يبدأ قياسًا دوريًا. إغلاق نافذة القياس لا يوقف اختبارًا بدأته بالفعل. اختر إيقاف لإنهائه أو إنهاء للخروج من التطبيق بالكامل. يمكنك مقارنة 32 رابطًا في المرة الواحدة.</p>
         </details>
         <details id="install">
-          <summary>أثبّت التطبيق إزاي؟</summary>
-          <p>ويندوز x64 · فك ضغط الملف بالكامل وشغّل LinkMeter.exe. على الماك افتح ملف DMG واسحب التطبيق إلى Applications. ممكن النظام يمنع فتحه. راجع بصمات SHA-256 قبل التثبيت، أو ابنِ التطبيق من المصدر.</p>
+          <summary>كيف أثبّت التطبيق؟</summary>
+          <p>قارن بصمة الملف بقائمة SHA-256 في الإصدار. إذا اختلفت البصمة، لا تفتح الملف. على ويندوز، فك ضغط الملف بالكامل وشغّل LinkMeter.exe. على ماك، افتح ملف DMG واسحب التطبيق إلى Applications.</p>
+          <p>توقيع ماك محلي والإصدار غير موثّق من Apple. إذا منع النظام فتحه، راجع <a href="https://support.apple.com/en-us/102445">إرشادات Apple</a>. يمكنك بناء التطبيق من المصدر إذا لم تثق بالنسخة الجاهزة.</p>
           <a href="https://github.com/m-ramadan-sec/LinkMeter#install">خطوات التحقق ↗</a>
         </details>
       </div>
     </section>
   </main>
-  <footer><a dir="ltr" href="https://www.moramadan.com/">LinkMeter · Mohamed Ramadan</a><nav><a href="https://github.com/m-ramadan-sec/LinkMeter/blob/main/SECURITY.md">الأمان</a><a href="https://github.com/m-ramadan-sec/LinkMeter/blob/main/LICENSE">MIT</a><a href="https://github.com/m-ramadan-sec/LinkMeter/releases/tag/v1.4.1">v1.4.1 ↗</a><a href="https://github.com/m-ramadan-sec/linkmeter-action">GitHub Action</a><a href="brands/NOTICE.txt">حقوق الأيقونات</a></nav></footer>
+  <footer>
+    <a class="owner" dir="ltr" href="https://www.moramadan.com/"><img src="icon.png" alt="" width="30" height="30">Mohamed Ramadan</a>
+    <nav aria-label="روابط إضافية">
+      <a href="https://headerhound.moramadan.com/ar.html">HeaderHound</a>
+      <a href="https://sarif.moramadan.com/ar.html">SARIF Rootcheck</a>
+      <a href="https://github.com/marketplace/actions/linkmeter-download-report">GitHub Marketplace</a>
+      <a href="https://github.com/m-ramadan-sec/LinkMeter/blob/main/SECURITY.md">الأمان</a>
+      <a href="https://github.com/m-ramadan-sec/LinkMeter/blob/main/LICENSE">MIT</a>
+      <a href="brands/NOTICE.txt">حقوق الأيقونات</a>
+    </nav>
+  </footer>
 </body>
 </html>

@@ -3,11 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Find the fastest mirror for your file. Test direct links on your device and estimate download time. Free for Windows and macOS.">
+  <meta name="description" content="Compare download mirrors for the same file. Test direct links on your device and estimate download time. Free for Windows and macOS.">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
   <title>LinkMeter — Compare download links on Windows and macOS</title>
   <link rel="icon" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <meta name="theme-color" content="#000000">
   <link rel="stylesheet" href="site.css">
   <script src="estimate.js" defer></script>
   <link rel="canonical" href="https://linkmeter.moramadan.com/">
@@ -15,12 +17,12 @@
   <link rel="alternate" hreflang="ar" href="https://linkmeter.moramadan.com/ar.html">
   <link rel="alternate" hreflang="x-default" href="https://linkmeter.moramadan.com/">
   <meta property="og:title" content="LinkMeter — Compare download links on Windows and macOS">
-  <meta property="og:description" content="Find the fastest mirror for your file. Test direct links on your device and estimate download time. Free for Windows and macOS.">
+  <meta property="og:description" content="Compare download mirrors for the same file. Test direct links on your device and estimate download time. Free for Windows and macOS.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://linkmeter.moramadan.com/">
   <meta property="og:image" content="https://linkmeter.moramadan.com/results.png">
   <meta name="twitter:card" content="summary_large_image">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "LinkMeter", "url": "https://linkmeter.moramadan.com/", "description": "Find the fastest mirror for your file. Test direct links on your device and estimate download time. Free for Windows and macOS.", "softwareVersion": "1.4.1", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Windows x64, macOS 13+", "license": "https://opensource.org/license/mit", "sameAs": "https://github.com/m-ramadan-sec/LinkMeter", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "maintainer": {"@type": "Person", "name": "Mohamed Ramadan", "url": "https://www.moramadan.com/"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "LinkMeter", "url": "https://linkmeter.moramadan.com/", "description": "Compare download mirrors for the same file. Test direct links on your device and estimate download time. Free for Windows and macOS.", "image": "https://linkmeter.moramadan.com/icon.png", "softwareVersion": "1.5.0", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Windows x64, macOS 13+", "license": "https://opensource.org/license/mit", "sameAs": "https://github.com/m-ramadan-sec/LinkMeter", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "maintainer": {"@type": "Person", "name": "Mohamed Ramadan", "url": "https://www.moramadan.com/"}}</script>
 </head>
 <body>
   <header>
@@ -36,12 +38,12 @@
     <section class="hero" id="ar">
       <div class="lead">
         <h1>Which link is faster?</h1>
-        <p>Give LinkMeter a few links to the same file. It samples each one on your device and estimates how long the full download will take.</p>
+        <p>Compare links to the same file. LinkMeter tests each one on your device and estimates how long the download will take.</p>
         <div class="actions">
-          <a class="button" href="https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.4.1/LinkMeter-1.4.1-macOS.dmg"><img alt="" width="21" height="21" src="brands/apple.svg"> <span dir="ltr">macOS 13+<span class="size">DMG · 2.9 MB</span></span></a>
-          <a class="button" href="https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.4.1/LinkMeter-1.4.1-Windows-x64.zip"><img alt="" width="19" height="19" src="brands/windows.svg"> <span dir="ltr">Windows x64<span class="size">ZIP · 76.5 MB</span></span></a>
+          <a class="button" href="https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.5.0/LinkMeter-1.5.0-macOS.dmg"><img alt="" width="21" height="21" src="brands/apple.svg"> <span dir="ltr">macOS 13+<span class="size">DMG · 2.1 MB</span></span></a>
+          <a class="button" href="https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.5.0/LinkMeter-1.5.0-Windows-x64.zip"><img alt="" width="19" height="19" src="brands/windows.svg"> <span dir="ltr">Windows x64<span class="size">ZIP · 76.5 MB</span></span></a>
         </div>
-        <small>Free · English and Arabic · <a href="https://github.com/m-ramadan-sec/LinkMeter/releases/tag/v1.4.1"><bdi>v1.4.1</bdi> · CLI and checksums</a></small>
+        <small>Free · English and Arabic · <a href="https://github.com/m-ramadan-sec/LinkMeter/releases/tag/v1.5.0"><bdi>v1.5.0</bdi> · CLI and checksums</a></small>
         <small>Unsigned on Windows. No Mac notarization. <a href="#install">Install guide</a></small>
       </div>
       <figure>
@@ -56,7 +58,7 @@
       </div>
       <div class="fields">
         <label>File size <bdi>GB</bdi><input id="size" type="number" min="0.001" max="1000000" step="any" value="12" dir="ltr"></label>
-        <label>Speed <bdi>Mbps</bdi><input id="speed" type="number" min="0.01" max="1000000" step="any" value="21.14" dir="ltr"></label>
+        <label>Speed <bdi>Mbps</bdi><input id="speed" type="number" min="0.01" max="1000000" step="any" value="20.90" dir="ltr"></label>
         <output aria-live="polite" for="size speed">—</output>
         <noscript>Enable JavaScript for the calculator.</noscript>
       </div>
@@ -64,22 +66,22 @@
     <section class="guide" id="guide">
       <div>
         <h2>Before you download</h2>
-        <p>Use your menu bar or Windows tray for a quick check. Open the dashboard for live graphs, history and exports.</p>
+        <p>Use your menu bar or Windows tray for a quick check. Open the dashboard for live graphs, history and exports. Choose from six accent colors in Settings.</p>
         <a href="https://github.com/m-ramadan-sec/LinkMeter#local-demo">Run the local demo ↗</a>
       </div>
       <div>
         <details open>
           <summary>Can it measure my connection automatically?</summary>
           <p>Yes. Approve a separate sample from OVHcloud in France once. It targets 10 MB or 15 seconds before the first test. A later test refreshes it after a detected network change or 15 minutes. Extra traffic may apply. You can switch to manual speed in Settings.</p>
-          <p>The estimate depends on the route. A faster mirror can exceed 100%. For a second opinion, Settings can open FAST.com in your browser. It uses additional data.</p>
+          <p>The estimate depends on the route. A mirror that outperforms the reference can show utilization above 100%. For a second opinion, Settings can open FAST.com in your browser. It uses additional data.</p>
         </details>
         <details>
           <summary>Which links work?</summary>
-          <p>Use direct HTTP or HTTPS links you have permission to test. Compare the same file version. A login page or a launcher often needs credentials the app does not have. Quick mode targets 4 MB or 5 seconds per link. Small files may finish.</p>
+          <p>Use direct HTTP or HTTPS links you have permission to test. Compare the same file version. Avoid links that need a browser login. Prefer HTTPS and use only trusted destinations, including redirects. Quick mode targets 4 MB or 5 seconds per link. Small files may finish.</p>
         </details>
         <details>
           <summary>Who sees my links?</summary>
-          <p>Your chosen hosts and redirects receive normal requests. OVHcloud sees your IP during automatic calibration, without your mirror list. Private mode skips new history. This site has no URL field, proxy or analytics.</p>
+          <p>Your chosen hosts and redirects receive normal requests. OVHcloud sees your IP during automatic calibration, without your mirror list. Private mode skips new history. Exports can still include hostnames. This site has no URL field, proxy or analytics.</p>
         </details>
         <details>
           <summary>Does it use data while idle?</summary>
@@ -87,12 +89,23 @@
         </details>
         <details id="install">
           <summary>How do I install it?</summary>
-          <p>Windows x64 · Extract the entire ZIP and run LinkMeter.exe. Mac · Open the DMG and drag LinkMeter to Applications. The system may block opening. Check the SHA-256 list before installing or build from source.</p>
+          <p>Check the download against SHA256SUMS first. Stop if the digest differs. On Windows, extract the entire ZIP and run LinkMeter.exe. On Mac, open the DMG and drag LinkMeter into Applications.</p>
+          <p>The Mac build uses a local signature and has no Apple notarization. If Gatekeeper blocks it, review <a href="https://support.apple.com/en-us/102445">Apple’s guidance</a>. Build from source if in doubt.</p>
           <a href="https://github.com/m-ramadan-sec/LinkMeter#install">Verification steps ↗</a>
         </details>
       </div>
     </section>
   </main>
-  <footer><a dir="ltr" href="https://www.moramadan.com/">LinkMeter · Mohamed Ramadan</a><nav><a href="https://github.com/m-ramadan-sec/LinkMeter/blob/main/SECURITY.md">Security</a><a href="https://github.com/m-ramadan-sec/LinkMeter/blob/main/LICENSE">MIT</a><a href="https://github.com/m-ramadan-sec/LinkMeter/releases/tag/v1.4.1">v1.4.1 ↗</a><a href="https://github.com/m-ramadan-sec/linkmeter-action">GitHub Action</a><a href="brands/NOTICE.txt">Icon credits</a></nav></footer>
+  <footer>
+    <a class="owner" dir="ltr" href="https://www.moramadan.com/"><img src="icon.png" alt="" width="30" height="30">Mohamed Ramadan</a>
+    <nav aria-label="Footer">
+      <a href="https://headerhound.moramadan.com/">HeaderHound</a>
+      <a href="https://sarif.moramadan.com/">SARIF Rootcheck</a>
+      <a href="https://github.com/marketplace/actions/linkmeter-download-report">GitHub Marketplace</a>
+      <a href="https://github.com/m-ramadan-sec/LinkMeter/blob/main/SECURITY.md">Security</a>
+      <a href="https://github.com/m-ramadan-sec/LinkMeter/blob/main/LICENSE">MIT</a>
+      <a href="brands/NOTICE.txt">Icon credits</a>
+    </nav>
+  </footer>
 </body>
 </html>
