@@ -22,7 +22,7 @@
   <meta property="og:url" content="https://linkmeter.moramadan.com/">
   <meta property="og:image" content="https://linkmeter.moramadan.com/results.png">
   <meta name="twitter:card" content="summary_large_image">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "LinkMeter", "url": "https://linkmeter.moramadan.com/", "description": "Compare download mirrors for the same file. Test direct links on your device and estimate download time. Free for Windows and macOS.", "image": "https://linkmeter.moramadan.com/icon.png", "softwareVersion": "1.5.0", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Windows x64, macOS 13+", "license": "https://opensource.org/license/mit", "sameAs": "https://github.com/m-ramadan-sec/LinkMeter", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "maintainer": {"@type": "Person", "name": "Mohamed Ramadan", "url": "https://www.moramadan.com/"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "LinkMeter", "url": "https://linkmeter.moramadan.com/", "description": "Compare download mirrors for the same file. Test direct links on your device and estimate download time. Free for Windows and macOS.", "image": "https://linkmeter.moramadan.com/icon.png", "softwareVersion": "1.5.1", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Windows x64, macOS 13+", "license": "https://opensource.org/license/mit", "sameAs": "https://github.com/m-ramadan-sec/LinkMeter", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "maintainer": {"@type": "Person", "name": "Mohamed Ramadan", "url": "https://www.moramadan.com/"}}</script>
 </head>
 <body>
   <header>
@@ -40,11 +40,11 @@
         <h1>Which link is faster?</h1>
         <p>Compare links to the same file. LinkMeter tests each one on your device and estimates how long the download will take.</p>
         <div class="actions">
-          <a class="button" href="https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.5.0/LinkMeter-1.5.0-macOS.dmg"><img alt="" width="21" height="21" src="brands/apple.svg"> <span dir="ltr">macOS 13+<span class="size">DMG · 2.1 MB</span></span></a>
-          <a class="button" href="https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.5.0/LinkMeter-1.5.0-Windows-x64.zip"><img alt="" width="19" height="19" src="brands/windows.svg"> <span dir="ltr">Windows x64<span class="size">ZIP · 76.5 MB</span></span></a>
+          <a class="button" href="https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.5.1/LinkMeter-1.5.1-macOS.dmg"><img alt="" width="21" height="21" src="brands/apple.svg"> <span dir="ltr">macOS 13+<span class="size">DMG · 2.8 MB</span></span></a>
+          <a class="button" href="https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.5.1/LinkMeter-1.5.1-Windows-x64.zip"><img alt="" width="19" height="19" src="brands/windows.svg"> <span dir="ltr">Windows x64<span class="size">ZIP · 76.5 MB</span></span></a>
         </div>
-        <small>Free · English and Arabic · <a href="https://github.com/m-ramadan-sec/LinkMeter/releases/tag/v1.5.0"><bdi>v1.5.0</bdi> · CLI and checksums</a></small>
-        <small>Unsigned on Windows. No Mac notarization. <a href="#install">Install guide</a></small>
+        <small>Free · English and Arabic · <a href="https://github.com/m-ramadan-sec/LinkMeter/releases/tag/v1.5.1"><bdi>v1.5.1</bdi> · CLI and checksums</a></small>
+        <small>Unsigned on Windows. No Mac notarization. <a href="#install">Install &amp; verify</a></small>
       </div>
       <figure>
         <a class="capture" href="results.png"><img src="results.png" width="1800" height="1320" alt="LinkMeter comparing three local downloads on macOS. Open full size."></a>
@@ -87,10 +87,14 @@
           <summary>Does it use data while idle?</summary>
           <p>There are no scheduled tests. Closing the panel keeps an active test running. Choose Stop to end a transfer or Quit to exit completely. Compare up to 32 links at once.</p>
         </details>
-        <details id="install">
+        <details id="install" open>
           <summary>How do I install it?</summary>
           <p>Check the download against SHA256SUMS first. Stop if the digest differs. On Windows, extract the entire ZIP and run LinkMeter.exe. On Mac, open the DMG and drag LinkMeter into Applications.</p>
           <p>The Mac build uses a local signature and has no Apple notarization. If Gatekeeper blocks it, review <a href="https://support.apple.com/en-us/102445">Apple’s guidance</a>. Build from source if in doubt.</p>
+          <p>On Mac you can also use the <a href="https://github.com/m-ramadan-sec/homebrew-tap">project’s Homebrew tap</a>. Review the cask before trusting it. Move any existing copy out of Applications first.</p>
+          <code dir="ltr">brew install --cask m-ramadan-sec/tap/linkmeter</code>
+          <p>To verify the download came from our <a href="https://github.com/m-ramadan-sec/LinkMeter/actions/runs/52657675727">tested build</a>, use GitHub CLI with your filename. This checks the origin of the file. It cannot guarantee safety or remove system warnings.</p>
+          <code dir="ltr">gh attestation verify LinkMeter-1.5.1-macOS.dmg --repo m-ramadan-sec/LinkMeter --signer-workflow m-ramadan-sec/LinkMeter/.github/workflows/release.yml --source-digest 1f2ffe7758db7265e768dcb09c989612f869df1a</code>
           <a href="https://github.com/m-ramadan-sec/LinkMeter#install">Verification steps ↗</a>
         </details>
       </div>
@@ -102,6 +106,7 @@
       <a href="https://headerhound.moramadan.com/">HeaderHound</a>
       <a href="https://sarif.moramadan.com/">SARIF Rootcheck</a>
       <a href="https://github.com/marketplace/actions/linkmeter-download-report">GitHub Marketplace</a>
+      <a href="privacy.html">Privacy</a>
       <a href="https://github.com/m-ramadan-sec/LinkMeter/blob/main/SECURITY.md">Security</a>
       <a href="https://github.com/m-ramadan-sec/LinkMeter/blob/main/LICENSE">MIT</a>
       <a href="brands/NOTICE.txt">Icon credits</a>

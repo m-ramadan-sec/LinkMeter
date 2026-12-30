@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.5.1](https://github.com/m-ramadan-sec/LinkMeter/releases/tag/v1.5.1) — 2026-12-30
+
+- Generate the Windows and macOS downloads on GitHub-hosted runners. Attest the packages and checksum list together after tests pass.
+- Add a project-maintained Homebrew cask and bilingual privacy information.
+
 ## [1.5.0](https://github.com/m-ramadan-sec/LinkMeter/releases/tag/v1.5.0) — 2026-12-30
 
 - Use a black background with an amber link icon. Choose one of six accent colors in Settings for both the dashboard and quick panel.

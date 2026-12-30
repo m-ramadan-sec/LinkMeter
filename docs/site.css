@@ -76,3 +76,10 @@ footer{padding:32px 0 44px}
 @media(max-width:380px){.git img{display:none}.actions{flex-direction:column}.button{width:100%;justify-content:center}nav{gap:13px}}
 .owner{display:inline-flex;align-items:center;gap:8px;text-decoration:none}
 @media(max-width:430px){header nav{font-size:13px;column-gap:10px}.git img{display:none}}
+.guide>div{min-width:0}
+details code{display:block;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;margin:16px 0;padding-inline-start:14px;border-inline-start:2px solid var(--accent);font:14px/1.6 ui-monospace,monospace}
+.policy{max-width:720px;padding:50px 0 72px}
+.policy h1{font-size:clamp(38px,6vw,62px)}
+.policy h2{font-size:24px;margin:38px 0 12px;letter-spacing:normal}
+.policy p{max-width:none}
+.policy a{color:var(--accent)}
