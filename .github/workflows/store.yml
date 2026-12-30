@@ -1,0 +1,62 @@
+name: Store package
+on:
+  workflow_dispatch:
+    inputs:
+      identity:
+        description: Public package identity from Partner Center
+        required: true
+      publisher:
+        description: Public MSIX publisher subject (CN)
+        required: true
+      display:
+        description: Public publisher display name
+        required: true
+permissions:
+  contents: read
+  attestations: read
+jobs:
+  package:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify the published Windows payload before extraction
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = ([xml](Get-Content Windows/Directory.Build.props -Raw)).Project.PropertyGroup.Version
+          $sha = git rev-list -1 "v$version"
+          if ($LASTEXITCODE -or !$sha) { throw "Release tag not found" }
+          $zip = "LinkMeter-$version-Windows-x64.zip"
+          gh release download "v$version" -p $zip -D dist
+          if ($LASTEXITCODE) { throw "Download failed" }
+          gh attestation verify "dist/$zip" --repo $env:GITHUB_REPOSITORY --signer-workflow "$env:GITHUB_REPOSITORY/.github/workflows/release.yml" --source-digest $sha
+          if ($LASTEXITCODE) { throw "Provenance mismatch" }
+          Expand-Archive "dist/$zip" -DestinationPath dist
+      - name: Pack and verify the Store MSIX
+        env:
+          PACKAGE_ID: ${{ inputs.identity }}
+          PUBLISHER: ${{ inputs.publisher }}
+          PUBLISHER_DISPLAY: ${{ inputs.display }}
+        run: |
+          ./Windows/Store/Package.ps1 -IdentityName $env:PACKAGE_ID -Publisher $env:PUBLISHER -PublisherDisplayName $env:PUBLISHER_DISPLAY
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+      - name: Render the Store screenshots with local test data
+        env:
+          LINKMETER_HIGH_DPI: '1'
+        run: dotnet run --project Windows/UiTests -c Release
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Partner-Center
+          retention-days: 2
+          compression-level: 0
+          if-no-files-found: error
+          path: |
+            dist/*-Store-x64.msix
+            dist/*.png

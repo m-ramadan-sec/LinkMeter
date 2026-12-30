@@ -29,7 +29,9 @@ internal static class Lifecycle
     {
         window.UpdateLayout();
         var client = (FrameworkElement)window.Content;
-        var image = new RenderTargetBitmap((int)client.ActualWidth, (int)client.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+        int scale = Environment.GetEnvironmentVariable("LINKMETER_HIGH_DPI") == "1" ? 2 : 1;
+        var image = new RenderTargetBitmap((int)(client.ActualWidth * scale), (int)(client.ActualHeight * scale),
+            96 * scale, 96 * scale, PixelFormats.Pbgra32);
         // Capture the complete WPF root so RTL layout is resolved in window coordinates.
         image.Render(window);
         var png = new PngBitmapEncoder();
@@ -131,6 +133,14 @@ internal static class Lifecycle
             m.Redraw();
             await Task.Delay(200);
             Render(window, "results");
+            if (Environment.GetEnvironmentVariable("LINKMETER_HIGH_DPI") == "1")
+            {
+                m.Pref.Arabic = true;
+                m.Redraw();
+                Render(window, "results-ar");
+                m.Pref.Arabic = false;
+                m.Redraw();
+            }
             var links = Find<TextBox>(window).Single(b => b.Name == "Links");
             Check(!links.IsVisible, "collapse links after success");
             Find<Button>(window).Single(b => b.Name == "EditLinks").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));

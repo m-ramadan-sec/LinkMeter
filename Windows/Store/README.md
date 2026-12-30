@@ -25,3 +25,5 @@ Reserve the app name and use the exact values in Partner Center under Product id
 ```
 
 Submit the resulting `dist/*-Store-x64.msix` through the MSIX route. Its last version component is zero for Store use. Never offer an unsigned MSIX as a direct download. Validate the signed Store build on a clean machine, including launch, tray, automatic sample consent, clipboard, English and Arabic, exports and uninstall. Check the listing, permissions and privacy policy before submission.
+
+For a tagged release, the manual Store package workflow accepts the three public package identity fields above. The display name defaults to LinkMeter. Never enter credentials. The workflow checks the release ZIP against its GitHub attestation and tagged commit before repackaging. It produces a short-lived artifact for Partner Center and native WPF screenshots using loopback data. Submission and certification are separate.
