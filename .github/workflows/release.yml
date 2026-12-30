@@ -1,0 +1,48 @@
+name: Release builds
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  mac:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
+  windows:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/windows.yml
+  verify:
+    needs: [mac, windows]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: packages
+          merge-multiple: true
+      - name: Require one matching set of tested packages
+        working-directory: packages
+        run: |
+          set -euo pipefail
+          files=(LinkMeter-*-macOS.dmg)
+          [[ ${#files[@]} == 1 && ${files[0]} =~ ^LinkMeter-([0-9]+\.[0-9]+\.[0-9]+)-macOS\.dmg$ ]]
+          prefix="LinkMeter-${BASH_REMATCH[1]}"
+          mkdir ../release
+          cp "$prefix"-{macOS.dmg,macOS.zip,macOS-CLI.zip,Windows-x64.zip} ../release/
+          cd ../release
+          sha256sum LinkMeter-* > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - name: Attest the four packages and checksum manifest
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: release/*
+          create-storage-record: false
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Verified-release
+          path: release/*
+          compression-level: 0
+          if-no-files-found: error
