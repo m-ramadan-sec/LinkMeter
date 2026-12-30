@@ -29,6 +29,8 @@ jobs:
         run: dotnet run --project Windows/UiTests -c Release
       - name: Package and test extracted x64 binaries
         run: ./Windows/Package.ps1
+      - name: Validate an offline MSIX with a test-only identity
+        run: ./Windows/Store/Package.ps1 -TestOnly
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
