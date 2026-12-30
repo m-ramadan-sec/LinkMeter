@@ -21,6 +21,7 @@ public sealed class Preferences
     public Launch Start { get; set; }
     public bool Introduced { get; set; }
     public bool Arabic { get; set; } = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    public string Accent { get; set; } = "Amber";
     public bool Private { get; set; }
     public int ModeIndex { get; set; } = 1;
     public int Trials { get; set; } = 1;
@@ -48,6 +49,15 @@ public sealed class Preferences
 public sealed class Session(string path, string autoSource = "https://lil1-rbx.speedtest.network.ovh.net/files/10Mb.dat")
 {
     public Preferences Pref { get; } = Preferences.Read(path);
+    private Palette? palette;
+    public Palette Palette => palette ??= new Palette(Pref.Accent);
+    public void SetAccent(int index)
+    {
+        Palette.Select(index);
+        Pref.Accent = Palette.Options[index].Name;
+        Save();
+    }
+
     public event Action? Changed;
     public event Action? Rebuild;
     public event Action? TrayChanged;

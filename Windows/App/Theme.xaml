@@ -16,9 +16,9 @@
             </Grid>
           </Border>
           <ControlTemplate.Triggers>
-            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="highlight" Property="Background" Value="#226EE7BF"/></Trigger>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="highlight" Property="Background" Value="{DynamicResource MeterHighlight}"/></Trigger>
             <Trigger Property="IsPressed" Value="True"><Setter Property="Opacity" Value=".76"/></Trigger>
-            <Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="BorderBrush" Value="#6EE7BF"/></Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource MeterAccent}"/></Trigger>
             <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".55"/></Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -34,7 +34,7 @@
             <ScrollViewer x:Name="PART_ContentHost"/>
           </Border>
           <ControlTemplate.Triggers>
-            <Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="BorderBrush" Value="#6EE7BF"/></Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource MeterAccent}"/></Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>

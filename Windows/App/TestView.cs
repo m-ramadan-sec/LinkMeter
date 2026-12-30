@@ -76,8 +76,8 @@ public sealed partial class Shell
             Txt(T("Compare the same file from different servers. Put each link on its own line.\n\nLinkMeter samples each file in turn. Small files may download completely.\n\nUse Options to enter a file size for a time estimate.",
                 "لمقارنة نفس الملف من خوادم مختلفة، ضع كل رابط في سطر منفصل.\n\nيختبر التطبيق عيّنة من كل ملف بالتتابع. قد يكتمل تنزيل الملفات الصغيرة.\n\nأدخل حجم الملف من الخيارات لمعرفة وقت التنزيل المتوقع."), 14, muted);
         var result = new StackPanel();
-        var chart = new Chart();
-        var headline = Txt("", 12, Mint, true);
+        var chart = new Chart(accent);
+        var headline = Txt("", 12, accent, true);
         var speed = Txt("", mini ? 22 : 30, Brushes.White, true);
         var units = Txt("", 14, Brushes.LightGray);
         var metrics = Txt("", 13, Brushes.White);
@@ -97,8 +97,8 @@ public sealed partial class Shell
             links.IsReadOnly = m.Busy;
             paste.IsEnabled = clear.IsEnabled = settings.IsEnabled = !m.Busy;
             go.Content = m.Busy ? T("Stop", "إيقاف") : m.Lines.Length > 1 ? T("Compare", "قارن الروابط") : T("Start test", "ابدأ القياس");
-            go.Background = m.Busy ? Paint("#B63841") : Mint;
-            go.Foreground = m.Busy ? Brushes.White : Brushes.Black;
+            go.Background = m.Busy ? Paint("#B63841") : accent;
+            go.Foreground = m.Busy ? Brushes.White : canvas;
             go.IsEnabled = m.Busy || m.Lines.Length > 0;
             var current = Mode.Options[m.Pref.ModeIndex];
             int extra = m.NeedsSample && m.Lines.Length > 0 ? 10 : 0;

@@ -12,7 +12,10 @@ import AppKit
     prefs.removePersistentDomain(forName: name)
     defer { prefs.removePersistentDomain(forName: name) }
     prefs.set(true, forKey: "introducedMenu")
+    precondition(Model().accent == .amber)
+    prefs.set("unknown", forKey: "accent")
     let status = StatusController()
+    precondition(status.model.accent == .amber)
     status.applicationDidFinishLaunching(
       Notification(name: NSApplication.didFinishLaunchingNotification))
     try await Task.sleep(nanoseconds: 180_000_000)
@@ -31,6 +34,9 @@ import AppKit
       try await Task.sleep(nanoseconds: 40_000_000)
       precondition(status.popover?.isShown == true)
       if i == 0 { first = status.popover }
+      let option = Accent.allCases[i % Accent.allCases.count]
+      status.model.accent = option
+      precondition(Model().accent == option && status.model.text == input)
       precondition(first === status.popover)
       switch i % 3 {
       case 0: click()

@@ -16,7 +16,7 @@ struct RunButton: View {
       )
       .fontWeight(.semibold).frame(minWidth: 94)
       .foregroundStyle(m.busy ? Color.white : Color.black)
-    }.buttonStyle(.borderedProminent).tint(m.busy ? .red : mintAccent).controlSize(.large)
+    }.buttonStyle(.borderedProminent).tint(m.busy ? .red : m.accent.color).controlSize(.large)
       .keyboardShortcut(.return, modifiers: .command)
       .disabled(!m.busy && m.lines.isEmpty)
       .alert(
@@ -48,7 +48,7 @@ struct InputBox: View {
       HStack {
         Label(m.t("Download links", "روابط التنزيل"), systemImage: "link").font(.headline)
         if !m.lines.isEmpty {
-          Text("\(m.lines.count)").font(.caption.bold()).foregroundStyle(mintAccent)
+          Text("\(m.lines.count)").font(.caption.bold()).foregroundStyle(m.accent.color)
         }
         Spacer()
         if !m.text.isEmpty {
@@ -78,7 +78,7 @@ struct InputBox: View {
         .background(Color.black, in: RoundedRectangle(cornerRadius: 9))
         .overlay(
           RoundedRectangle(cornerRadius: 9).stroke(
-            targeting ? mintAccent : .secondary.opacity(0.22), lineWidth: targeting ? 2 : 1)
+            targeting ? m.accent.color : .secondary.opacity(0.22), lineWidth: targeting ? 2 : 1)
         )
         .onDrop(of: [UTType.url, UTType.plainText], isTargeted: $targeting) { providers in
           guard !m.busy else { return false }
@@ -199,8 +199,10 @@ struct Rows: View {
                 .frame(width: 90, alignment: .trailing)
               Group {
                 if let grade = row.grade {
-                  Text(m.gradeName(grade)).foregroundStyle(grade.color).padding(.horizontal, 9)
-                    .padding(.vertical, 4).background(grade.color.opacity(0.12), in: Capsule())
+                  Text(m.gradeName(grade)).foregroundStyle(grade.color(accent: m.accent.color))
+                    .padding(.horizontal, 9)
+                    .padding(.vertical, 4).background(
+                      grade.color(accent: m.accent.color).opacity(0.12), in: Capsule())
                 } else {
                   Label(m.t("Failed", "فشل"), systemImage: "exclamationmark.circle")
                     .foregroundStyle(.red)
@@ -220,7 +222,7 @@ struct Rows: View {
           }.buttonStyle(.plain).help(m.t("Favorite domain", "تفضيل النطاق")).disabled(m.privacy)
         }.padding(.horizontal, 8).frame(height: 33)
           .background(
-            row.id == selection ? mintAccent.opacity(0.1) : Color.clear,
+            row.id == selection ? m.accent.color.opacity(0.1) : Color.clear,
             in: RoundedRectangle(cornerRadius: 8))
       }
     }

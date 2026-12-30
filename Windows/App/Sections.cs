@@ -175,8 +175,13 @@ public sealed partial class Shell
             Row(0, source, auto),
             Row(0, reference, run), notice, Row(1, Txt(T("Manual speed", "سرعة يدوية")), manual, Txt("Mbps"), apply),
             Row(1, fast, Txt(T("Enter the result above to use it manually.", "أدخل النتيجة بالأعلى لاستخدامها يدويًا."), 13, muted))));
+        var label = T("Accent color", "لون الواجهة");
+        var colors = Picker(label, Palette.Options.Select(x => T(x.Name, x.Arabic)).ToArray(), m.Palette.Index, m.SetAccent);
+        colors.Name = "AccentPicker";
+        var swatch = new Border { Width = 14, Height = 14, CornerRadius = new CornerRadius(7), Background = accent };
         var prefs = Stack(Row(0, Txt(T("Language", "اللغة")), Picker("Language", ["English", "العربية"], m.Pref.Arabic ? 1 : 0,
             i => { m.Pref.Arabic = i == 1; m.Save(); m.Redraw(); })),
+            Row(0, Txt(label), swatch, colors),
             Row(0, Txt(T("On launch", "عند التشغيل")), Picker("Launch", [T("Tray only", "منطقة الإشعارات فقط"), T("Window and tray", "النافذة والأيقونة"), T("Window only", "النافذة فقط")],
             (int)m.Pref.Start, i => m.StartMode((Launch)i))),
             Txt(T("Tray mode keeps the quick panel available after you close the window. Right-click the icon to quit. Launch again to restore the window.",

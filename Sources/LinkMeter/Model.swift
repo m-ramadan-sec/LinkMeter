@@ -22,6 +22,11 @@ enum Page: String, CaseIterable {
   {
     didSet { defaults.set(launch.rawValue, forKey: "launchStyle") }
   }
+  @Published var accent =
+    Accent(rawValue: UserDefaults.standard.string(forKey: "accent") ?? "") ?? .amber
+  {
+    didSet { defaults.set(accent.rawValue, forKey: "accent") }
+  }
   @Published var page = Page.meter
   @Published var arabic = false { didSet { defaults.set(arabic, forKey: "arabic") } }
   @Published var privacy = false { didSet { defaults.set(privacy, forKey: "private") } }

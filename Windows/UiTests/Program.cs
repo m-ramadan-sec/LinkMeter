@@ -82,6 +82,17 @@ internal static class Lifecycle
             window.Height = window.MinHeight;
             window.UpdateLayout();
             Render(window, "compact-settings");
+            var colors = Find<ComboBox>(window).Single(c => c.Name == "AccentPicker");
+            Check(colors.SelectedIndex == 0 && m.Pref.Accent == "Amber" && new Palette("unknown").Index == 0,
+                "amber by default and after an unknown accent");
+            var brush = m.Palette.Accent;
+            for (int i = colors.Items.Count - 1; i >= 0; i--)
+            {
+                colors.SelectedIndex = i;
+                var restoredColor = new Session(file).Palette;
+                Check(restoredColor.Index == i && brush.Color == Palette.Options[i].Color &&
+                    ReferenceEquals(brush, m.Palette.Accent), "live and restored " + Palette.Options[i].Name);
+            }
             Check(Find<Button>(window).Any(b => b.Content?.ToString()?.Contains("FAST.com") == true), "optional external comparison");
             m.StartMode(Launch.Window);
             Check(!desktop.IconVisible, "remove tray icon");

@@ -1,7 +1,33 @@
 import Charts
 import SwiftUI
 
-let mintAccent = Color(.sRGB, red: 110 / 255, green: 231 / 255, blue: 191 / 255)
+enum Accent: String, CaseIterable {
+  case amber, blue, iris, coral, copper, silver
+
+  var color: Color {
+    let rgb: (Double, Double, Double)
+    switch self {
+    case .amber: rgb = (255, 183, 83)
+    case .blue: rgb = (103, 173, 255)
+    case .iris: rgb = (179, 159, 255)
+    case .coral: rgb = (255, 128, 139)
+    case .copper: rgb = (230, 156, 115)
+    case .silver: rgb = (220, 226, 235)
+    }
+    return Color(.sRGB, red: rgb.0 / 255, green: rgb.1 / 255, blue: rgb.2 / 255)
+  }
+
+  var arabicName: String {
+    switch self {
+    case .amber: return "عنبري"
+    case .blue: return "أزرق"
+    case .iris: return "بنفسجي"
+    case .coral: return "مرجاني"
+    case .copper: return "نحاسي"
+    case .silver: return "فضي"
+    }
+  }
+}
 
 func decimal(_ value: Double, _ digits: Int = 1) -> String {
   String(format: "%.\(digits)f", locale: Locale(identifier: "en_US_POSIX"), value)
@@ -17,10 +43,10 @@ func eta(_ seconds: Double?) -> String {
 }
 func ms(_ n: Double?) -> String { n.map { decimal($0, 1) + " ms" } ?? "—" }
 extension Grade {
-  var color: Color {
+  func color(accent: Color) -> Color {
     switch self {
     case .excellent: return .green
-    case .good: return mintAccent
+    case .good: return accent
     case .average: return .orange
     case .slow: return .orange
     case .verySlow: return .red
@@ -37,6 +63,7 @@ extension View {
   }
 }
 struct SpeedGraph: View {
+  let accent: Color
   let points: [Point]
   let reference: Double
   @State private var hover: Point?
@@ -51,12 +78,12 @@ struct SpeedGraph: View {
           .interpolationMethod(.monotone)
           .foregroundStyle(
             LinearGradient(
-              colors: [mintAccent.opacity(0.28), mintAccent.opacity(0.01)], startPoint: .top,
+              colors: [accent.opacity(0.28), accent.opacity(0.01)], startPoint: .top,
               endPoint: .bottom)
           )
         LineMark(x: .value("s", p.time), y: .value("Mbps", p.mbps))
           .interpolationMethod(.monotone).lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round))
-          .foregroundStyle(mintAccent)
+          .foregroundStyle(accent)
       }
       if let point = hover ?? points.last {
         PointMark(x: .value("s", point.time), y: .value("Mbps", point.mbps)).symbolSize(50)
@@ -125,10 +152,10 @@ struct Hero: View {
       HStack(spacing: 16) {
         VStack(alignment: .leading, spacing: 8) {
           HStack(spacing: 7) {
-            if active { Circle().fill(mintAccent).frame(width: 7, height: 7) }
+            if active { Circle().fill(m.accent.color).frame(width: 7, height: 7) }
             Text(active ? m.t("Live speed", "السرعة الآن") : m.t("Download speed", "سرعة التنزيل"))
               .font(.system(size: 13, weight: .semibold))
-          }.foregroundStyle(mintAccent)
+          }.foregroundStyle(m.accent.color)
           HStack(alignment: .lastTextBaseline, spacing: 7) {
             Text(decimal(speed, 2)).font(.system(size: 44, weight: .semibold, design: .rounded))
               .monospacedDigit().lineLimit(1).minimumScaleFactor(0.48)
@@ -150,14 +177,16 @@ struct Hero: View {
             Text("┄  \(m.t("Reference","المرجع"))  \(rate(reference))").font(.caption)
               .foregroundStyle(.white.opacity(0.78))
           }
-          SpeedGraph(points: sample?.points ?? [], reference: reference).id(sample?.host ?? "idle")
-            .frame(height: 88)
-            .overlay {
-              if sample == nil {
-                Text(m.t("Start a test to see the live trace", "ابدأ القياس لعرض الرسم المباشر"))
-                  .font(.callout).foregroundStyle(.white.opacity(0.6))
-              }
+          SpeedGraph(accent: m.accent.color, points: sample?.points ?? [], reference: reference).id(
+            sample?.host ?? "idle"
+          )
+          .frame(height: 88)
+          .overlay {
+            if sample == nil {
+              Text(m.t("Start a test to see the live trace", "ابدأ القياس لعرض الرسم المباشر"))
+                .font(.callout).foregroundStyle(.white.opacity(0.6))
             }
+          }
         }
       }
       Divider().overlay(.white.opacity(0.12))

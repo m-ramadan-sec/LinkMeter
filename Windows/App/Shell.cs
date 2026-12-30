@@ -16,7 +16,7 @@ public sealed partial class Shell : Window
     private Result? selected;
     private Action? update;
     private readonly Brush canvas, soft, text, muted, edge, accent;
-    private static readonly Brush Mint = Paint("#6EE7BF");
+    private readonly Brush highlight;
 
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int key, ref int value, int length);
@@ -39,7 +39,10 @@ public sealed partial class Shell : Window
         text = highContrast ? SystemColors.WindowTextBrush : Paint("#F6F6F6");
         muted = highContrast ? text : Paint("#B9BDBF");
         edge = highContrast ? text : Paint("#363636");
-        accent = highContrast ? text : Mint;
+        accent = highContrast ? text : m.Palette.Accent;
+        highlight = highContrast ? Brushes.Transparent : m.Palette.Highlight;
+        Resources["MeterAccent"] = accent;
+        Resources["MeterHighlight"] = highlight;
         Background = canvas;
         Foreground = text;
         Title = "LinkMeter";
@@ -124,8 +127,8 @@ public sealed partial class Shell : Window
     };
     private Button Btn(string name, Action click, bool primary = false)
     {
-        var b = new Button { Content = name, Background = primary ? Mint : soft,
-            Foreground = primary ? Brushes.Black : text, BorderBrush = Brushes.Transparent };
+        var b = new Button { Content = name, Background = primary ? accent : soft,
+            Foreground = primary ? canvas : text, BorderBrush = Brushes.Transparent };
         b.Click += (_, _) => click();
         return b;
     }
@@ -191,7 +194,7 @@ public sealed partial class Shell : Window
                 b.Content = Row(1, new TextBlock { Text = new[] { "\uE945", "\uE9D2", "\uE81C", "\uE713", "\uE946" }[(int)p],
                     FontFamily = new FontFamily("Segoe MDL2 Assets"), VerticalAlignment = VerticalAlignment.Center }, Txt(NameOf(p), 14, p == page ? accent : text, true));
                 b.HorizontalContentAlignment = HorizontalAlignment.Stretch;
-                b.Background = p == page ? Paint("#10261F") : Brushes.Transparent;
+                b.Background = p == page ? highlight : Brushes.Transparent;
                 b.Margin = new Thickness(10, 3, 10, 3);
                 DockPanel.SetDock(b, p is Page.Settings or Page.About ? Dock.Bottom : Dock.Top);
                 nav.Children.Add(b);

@@ -23,10 +23,10 @@ for side in [16, 32, 128, 256, 512] {
     shadow.shadowBlurRadius = 25
     shadow.shadowColor = NSColor.black.withAlphaComponent(0.32)
     shadow.set()
-    rgb(10, 30, 52).setFill()
+    NSColor.black.setFill()
     tile.fill()
     NSGraphicsContext.restoreGraphicsState()
-    NSGradient(colors: [rgb(6, 22, 38), rgb(16, 45, 66)])!.draw(
+    NSGradient(colors: [NSColor.black, rgb(26, 25, 24)])!.draw(
       in: tile, angle: 70)
     tile.lineWidth = 6
     NSColor.white.withAlphaComponent(0.2).setStroke()
@@ -49,9 +49,9 @@ for side in [16, 32, 128, 256, 512] {
       color.setStroke()
       arc.stroke()
     }
-    let pearl = rgb(244, 249, 250)
-    let green = rgb(63, 229, 190)
-    half(green)
+    let pearl = rgb(255, 250, 240)
+    let amber = rgb(255, 183, 83)
+    half(amber)
     context.rotate(by: .pi)
     half(pearl)
     context.rotate(by: .pi)

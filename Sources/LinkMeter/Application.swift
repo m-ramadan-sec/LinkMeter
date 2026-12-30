@@ -269,7 +269,7 @@ struct QuickMenu: View {
       if !m.busy, let row = m.winner {
         Button(m.t("Copy link", "نسخ الرابط")) { m.copyWinner() }
         Text(decimal(row.percent) + "% · " + m.gradeName(row.grade ?? .verySlow)).foregroundStyle(
-          mintAccent)
+          m.accent.color)
       }
       if m.busy {
         Text(m.live?.host ?? "").lineLimit(1)
@@ -279,7 +279,7 @@ struct QuickMenu: View {
             Text("#\(row.ordinal) " + row.host).lineLimit(1)
             Spacer()
             Text(row.problem.map(m.problemLabel) ?? rate(row.mbps)).foregroundStyle(
-              row.problem == nil ? mintAccent : .red)
+              row.problem == nil ? m.accent.color : .red)
           }
         }
       }
@@ -288,7 +288,7 @@ struct QuickMenu: View {
         Spacer()
         Button(m.t("Quit", "إنهاء")) { NSApp.terminate(nil) }.buttonStyle(.plain)
       }
-    }.frame(width: 338).padding(14).background(Color.black)
+    }.frame(width: 338).padding(14).background(Color.black).tint(m.accent.color)
       .environment(\.layoutDirection, m.arabic ? .rightToLeft : .leftToRight)
       .fixedSize()
   }
@@ -328,10 +328,10 @@ struct MainWindow: View {
               Spacer()
             }.frame(height: 33).padding(.horizontal, 11).contentShape(Rectangle())
               .background(
-                m.page == p ? mintAccent.opacity(0.12) : Color.clear,
+                m.page == p ? m.accent.color.opacity(0.12) : Color.clear,
                 in: RoundedRectangle(cornerRadius: 9)
               )
-              .foregroundStyle(m.page == p ? mintAccent : Color.primary)
+              .foregroundStyle(m.page == p ? m.accent.color : Color.primary)
           }.buttonStyle(.plain)
         }
         Divider().padding(.vertical, 8)
@@ -368,6 +368,6 @@ struct MainWindow: View {
           }.padding(.horizontal, 17).padding(.bottom, 24)
         }.id(m.page)
       }.background(Color.black)
-    }.frame(minWidth: 800, minHeight: 520)
+    }.frame(minWidth: 800, minHeight: 520).tint(m.accent.color)
   }
 }

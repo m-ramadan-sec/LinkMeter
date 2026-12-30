@@ -7,8 +7,10 @@ public sealed class Chart : FrameworkElement
     public Sample? Sample;
     public double Reference;
     private int hover = -1;
-    public Chart()
+    private readonly Brush traceColor;
+    public Chart(Brush accent)
     {
+        traceColor = accent;
         Height = 100;
         FlowDirection = FlowDirection.LeftToRight;
         MouseMove += (_, e) =>
@@ -44,8 +46,10 @@ public sealed class Chart : FrameworkElement
             foreach (var dot in data) context.LineTo(XY(dot), true, true);
             context.LineTo(new(XY(data[^1]).X, h), false, false);
         }
-        dc.DrawGeometry(new LinearGradientBrush(Color.FromArgb(72, 110, 231, 191), Colors.Transparent, 90),
-            new Pen(new SolidColorBrush(Color.FromRgb(110, 231, 191)), 2.6), plot);
+        dc.PushOpacityMask(new LinearGradientBrush(Color.FromArgb(72, 255, 255, 255), Colors.Transparent, 90));
+        dc.DrawGeometry(traceColor, null, plot);
+        dc.Pop();
+        dc.DrawGeometry(null, new Pen(traceColor, 2.6), plot);
         dc.DrawEllipse(Brushes.White, null, XY(hover >= 0 && hover < data.Length ? data[hover] : data[^1]), 4, 4);
     }
 }
