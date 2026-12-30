@@ -140,6 +140,7 @@ internal static class Lifecycle
                 Render(window, "results-ar");
                 m.Pref.Arabic = false;
                 m.Redraw();
+                window.UpdateLayout();
             }
             var links = Find<TextBox>(window).Single(b => b.Name == "Links");
             Check(!links.IsVisible, "collapse links after success");
