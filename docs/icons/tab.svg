@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>LinkMeter</title>
+  <rect width="64" height="64" rx="14" fill="#0b0b0b"/>
+  <rect x="1" y="1" width="62" height="62" rx="13" stroke="#62513c" stroke-width="2" fill="none"/>
+  <g transform="translate(32 32) scale(1) translate(-32 -32)"><g transform="rotate(-45 32 32)" fill="none" stroke-linecap="round" stroke-width="6.4">
+    <path d="M27 21H19a11 11 0 0 0 0 22h8" stroke="#ffb753"/>
+    <path d="M37 21h8a11 11 0 0 1 0 22h-8" stroke="#fffaf0"/>
+    <path d="M25 27.3 48 32l-23 4.7a4.8 4.8 0 1 1 0-9.4" fill="#fffaf0"/>
+  </g></g>
+</svg>

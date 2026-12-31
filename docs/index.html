@@ -3,26 +3,100 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Compare download mirrors for the same file. Test direct links on your device and estimate download time. Free for Windows and macOS.">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
-  <title>LinkMeter — Compare download links on Windows and macOS</title>
-  <link rel="icon" href="icon.png">
-  <link rel="apple-touch-icon" href="icon.png">
-  <meta name="theme-color" content="#000000">
-  <link rel="stylesheet" href="site.css">
-  <script src="estimate.js" defer></script>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; manifest-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>LinkMeter — Download mirror speed test for Windows and macOS</title>
+  <meta name="description" content="Compare download speeds and estimate transfer times for game updates, Linux images and other large files. Free, open source and available in English and Arabic.">
   <link rel="canonical" href="https://linkmeter.moramadan.com/">
   <link rel="alternate" hreflang="en" href="https://linkmeter.moramadan.com/">
   <link rel="alternate" hreflang="ar" href="https://linkmeter.moramadan.com/ar.html">
   <link rel="alternate" hreflang="x-default" href="https://linkmeter.moramadan.com/">
-  <meta property="og:title" content="LinkMeter — Compare download links on Windows and macOS">
-  <meta property="og:description" content="Compare download mirrors for the same file. Test direct links on your device and estimate download time. Free for Windows and macOS.">
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" type="image/png" sizes="16x16" href="icons/tab-16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/tab-32.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="icons/tab-48.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="icons/tab-96.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="icons/tab.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="mask-icon" href="icons/pinned.svg" color="#d58416">
+  <link rel="manifest" href="site.webmanifest">
+  <meta name="apple-mobile-web-app-title" content="LinkMeter">
+  <meta name="application-name" content="LinkMeter">
+  <meta name="theme-color" content="#000000">
+  <link rel="stylesheet" href="site.css">
+  <script src="estimate.js" defer></script>
+  <meta property="og:site_name" content="LinkMeter">
+  <meta property="og:title" content="LinkMeter — Download mirror speed test for Windows and macOS">
+  <meta property="og:description" content="Compare download speeds and estimate transfer times for game updates, Linux images and other large files. Free, open source and available in English and Arabic.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://linkmeter.moramadan.com/">
-  <meta property="og:image" content="https://linkmeter.moramadan.com/results.png">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ar_EG">
+  <meta property="og:image" content="https://linkmeter.moramadan.com/preview-en.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="LinkMeter — Compare download mirrors">
   <meta name="twitter:card" content="summary_large_image">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "LinkMeter", "url": "https://linkmeter.moramadan.com/", "description": "Compare download mirrors for the same file. Test direct links on your device and estimate download time. Free for Windows and macOS.", "image": "https://linkmeter.moramadan.com/icon.png", "softwareVersion": "1.5.1", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Windows x64, macOS 13+", "license": "https://opensource.org/license/mit", "sameAs": "https://github.com/m-ramadan-sec/LinkMeter", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "maintainer": {"@type": "Person", "name": "Mohamed Ramadan", "url": "https://www.moramadan.com/"}}</script>
+  <meta name="twitter:title" content="LinkMeter — Download mirror speed test for Windows and macOS">
+  <meta name="twitter:description" content="Compare download speeds and estimate transfer times for game updates, Linux images and other large files. Free, open source and available in English and Arabic.">
+  <meta name="twitter:image" content="https://linkmeter.moramadan.com/preview-en.png">
+  <meta name="twitter:image:alt" content="LinkMeter — Compare download mirrors">
+  <script type="application/ld+json">{
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://linkmeter.moramadan.com/#site",
+        "name": "LinkMeter",
+        "url": "https://linkmeter.moramadan.com/",
+        "inLanguage": [
+          "en",
+          "ar"
+        ]
+      },
+      {
+        "@type": "WebPage",
+        "name": "LinkMeter — Download mirror speed test for Windows and macOS",
+        "url": "https://linkmeter.moramadan.com/",
+        "description": "Compare download speeds and estimate transfer times for game updates, Linux images and other large files. Free, open source and available in English and Arabic.",
+        "isPartOf": {
+          "@id": "https://linkmeter.moramadan.com/#site"
+        },
+        "inLanguage": "en",
+        "mainEntity": {
+          "@id": "https://linkmeter.moramadan.com/#software"
+        }
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "LinkMeter",
+        "url": "https://linkmeter.moramadan.com/",
+        "description": "Compare download speeds and estimate transfer times for game updates, Linux images and other large files. Free, open source and available in English and Arabic.",
+        "image": "https://linkmeter.moramadan.com/icons/app-512.png",
+        "softwareVersion": "1.5.1",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Windows x64, macOS 13+",
+        "license": "https://opensource.org/license/mit",
+        "sameAs": "https://github.com/m-ramadan-sec/LinkMeter",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "maintainer": {
+          "@type": "Person",
+          "name": "Mohamed Ramadan",
+          "url": "https://www.moramadan.com/"
+        },
+        "@id": "https://linkmeter.moramadan.com/#software",
+        "inLanguage": [
+          "en",
+          "ar"
+        ]
+      }
+    ]
+  }</script>
 </head>
 <body>
   <header>
