@@ -26,6 +26,8 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python Scripts/smoke.py dist/cli/linkmeter-cli.exe
       - name: Exercise dashboard and notification panel
+        env:
+          LINKMETER_HIGH_DPI: '1'
         run: dotnet run --project Windows/UiTests -c Release
       - name: Package and test extracted x64 binaries
         run: ./Windows/Package.ps1

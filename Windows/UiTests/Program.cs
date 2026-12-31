@@ -41,6 +41,35 @@ internal static class Lifecycle
         Check(file.Length > 5000, "Rendered " + name);
     }
 
+    private static Size? listingSize;
+
+    private static void RenderListingPair(Window window, Session session, string name)
+    {
+        bool original = session.Pref.Arabic;
+        try
+        {
+            foreach (bool arabic in new[] { false, true })
+            {
+                session.Pref.Arabic = arabic;
+                session.Redraw();
+                window.UpdateLayout();
+                var client = (FrameworkElement)window.Content;
+                listingSize ??= client.RenderSize;
+                Check(client.RenderSize == listingSize,
+                    "consistent desktop screenshot size for " + name);
+                Check(window.FlowDirection == (arabic ? FlowDirection.RightToLeft : FlowDirection.LeftToRight),
+                    "screenshot language direction for " + name);
+                Render(window, arabic ? name + "-ar" : name);
+            }
+        }
+        finally
+        {
+            session.Pref.Arabic = original;
+            session.Redraw();
+            window.UpdateLayout();
+        }
+    }
+
     [STAThread]
     public static int Main()
     {
@@ -78,12 +107,15 @@ internal static class Lifecycle
             Check(window.IsVisible && desktop.IconVisible, "first launch");
             Check(window.Width <= 900 && window.Height <= 660, "compact dashboard");
             Check(SystemParameters.HighContrast || window.Background == Brushes.Black, "black dashboard");
-            Render(window, "home");
+            RenderListingPair(window, m, "home");
             window.Navigate(Page.Settings);
+            RenderListingPair(window, m, "settings");
+            // Continue testing the minimum size without mixing it into Store screenshots.
             window.Width = window.MinWidth;
             window.Height = window.MinHeight;
             window.UpdateLayout();
-            Render(window, "compact-settings");
+            Check(window.ActualWidth <= window.MinWidth + 1 && window.ActualHeight <= window.MinHeight + 1,
+                "minimum settings size");
             var colors = Find<ComboBox>(window).Single(c => c.Name == "AccentPicker");
             Check(colors.SelectedIndex == 0 && m.Pref.Accent == "Amber" && new Palette("unknown").Index == 0,
                 "amber by default and after an unknown accent");
@@ -137,16 +169,7 @@ internal static class Lifecycle
                 m.Results.Last().Row.Problem == "limited", "ranking, file size and 429");
             m.Redraw();
             await Task.Delay(200);
-            Render(window, "results");
-            if (Environment.GetEnvironmentVariable("LINKMETER_HIGH_DPI") == "1")
-            {
-                m.Pref.Arabic = true;
-                m.Redraw();
-                Render(window, "results-ar");
-                m.Pref.Arabic = false;
-                m.Redraw();
-                window.UpdateLayout();
-            }
+            RenderListingPair(window, m, "results");
             var links = Find<TextBox>(window).Single(b => b.Name == "Links");
             Check(!links.IsVisible, "collapse links after success");
             Find<Button>(window).Single(b => b.Name == "EditLinks").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -161,7 +184,7 @@ internal static class Lifecycle
             {
                 window.Navigate(page);
                 window.UpdateLayout();
-                if (page == Page.Compare) Render(window, "compare-ar");
+                if (page == Page.Compare) RenderListingPair(window, m, "compare");
             }
             m.Edit($"http://127.0.0.1:{port}/wait");
             var active = m.Run();
