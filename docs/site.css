@@ -27,8 +27,8 @@ p{color:var(--muted);margin-top:16px;max-width:48ch}
 .actions{gap:12px;max-width:390px;display:grid;grid-template-columns:0.9fr 1.1fr}
 .button,.store{border-radius:5px;display:flex;align-items:center;justify-content:center}
 .button{background:var(--accent);color:#1c1102;font-size:clamp(15px,1.25vw,17px);font-weight:650;gap:10px;align-self:stretch;min-height:44px;direction:ltr}
-.store{background:#202020;min-height:44px}
-.store img{display:block;width:100%;height:auto}
+.store{min-height:44px}
+.store img{display:block;width:100%;max-width:200px;height:auto}
 .store:hover{outline:1px solid #888}
 .download-note,.alternates{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
 .download-note{margin-top:18px;color:var(--muted);font-size:15px}

@@ -36,3 +36,16 @@ if (typeof preview.showModal === 'function') {
     }
   });
 }
+
+// Keep the same official badge available if the Microsoft image host is blocked.
+const badge = document.querySelector('.store img[data-fallback]');
+if (badge) {
+  const useLocalBadge = () => {
+    if (badge.dataset.fallback) {
+      badge.src = badge.dataset.fallback;
+      delete badge.dataset.fallback;
+    }
+  };
+  badge.addEventListener('error', useLocalBadge, {once: true});
+  if (badge.complete && !badge.naturalWidth) useLocalBadge();
+}

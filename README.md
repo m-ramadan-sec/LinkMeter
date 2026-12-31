@@ -18,7 +18,7 @@
 
 *The test above uses a local HTTP fixture with three paced responses and a 12 GB size override. At 20.90 Mbps the estimate is about 1 h 16 min. These controlled measurements describe this fixture only.*
 
-<a href="https://apps.microsoft.com/detail/9NQDPTPWBGDK"><img src="docs/brands/microsoft-store.svg" width="161" alt="Get LinkMeter from Microsoft Store"></a>
+<a href="https://apps.microsoft.com/detail/9NQDPTPWBGDK?referrer=appbadge&amp;mode=full" target="_blank" rel="noopener noreferrer"><img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200" alt="Get LinkMeter from Microsoft Store"></a>
 
 ## Do the mirrors match?
 
