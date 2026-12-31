@@ -8,7 +8,7 @@
   <img alt="macOS 13 and newer" src="https://img.shields.io/badge/macOS-13%2B-252525">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-ffb753"></a>
 </p>
-<p align="center"><a href="https://linkmeter.moramadan.com/">Website</a> · <a href="https://github.com/m-ramadan-sec/LinkMeter/releases/tag/v1.5.1">Download</a> · <a href="#local-demo">Local demo</a> · <a href="https://linkmeter.moramadan.com/ar.html">بالعربي</a></p>
+<p align="center"><a href="https://linkmeter.moramadan.com/">Website</a> · <a href="https://github.com/m-ramadan-sec/LinkMeter/releases/tag/v1.5.1">Download</a> · <a href="#local-demo">Local demo</a> · <a href="https://linkmeter.moramadan.com/ar/">بالعربي</a></p>
 
 **Which mirror will finish first?** A game patch, Linux ISO, video archive or installer might be available from several servers. Paste the direct links and LinkMeter samples each one in sequence. See the estimated time and copy the fastest successful link. No account or proxy service is involved.
 

@@ -25,7 +25,7 @@ estimate();
 
 function showGuide() {
   if (location.hash === '#install') document.getElementById('install').open = true;
-  if (location.hash === '#ar' && !arabic) location.replace('ar.html');
+  if (location.hash === '#ar' && !arabic) location.replace('/ar/' + location.search);
 }
 window.addEventListener('hashchange', showGuide);
 showGuide();
