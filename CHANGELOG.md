@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.0 — 2026-12-31
+
+- Compare size and SHA-256 evidence before recommending a mirror.
+- Start new desktop preferences with three Quick trials and show between-trial stability. Support 1, 3 or 5 trials in the CLI.
+- Publish a reproducible [download-time benchmark](benchmarks/README.md) and link to the Microsoft Store listing.
+
 ## [1.5.1](https://github.com/m-ramadan-sec/LinkMeter/releases/tag/v1.5.1) — 2026-12-30
 
 - Generate the Windows and macOS downloads on GitHub-hosted runners. Attest the packages and checksum list together after tests pass.

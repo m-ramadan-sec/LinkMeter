@@ -80,7 +80,7 @@
         "url": "https://linkmeter.moramadan.com/",
         "description": "Compare download speeds and estimate transfer times for game updates, Linux images and other large files. Free, open source and available in English and Arabic.",
         "image": "https://linkmeter.moramadan.com/icons/app-512.png",
-        "softwareVersion": "1.5.1",
+        "softwareVersion": "1.6.0",
         "applicationCategory": "UtilitiesApplication",
         "operatingSystem": "Windows x64, macOS 13+",
         "license": "https://opensource.org/license/mit",
@@ -101,8 +101,9 @@
         "isAccessibleForFree": true,
         "screenshot": "https://linkmeter.moramadan.com/results.png",
         "downloadUrl": [
-          "https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.5.1/LinkMeter-1.5.1-macOS.dmg",
-          "https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.5.1/LinkMeter-1.5.1-Windows-x64.zip"
+          "https://apps.microsoft.com/detail/9NQDPTPWBGDK",
+          "https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.6.0/LinkMeter-1.6.0-macOS.dmg",
+          "https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.6.0/LinkMeter-1.6.0-Windows-x64.zip"
         ]
       },
       {
@@ -132,20 +133,19 @@
   <main>
     <section class="hero" id="ar">
       <div class="lead">
-        <h1>Which link is faster?</h1>
-        <p>Compare download mirrors for the same game update, Linux ISO or large file. LinkMeter samples each link on your device and estimates the download time.</p>
+        <h1>Which link is <span>faster?</span></h1>
+        <p>Compare mirrors for the same file on your device. See each link’s speed and estimated download time before you start.</p>
         <div class="actions">
-          <a class="button" href="https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.5.1/LinkMeter-1.5.1-macOS.dmg"><img alt="" width="21" height="21" src="brands/apple.svg"> <span dir="ltr">macOS 13+<span class="size">DMG · 2.8 MB</span></span></a>
-          <a class="button" href="https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.5.1/LinkMeter-1.5.1-Windows-x64.zip"><img alt="" width="19" height="19" src="brands/windows.svg"> <span dir="ltr">Windows x64<span class="size">ZIP · 76.5 MB</span></span></a>
+          <a class="button" aria-label="Download the DMG for macOS 13 or later" href="https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.6.0/LinkMeter-1.6.0-macOS.dmg"><img alt="" width="21" height="21" src="brands/apple.svg"> <span dir="ltr">macOS 13+</span></a>
+          <a class="store" href="https://apps.microsoft.com/detail/9NQDPTPWBGDK"><img width="201" height="55" src="brands/microsoft-store.svg" alt="Get LinkMeter from Microsoft Store"></a>
         </div>
-        <small>Free · English and Arabic · <a href="https://github.com/m-ramadan-sec/LinkMeter/releases/tag/v1.5.1"><bdi>v1.5.1</bdi> · CLI and checksums</a></small>
-        <small>Unsigned on Windows. No Mac notarization. <a href="#install">Install &amp; verify</a></small>
+        <div class="download-note"><span>Free in English and Arabic</span><a href="#install">Download options</a></div>
       </div>
       <figure>
         <button class="capture" type="button" aria-label="Enlarge LinkMeter screenshot" aria-haspopup="dialog" disabled>
           <img src="results.png" fetchpriority="high" width="1800" height="1320" alt="LinkMeter comparing three local downloads on macOS">
         </button>
-        <figcaption>Local test files · Sampled sequentially · 12 GB size override</figcaption>
+        <figcaption>Three local test links with a 12 GB size override</figcaption>
       </figure>
     </section>
     <section class="calc" id="estimate">
@@ -167,6 +167,14 @@
         <a href="https://github.com/m-ramadan-sec/LinkMeter#local-demo">Run the local demo ↗</a>
       </div>
       <div>
+        <details>
+          <summary>Do the links serve the same file?</summary>
+          <p>Version 1.6 compares observed sizes and SHA-256 when available. It distinguishes a server-reported digest from a locally hashed complete file. Equal size alone cannot confirm a match. Conflicting evidence hides the recommended link button.</p>
+        </details>
+        <details id="accuracy">
+          <summary>How accurate is the estimate?</summary>
+          <p>Fresh installs use three Quick trials per link, targeting 12 MB total. Stability measures how closely the rates agree. Across nine local downloads the mean absolute percentage error was 0.35% at steady speed and 30.41% overall, including rate changes beyond the sample. <a href="https://github.com/m-ramadan-sec/LinkMeter/tree/main/benchmarks">See the measurements and method ↗</a></p>
+        </details>
         <details open>
           <summary>Can it measure my connection automatically?</summary>
           <p>Yes. Approve a separate sample from OVHcloud in France once. It targets 10 MB or 15 seconds before the first test. A later test refreshes it after a detected network change or 15 minutes. Extra traffic may apply. You can switch to manual speed in Settings.</p>
@@ -174,7 +182,7 @@
         </details>
         <details>
           <summary>Which links work?</summary>
-          <p>Use direct HTTP or HTTPS links you have permission to test. Compare the same file version. Avoid links that need a browser login. Prefer HTTPS and use only trusted destinations, including redirects. Quick mode targets 4 MB or 5 seconds per link. Small files may finish.</p>
+          <p>Use direct HTTP or HTTPS links you have permission to test. Compare the same file version. Avoid links that need a browser login. Prefer HTTPS and use only trusted destinations, including redirects. Quick mode targets 4 MB or 5 seconds per trial. Small files may finish.</p>
         </details>
         <details>
           <summary>Who sees my links?</summary>
@@ -185,18 +193,22 @@
           <p>There are no scheduled tests. Closing the panel keeps an active test running. Choose Stop to end a transfer or Quit to exit completely. Compare up to 32 links at once.</p>
         </details>
         <details id="install" open>
-          <summary>How do I install it?</summary>
-          <p>Check the download against SHA256SUMS first. Stop if the digest differs. On Windows, extract the entire ZIP and run LinkMeter.exe. On Mac, open the DMG and drag LinkMeter into Applications.</p>
+          <summary>Downloads and installation</summary>
+          <div class="alternates">
+            <a href="https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.6.0/LinkMeter-1.6.0-Windows-x64.zip">Portable Windows x64 · unsigned ZIP</a>
+            <a href="https://github.com/m-ramadan-sec/LinkMeter/releases/tag/v1.6.0">CLI and checksums · <bdi>v1.6.0</bdi></a>
+          </div>
+          <p>On Windows, use Microsoft Store for automatic updates. For GitHub downloads, check the file against SHA256SUMS first. Stop if the digest differs. On Windows, extract the entire ZIP and run LinkMeter.exe. On Mac, open the DMG and drag LinkMeter into Applications.</p>
           <p>The Mac build uses a local signature and has no Apple notarization. If Gatekeeper blocks it, review <a href="https://support.apple.com/en-us/102445">Apple’s guidance</a>. Build from source if in doubt.</p>
           <p>On Mac you can also use the <a href="https://github.com/m-ramadan-sec/homebrew-tap">project’s Homebrew tap</a>. Review the cask before trusting it. Move any existing copy out of Applications first.</p>
           <div class="snippet">
             <div class="snippet-bar"><bdi>Homebrew</bdi></div>
             <pre dir="ltr"><code>brew install --cask m-ramadan-sec/tap/linkmeter</code></pre>
           </div>
-          <p>To verify the download came from our <a href="https://github.com/m-ramadan-sec/LinkMeter/actions/runs/52657675727">tested build</a>, use GitHub CLI with your filename. This checks the origin of the file. It cannot guarantee safety or remove system warnings.</p>
+          <p>To verify the download came from our <a href="https://github.com/m-ramadan-sec/LinkMeter/actions/runs/53020618278">tested build</a>, use GitHub CLI with your filename. This checks the origin of the file. It cannot guarantee safety or remove system warnings.</p>
           <div class="snippet">
             <div class="snippet-bar"><bdi>GitHub CLI</bdi></div>
-            <pre dir="ltr"><code>gh attestation verify LinkMeter-1.5.1-macOS.dmg --repo m-ramadan-sec/LinkMeter --signer-workflow m-ramadan-sec/LinkMeter/.github/workflows/release.yml --source-digest 1f2ffe7758db7265e768dcb09c989612f869df1a</code></pre>
+            <pre dir="ltr"><code>gh attestation verify LinkMeter-1.6.0-macOS.dmg --repo m-ramadan-sec/LinkMeter --signer-workflow m-ramadan-sec/LinkMeter/.github/workflows/release.yml --source-digest 082a5eeeb1ad7ac6554fa5ed9521c16154aa6e40</code></pre>
           </div>
           <a href="https://github.com/m-ramadan-sec/LinkMeter#install">Verification steps ↗</a>
         </details>

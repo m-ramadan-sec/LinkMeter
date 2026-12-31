@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; manifest-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; manifest-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
   <title>LinkMeter — مقارنة سرعة روابط التحميل لويندوز وماك</title>
   <meta name="description" content="قارن سرعة روابط تحميل الألعاب والملفات الكبيرة وقدّر وقت التنزيل على ويندوز وماك. LinkMeter تطبيق مجاني مفتوح المصدر يديره محمد رمضان.">
   <link rel="author" href="https://github.com/m-ramadan-sec">
@@ -24,6 +24,8 @@
   <meta name="apple-mobile-web-app-title" content="LinkMeter">
   <meta name="application-name" content="LinkMeter">
   <meta name="theme-color" content="#000000">
+  <link rel="preload" href="/fonts/plex-ar-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/fonts/arabic.css">
   <link rel="stylesheet" href="/site.css">
   <script src="/copy.js" defer></script>
   <script src="/estimate.js" defer></script>
@@ -80,7 +82,7 @@
         "url": "https://linkmeter.moramadan.com/",
         "description": "قارن سرعة روابط تنزيل الملف نفسه على جهازك وقدّر وقت تحميل الألعاب والملفات الكبيرة. تطبيق مجاني مفتوح المصدر لويندوز وماك يدعم العربية والإنجليزية.",
         "image": "https://linkmeter.moramadan.com/icons/app-512.png",
-        "softwareVersion": "1.5.1",
+        "softwareVersion": "1.6.0",
         "applicationCategory": "UtilitiesApplication",
         "operatingSystem": "Windows x64, macOS 13+",
         "license": "https://opensource.org/license/mit",
@@ -101,8 +103,9 @@
         "isAccessibleForFree": true,
         "screenshot": "https://linkmeter.moramadan.com/results.png",
         "downloadUrl": [
-          "https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.5.1/LinkMeter-1.5.1-macOS.dmg",
-          "https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.5.1/LinkMeter-1.5.1-Windows-x64.zip"
+          "https://apps.microsoft.com/detail/9NQDPTPWBGDK",
+          "https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.6.0/LinkMeter-1.6.0-macOS.dmg",
+          "https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.6.0/LinkMeter-1.6.0-Windows-x64.zip"
         ]
       },
       {
@@ -132,20 +135,19 @@
   <main>
     <section class="hero" id="ar">
       <div class="lead">
-        <h1>أي رابط أسرع للتنزيل؟</h1>
-        <p>قارن روابط تحميل نفس الملف، سواء كان تحديث لعبة أو نسخة لينكس. ينزّل LinkMeter عيّنة من كل رابط على جهازك ويقدّر وقت التحميل.</p>
+        <h1>أي رابط <span>أسرع؟</span></h1>
+        <p>اختبر روابط الملف نفسه من جهازك، وقارن السرعة ووقت التنزيل المتوقع لكل رابط.</p>
         <div class="actions">
-          <a class="button" href="https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.5.1/LinkMeter-1.5.1-macOS.dmg"><img alt="" width="21" height="21" src="/brands/apple.svg"> <span dir="ltr">macOS 13+<span class="size">DMG · 2.8 MB</span></span></a>
-          <a class="button" href="https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.5.1/LinkMeter-1.5.1-Windows-x64.zip"><img alt="" width="19" height="19" src="/brands/windows.svg"> <span dir="ltr">Windows x64<span class="size">ZIP · 76.5 MB</span></span></a>
+          <a class="button" aria-label="تنزيل ملف DMG لنظام macOS 13 أو أحدث" href="https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.6.0/LinkMeter-1.6.0-macOS.dmg"><img alt="" width="21" height="21" src="/brands/apple.svg"> <span dir="ltr">macOS 13+</span></a>
+          <a class="store" href="https://apps.microsoft.com/detail/9NQDPTPWBGDK"><img width="201" height="55" src="/brands/microsoft-store.svg" alt="نزّل LinkMeter من Microsoft Store"></a>
         </div>
-        <small>مجاني · يدعم العربية والإنجليزية · <a href="https://github.com/m-ramadan-sec/LinkMeter/releases/tag/v1.5.1"><bdi>v1.5.1</bdi> · سطر الأوامر والبصمات</a></small>
-        <small>نسخة ويندوز غير موقّعة ونسخة ماك غير موثّقة من آبل. <a href="#install">التثبيت والتحقق</a></small>
+        <div class="download-note"><span>مجاني بالعربية والإنجليزية</span><a href="#install">خيارات التنزيل والتثبيت</a></div>
       </div>
       <figure>
         <button class="capture" type="button" aria-label="تكبير لقطة شاشة LinkMeter" aria-haspopup="dialog" disabled>
           <img src="/results.png" fetchpriority="high" width="1800" height="1320" alt="مقارنة ثلاثة روابط تحميل محلية في LinkMeter على ماك">
         </button>
-        <figcaption>تجربة محلية بالتتابع مع تحديد حجم الملف يدويًا بـ 12 جيجابايت</figcaption>
+        <figcaption>اختبار محلي لثلاثة روابط بحجم افتراضي 12 جيجابايت</figcaption>
       </figure>
     </section>
     <section class="calc" id="estimate">
@@ -167,6 +169,14 @@
         <a href="https://github.com/m-ramadan-sec/LinkMeter#local-demo">جرّب المثال المحلي ↗</a>
       </div>
       <div>
+        <details>
+          <summary>هل تخدم الروابط الملف نفسه؟</summary>
+          <p>يقارن الإصدار 1.6 الحجم الفعلي وبصمة SHA-256 عند توفرها. يفرّق بين بصمة الخادم وبصمة يحسبها من ملف وصل بالكامل. تساوي الحجم وحده لا يثبت التطابق. عند التعارض يختفي زر نسخ الرابط المقترح.</p>
+        </details>
+        <details id="accuracy">
+          <summary>ما دقة الوقت المتوقع؟</summary>
+          <p>يبدأ التثبيت الجديد بثلاث محاولات سريعة لكل رابط، بإجمالي مستهدف 12 ميجابايت. يوضح المؤشر مدى تقارب السرعات بينها. في تسعة تنزيلات محلية بلغ متوسط الخطأ المطلق النسبي 0.35٪ عند ثبات السرعة و30.41٪ عبر كل الحالات، بما فيها تغيّر السرعة بعد انتهاء العيّنة. <a href="https://github.com/m-ramadan-sec/LinkMeter/tree/main/benchmarks">النتائج وطريقة القياس ↗</a></p>
+        </details>
         <details open>
           <summary>هل يمكن تقدير سرعة اتصالي تلقائيًا؟</summary>
           <p>بعد موافقتك، ينزّل التطبيق عيّنة مستقلة من OVHcloud في فرنسا بحد مستهدف قدره 10 ميجابايت أو 15 ثانية، أيهما أقرب. قد يزيد الاستهلاك الفعلي قليلًا. يتجدد التقدير مع أول اختبار بعد رصد تغيير الشبكة أو مرور 15 دقيقة. يمكنك إدخال السرعة يدويًا من الإعدادات.</p>
@@ -174,7 +184,7 @@
         </details>
         <details>
           <summary>ما الروابط المدعومة؟</summary>
-          <p>استخدم روابط HTTP أو HTTPS مباشرة مسموح لك باختبارها لنفس نسخة الملف. يفضّل استخدام HTTPS من مصدر موثوق وتجنّب صفحات تسجيل الدخول. يستهدف الوضع السريع 4 ميجابايت أو 5 ثوانٍ لكل رابط. قد يكتمل تنزيل ملف صغير.</p>
+          <p>استخدم روابط HTTP أو HTTPS مباشرة مسموح لك باختبارها لنفس نسخة الملف. يفضّل استخدام HTTPS من مصدر موثوق وتجنّب صفحات تسجيل الدخول. يستهدف الوضع السريع 4 ميجابايت أو 5 ثوانٍ لكل محاولة. قد يكتمل تنزيل ملف صغير.</p>
         </details>
         <details>
           <summary>من يتلقى طلبات التنزيل؟</summary>
@@ -185,18 +195,22 @@
           <p>لا يبدأ قياسًا دوريًا. إغلاق نافذة القياس لا يوقف اختبارًا بدأته بالفعل. اختر إيقاف لإنهائه أو إنهاء للخروج من التطبيق بالكامل. يمكنك مقارنة 32 رابطًا في المرة الواحدة.</p>
         </details>
         <details id="install" open>
-          <summary>كيف أثبّت التطبيق؟</summary>
-          <p>قارن بصمة الملف بقائمة SHA-256 في الإصدار. إذا اختلفت البصمة، لا تفتح الملف. على ويندوز، فك ضغط الملف بالكامل وشغّل LinkMeter.exe. على ماك، افتح ملف DMG واسحب التطبيق إلى Applications.</p>
+          <summary>التنزيل والتثبيت</summary>
+          <div class="alternates">
+            <a href="https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.6.0/LinkMeter-1.6.0-Windows-x64.zip">نسخة ويندوز بدون تثبيت · ZIP غير موقّع</a>
+            <a href="https://github.com/m-ramadan-sec/LinkMeter/releases/tag/v1.6.0">سطر الأوامر وبصمات الملفات · <bdi>v1.6.0</bdi></a>
+          </div>
+          <p>يمكنك تثبيت التطبيق من Microsoft Store على ويندوز. عند التنزيل من GitHub، قارن بصمة الملف بقائمة SHA-256 في الإصدار. إذا اختلفت البصمة، لا تفتح الملف. على ويندوز، فك ضغط الملف بالكامل وشغّل LinkMeter.exe. على ماك، افتح ملف DMG واسحب التطبيق إلى Applications.</p>
           <p>توقيع ماك محلي والإصدار غير موثّق من Apple. إذا منع النظام فتحه، راجع <a href="https://support.apple.com/en-us/102445">إرشادات Apple</a>. يمكنك بناء التطبيق من المصدر إذا لم تثق بالنسخة الجاهزة.</p>
           <p>على ماك يمكنك أيضًا التثبيت عبر <a href="https://github.com/m-ramadan-sec/homebrew-tap">مستودع المشروع على Homebrew</a>. راجع تعليمات الحزمة قبل الوثوق بها، وانقل أي نسخة قديمة من مجلد التطبيقات أولًا.</p>
           <div class="snippet">
             <div class="snippet-bar"><bdi>Homebrew</bdi></div>
             <pre dir="ltr"><code>brew install --cask m-ramadan-sec/tap/linkmeter</code></pre>
           </div>
-          <p>للتأكد من أن الملف صادر من <a href="https://github.com/m-ramadan-sec/LinkMeter/actions/runs/52657675727">عملية البناء التي اجتازت الاختبارات</a>، استخدم GitHub CLI مع اسم ملفك. هذا يتحقق من المصدر ولا يضمن الأمان أو يلغي تحذيرات النظام.</p>
+          <p>للتأكد من أن الملف صادر من <a href="https://github.com/m-ramadan-sec/LinkMeter/actions/runs/53020618278">عملية البناء التي اجتازت الاختبارات</a>، استخدم GitHub CLI مع اسم ملفك. هذا يتحقق من المصدر ولا يضمن الأمان أو يلغي تحذيرات النظام.</p>
           <div class="snippet">
             <div class="snippet-bar"><bdi>GitHub CLI</bdi></div>
-            <pre dir="ltr"><code>gh attestation verify LinkMeter-1.5.1-macOS.dmg --repo m-ramadan-sec/LinkMeter --signer-workflow m-ramadan-sec/LinkMeter/.github/workflows/release.yml --source-digest 1f2ffe7758db7265e768dcb09c989612f869df1a</code></pre>
+            <pre dir="ltr"><code>gh attestation verify LinkMeter-1.6.0-macOS.dmg --repo m-ramadan-sec/LinkMeter --signer-workflow m-ramadan-sec/LinkMeter/.github/workflows/release.yml --source-digest 082a5eeeb1ad7ac6554fa5ed9521c16154aa6e40</code></pre>
           </div>
           <a href="https://github.com/m-ramadan-sec/LinkMeter#install">خطوات التحقق ↗</a>
         </details>
