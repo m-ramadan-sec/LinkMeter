@@ -23,8 +23,8 @@ public sealed class Preferences
     public bool Arabic { get; set; } = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
     public string Accent { get; set; } = "Amber";
     public bool Private { get; set; }
-    public int ModeIndex { get; set; } = 1;
-    public int Trials { get; set; } = 1;
+    public int ModeIndex { get; set; } = 0;
+    public int Trials { get; set; } = 3;
     [System.Text.Json.Serialization.JsonPropertyName("automaticOVH1")]
     public bool? Automatic { get; set; }
     public double Manual { get; set; } = 30;
@@ -107,7 +107,8 @@ public sealed class Session(string path, string autoSource = "https://lil1-rbx.s
     public List<(Result Row, Sample Detail)> Results { get; } = [];
     public IEnumerable<(Result Row, Sample Detail)> Ranked => Results.OrderByDescending(x => x.Row.Mbps);
     public Result? Winner => Ranked.Select(x => x.Row).FirstOrDefault(x => x.Problem == null);
-    public string? WinningLink => !Busy && Winner is { } best ? Lines.ElementAtOrDefault(best.Ordinal - 1) : null;
+    public string? Match => Results.FirstOrDefault().Row?.FileMatch;
+    public string? WinningLink => Match != "mismatch" && !Busy && Winner is { } best ? Lines.ElementAtOrDefault(best.Ordinal - 1) : null;
     public string Notice = "";
     public long Consumed;
     public int Step, Total;
@@ -254,6 +255,7 @@ public sealed class Session(string path, string autoSource = "https://lil1-rbx.s
                 }
             }
             var baseline = Baseline;
+            var files = new MirrorCheck();
             for (int i = 0; i < urls.Length; ++i)
             {
                 var url = urls[i]!;
@@ -267,7 +269,10 @@ public sealed class Session(string path, string autoSource = "https://lil1-rbx.s
                     if (sample.Problem != null) break;
                 }
                 var result = Result.Summarize(samples, i + 1, baseline, Reference != null, size);
+                files.Include(samples);
                 Results.Add(result);
+                for (int j = 0; j < Results.Count; j++)
+                    Results[j] = (Results[j].Row with { FileMatch = files.Verdict }, Results[j].Detail);
                 if (store && !Pref.Private)
                 {
                     Pref.History.Insert(0, result.Row);

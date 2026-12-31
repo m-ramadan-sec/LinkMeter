@@ -146,7 +146,7 @@ struct Hero: View {
     let speed = active ? sample?.points.last?.mbps ?? 0 : row?.mbps ?? 0
     let reference = (active ? m.reference : row?.reference ?? m.reference) ?? 30
     let peak = active ? sample?.peak : row?.peak
-    let stability = active ? sample?.stability : row?.stability
+    let stability = active ? sample?.stability : (row?.trialStability ?? row?.stability)
     let usage = active ? sample?.bytes ?? 0 : row?.bytes ?? 0
     VStack(spacing: 10) {
       HStack(spacing: 16) {
@@ -196,7 +196,9 @@ struct Hero: View {
           "chart.pie")
         metric(m.t("Peak", "الذروة"), peak.map(rate) ?? "—", "arrow.up.right")
         metric(
-          m.t("Stability", "الاستقرار"), stability.map { decimal($0, 0) + "%" } ?? "—",
+          (!active && row?.trialStability != nil
+            ? m.t("Across trials", "بين المحاولات") : m.t("Stability", "الاستقرار")),
+          stability.map { decimal($0, 0) + "%" } ?? "—",
           "waveform.path.ecg")
         metric(m.t("Data received", "حجم البيانات"), mb(usage), "arrow.down.circle")
       }

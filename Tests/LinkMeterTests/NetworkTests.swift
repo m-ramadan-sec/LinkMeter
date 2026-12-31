@@ -58,6 +58,53 @@ final class NetworkTests: XCTestCase {
     XCTAssertNil(r.problem)
     XCTAssertEqual(r.bytes, 300000)
   }
+  func testMirrorEvidence() async {
+    let small = await run("small")
+    let other = await run("different")
+    let advertised = await run("digest")
+    let malformed = await run("malformed")
+    let partial = await run("part-only")
+    let changed = await run("other-digest")
+    let wrong = await run("wrong")
+    XCTAssertNotNil(small.computedDigest)
+    XCTAssertNil(advertised.computedDigest)
+    XCTAssertNil(malformed.declaredDigest)
+    XCTAssertNil(partial.declaredDigest)
+    func match(_ a: Reading, _ b: Reading) -> String? {
+      var check = MirrorCheck()
+      check.include([a])
+      check.include([b])
+      return check.verdict
+    }
+    XCTAssertEqual(match(small, small), "verified")
+    XCTAssertEqual(match(small, other), "mismatch")
+    XCTAssertEqual(match(small, advertised), "mismatch")
+    XCTAssertEqual(match(advertised, advertised), "reported")
+    XCTAssertEqual(match(advertised, changed), "mismatch")
+    XCTAssertEqual(match(malformed, partial), "sizeOnly")
+    XCTAssertEqual(match(small, wrong), "mismatch")
+    var unknown = partial
+    unknown.size = nil
+    XCTAssertEqual(match(unknown, partial), "unknown")
+    var check = MirrorCheck()
+    check.include([small, other])
+    XCTAssertEqual(check.verdict, "mismatch")
+  }
+
+  func testTrialStabilityAndHistory() {
+    var a = Reading(host: "test")
+    a.elapsed = 1
+    a.bytes = 1_000_000
+    var b = a
+    b.bytes = 3_000_000
+    let row = ResultRow(samples: [a, b], ordinal: 1, reference: 30)
+    XCTAssertEqual(row.trialStability, 50)
+    XCTAssertEqual(row.mbps, 16)
+    b.problem = .timeout
+    let single = ResultRow(samples: [a, b], ordinal: 1, reference: 30)
+    XCTAssertNil(single.trialStability)
+    XCTAssertEqual(single.successes, 1)
+  }
   func testSmallFile() async {
     let r = await run("small")
     XCTAssertEqual(r.bytes, 10000)

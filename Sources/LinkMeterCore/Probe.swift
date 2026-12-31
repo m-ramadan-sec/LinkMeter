@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 /// One short-lived session per trial. All mutable state lives on serial,
@@ -20,6 +21,18 @@ public final class Probe: NSObject, URLSessionDataDelegate, @unchecked Sendable 
   private var redirects = 0
   private let allowRedirects: Bool
   private var prefix = Data()
+  private var hasher: SHA256?
+  // Only the representation digest covers the full file on a 206 response.
+  static func representationDigest(_ value: String?) -> Data? {
+    guard let value else { return nil }
+    let fields = value.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
+      .filter { $0.hasPrefix("sha-256=") }
+    guard fields.count == 1, let item = fields.first, item.hasPrefix("sha-256=:"),
+      item.hasSuffix(":"), item.count == 54,
+      let data = Data(base64Encoded: String(item.dropFirst(9).dropLast())), data.count == 32
+    else { return nil }
+    return data
+  }
   private var expected: Int64?
   private var now: Double { ProcessInfo.processInfo.systemUptime }
   private var rangeHeader: String { "bytes=0-\(limit.bytes-1)" }
@@ -203,6 +216,9 @@ public final class Probe: NSObject, URLSessionDataDelegate, @unchecked Sendable 
       state.size = length
       expected = length
     }
+    state.declaredDigest = Self.representationDigest(
+      response.value(forHTTPHeaderField: "Repr-Digest"))
+    if let size = state.size, size == expected && size <= limit.bytes { hasher = SHA256() }
     if let name = response.suggestedFilename, !name.contains("?"), !name.contains("#") {
       state.filename = String(name.prefix(180))
     }
@@ -229,6 +245,7 @@ public final class Probe: NSObject, URLSessionDataDelegate, @unchecked Sendable 
   public func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data)
   {
     guard stopTime == nil else { return }
+    hasher?.update(data: data)
     state.bytes += Int64(data.count)
     if prefix.count < 512 {
       prefix.append(data.prefix(512 - prefix.count))
@@ -285,6 +302,9 @@ public final class Probe: NSObject, URLSessionDataDelegate, @unchecked Sendable 
       } else if stopTime == nil, let expected, state.bytes != expected {
         state.problem = .incomplete
       }
+    }
+    if state.problem == nil, state.bytes == state.size, let hasher {
+      state.computedDigest = Data(hasher.finalize())
     }
     if state.points.isEmpty && state.bytes > 0 {
       state.points = [Point(state.elapsed, state.average)]

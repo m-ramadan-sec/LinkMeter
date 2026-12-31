@@ -2,6 +2,8 @@
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 import sys
+from base64 import b64encode
+from hashlib import sha256
 import time
 
 
@@ -46,18 +48,23 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(b"<!doctype html><html>login</html>")
             return
-        total = 1_500_000_000 if route != "small" else 10000
+        total = 1_500_000_000 if route not in {"small", "different", "wrong"} else 10000
         partial = route != "ignore" and self.headers.get("Range", "").startswith("bytes=0-")
         length = min(total, int(self.headers["Range"][8:]) + 1) if partial else total
         self.send_response(206 if partial else 200)
         if partial:
             value = f"bytes 0-{length-1}/{total}"
             self.send_header("Content-Range", "bytes 2-4/1" if route == "bad-range" else value)
+        if route in {"digest", "wrong", "other-digest", "malformed", "part-only"}:
+            marker = b"other" if route == "other-digest" else b"fixture"
+            value = b64encode(sha256(marker).digest()).decode()
+            field = "Content-Digest" if route == "part-only" else "Repr-Digest"
+            self.send_header(field, "sha-256=:bad:" if route == "malformed" else f"sha-256=:{value}:")
         self.send_header("Content-Length", str(length))
         self.send_header("Content-Type", "application/octet-stream")
         self.send_header("Content-Disposition", 'attachment; filename="archive.bin"')
         self.end_headers()
-        block = bytes(32768)
+        block = b"x" * 32768 if route == "different" else bytes(32768)
         speed = {"slow": 5, "medium": 13, "fast": 26, "line": 32, "trickle": 1}.get(route, 56)
         sent = 0
         try:

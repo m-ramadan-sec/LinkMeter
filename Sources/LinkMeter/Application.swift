@@ -267,7 +267,12 @@ struct QuickMenu: View {
         Text(mb(m.busy ? m.live?.bytes ?? 0 : m.winner?.bytes ?? 0)).font(.callout)
       }
       if !m.busy, let row = m.winner {
-        Button(m.t("Copy link", "نسخ الرابط")) { m.copyWinner() }
+        if let label = m.matchLabel { Text(label).font(.caption) }
+        if !m.fileConflict { Button(m.t("Copy link", "نسخ الرابط")) { m.copyWinner() } }
+        if let value = row.trialStability {
+          Text(m.t("Across trials", "بين المحاولات") + " · " + decimal(value, 0) + "%").font(
+            .caption)
+        }
         Text(decimal(row.percent) + "% · " + m.gradeName(row.grade ?? .verySlow)).foregroundStyle(
           m.accent.color)
       }

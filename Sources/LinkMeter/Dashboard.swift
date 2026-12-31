@@ -248,6 +248,9 @@ struct Detail: View {
             "\(decimal(row.percent))% من المرجع \(source) \(rate(row.reference)) · نجحت \(row.successes) من \(row.attempts) محاولات"
           )
         ).font(.callout)
+        if let stability = row.trialStability {
+          Text(m.t("Between trials", "الثبات بين المحاولات") + " · " + decimal(stability, 0) + "%")
+        }
         if row.possibleCap {
           Label(
             m.t(
@@ -311,7 +314,8 @@ struct Dashboard: View {
         HStack(spacing: 15) {
           VStack(alignment: .leading, spacing: 4) {
             Text(
-              (m.lines.count > 1 ? m.t("Fastest", "الأسرع") : m.t("Result", "النتيجة"))
+              (!m.fileConflict && m.lines.count > 1
+                ? m.t("Fastest", "الأسرع") : m.t("Result", "النتيجة"))
                 + " · #\(best.ordinal)  " + best.host
             )
             .font(.headline).lineLimit(1).truncationMode(.middle)
@@ -321,16 +325,23 @@ struct Dashboard: View {
                   ?? "")
             )
             .font(.callout).foregroundStyle(.secondary)
+            if let label = m.matchLabel {
+              Text(label).font(.callout).foregroundStyle(
+                m.fileConflict ? Color.orange : Color.secondary)
+            }
           }
           Spacer()
-          Button {
-            m.copyWinner()
-          } label: {
-            Label(m.t("Copy link", "نسخ الرابط"), systemImage: "doc.on.doc")
+          if !m.fileConflict {
+            Button {
+              m.copyWinner()
+            } label: {
+              Label(m.t("Copy link", "نسخ الرابط"), systemImage: "doc.on.doc")
+            }
+            .help(
+              m.t(
+                "Copies the full URL, including any signature", "ينسخ الرابط كاملًا بما فيه التوقيع")
+            )
           }
-          .help(
-            m.t("Copies the full URL, including any signature", "ينسخ الرابط كاملًا بما فيه التوقيع")
-          )
         }.panel()
       }
       if m.calibrating {
@@ -349,7 +360,9 @@ struct Dashboard: View {
             Spacer()
             ShareResults(m: m, rows: m.ranked)
           }
-          Rows(m: m, rows: m.ranked, recommended: m.winner?.id, selection: $m.selected)
+          Rows(
+            m: m, rows: m.ranked, recommended: m.fileConflict ? nil : m.winner?.id,
+            selection: $m.selected)
           if let row = m.active {
             if row.problem != nil {
               Detail(m: m, row: row)

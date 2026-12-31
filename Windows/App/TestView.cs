@@ -127,9 +127,9 @@ public sealed partial class Shell
             headline.Text = m.Calibrating ? T("CONNECTION REFERENCE", "سرعة الشبكة المرجعية") : (m.Busy ? T("LIVE", "مباشر") : T("DOWNLOAD", "التنزيل")) + "   ·   " + (reading?.Host ?? "…");
             speed.Text = Rate(value);
             units.Text = $"{value / 8:F2} MB/s    ·    {value * 125:F0} KB/s";
-            var stability = r?.Stability ?? reading?.Stability;
+            var stability = r?.TrialStability ?? r?.Stability ?? reading?.Stability;
             metrics.Text = m.Calibrating ? MB(m.Live?.Bytes ?? 0) : $"{T("Utilization", "الاستفادة")} {100 * value / baseline:F1}%   ·   {T("Peak", "الذروة")} {Rate(r?.Peak ?? reading?.Peak ?? 0)}   ·   " +
-                $"{T("Stability", "الاستقرار")} {(stability.HasValue ? $"{stability:F0}%" : "—")}   ·   {MB(r?.Bytes ?? reading?.Bytes ?? 0)}";
+                $"{(r?.TrialStability != null ? T("Across trials", "بين المحاولات") : T("Stability", "الاستقرار"))} {(stability.HasValue ? $"{stability:F0}%" : "—")}   ·   {MB(r?.Bytes ?? reading?.Bytes ?? 0)}";
             if (shown == m.Results.Count && previousBusy == m.Busy) return;
             previousBusy = m.Busy;
             shown = m.Results.Count;
@@ -144,9 +144,22 @@ public sealed partial class Shell
                     m.Notice = T("Full link copied.", "تم نسخ الرابط الكامل.");
                     m.Refresh();
                 }));
+                if (m.Match == "mismatch") copy.Visibility = Visibility.Collapsed;
                 copy.ToolTip = T("Copies the full URL including signatures", "ينسخ الرابط كاملاً مع التوقيع");
-                best.Children.Add(Card(Row(0, Stack(Txt($"{(m.Lines.Length > 1 ? T("Fastest", "الأسرع") : T("Result", "النتيجة"))}  ·  #{winner.Ordinal}  {winner.Host}", 15, accent, true),
+                best.Children.Add(Card(Row(0, Stack(Txt($"{(m.Match != "mismatch" && m.Lines.Length > 1 ? T("Fastest", "الأسرع") : T("Result", "النتيجة"))}  ·  #{winner.Ordinal}  {winner.Host}", 15, accent, true),
                     Txt(Rate(winner.Mbps) + "    ·    " + T("Estimated time ", "الوقت المتوقع ") + Eta(winner.EtaSeconds), 13, muted)), copy)));
+            }
+            if (!m.Busy && m.Match != null)
+            {
+                var label = m.Match switch
+                {
+                    "verified" => T("Full SHA-256 match", "تطابق بصمات الملفات الكاملة"),
+                    "reported" => T("SHA-256 agrees · server metadata", "تطابق البصمات المعلنة من الخادم"),
+                    "sizeOnly" => T("Same size · content unverified", "نفس الحجم · المحتوى غير مؤكّد"),
+                    "mismatch" => T("Size or SHA-256 mismatch", "اختلاف في الحجم أو البصمة"),
+                    _ => T("File match unknown", "تعذّر التأكد من تطابق الملفات")
+                };
+                best.Children.Add(Txt(label, 13, m.Match == "mismatch" ? Paint("#FFBC6B") : muted));
             }
             if (shown > 0) result.Children.Add(Results(m.Ranked.Select(x => x.Row).ToList(), false));
         };

@@ -111,12 +111,17 @@ internal static class Lifecycle
             Check(SystemParameters.HighContrast || panel.Background == Brushes.Black, "black quick panel");
             var input = Find<TextBox>(panel).Single(b => b.Name == "Links");
             m.Pref.Private = true;
+            Check(m.Pref.Trials == 3 && m.Pref.ModeIndex == 0, "three quick trials by default");
             m.Pref.ModeIndex = 0;
             input.Text = $"http://127.0.0.1:{port}/fast?marker=fixture_only";
             Find<Button>(panel).Single(b => b.Name == "Run").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Check(m.Busy, "button starts a test");
             for (int i = 0; i < 100 && m.Busy; ++i) await Task.Delay(100);
             Check(m.Winner?.Mbps > 0 && m.Pref.History.Count == 0 && m.WinningLink == input.Text, "private quick result");
+            Check(m.Winner?.TrialStability != null && m.Winner.Attempts == 3, "between trials");
+            m.Edit($"http://127.0.0.1:{port}/small\nhttp://127.0.0.1:{port}/different");
+            await m.Run();
+            Check(m.Match == "mismatch" && m.WinningLink == null, "no recommendation on conflicting bytes");
             m.Edit("");
             Check(m.WinningLink == null, "stale link removed");
             desktop.Show();
@@ -174,7 +179,7 @@ internal static class Lifecycle
             Check(m.Winner?.MeasuredReference == true && !m.NeedsSample, "automatic baseline");
             long before = m.Consumed;
             await m.Run();
-            Check(m.Consumed == before + 10000, "reuse for another batch");
+            Check(m.Consumed == before + m.Pref.Trials * 10000, "reuse for another batch");
             m.InvalidateNetwork();
             Check(m.NeedsSample && m.Reference == null, "new network");
             var waiting = m.Run();

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Security.Cryptography;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Sockets;
@@ -19,6 +20,17 @@ public static class Probe
         return u;
     }
 
+    // On a partial response, Content-Digest covers the part, not the representation.
+    public static string? RepresentationDigest(string value)
+    {
+        var parts = value.Split(',').Select(x => x.Trim()).Where(x => x.StartsWith("sha-256=", StringComparison.Ordinal)).ToArray();
+        if (parts.Length != 1 || parts[0].Length != 54 ||
+            !parts[0].StartsWith("sha-256=:", StringComparison.Ordinal) || !parts[0].EndsWith(':')) return null;
+        Span<byte> bytes = stackalloc byte[32];
+        return Convert.TryFromBase64String(parts[0][9..^1], bytes, out var n) && n == 32
+            ? Convert.ToBase64String(bytes) : null;
+    }
+
     public static async Task<Sample> Run(Uri input, Mode mode, CancellationToken cancel,
         Action<Sample>? update = null, bool allowRedirects = true)
     {
@@ -32,11 +44,11 @@ public static class Probe
         long? size = null;
         int? status = null;
         string range = "unknown";
-        string? name = null;
+        string? name = null, declared = null, computed = null;
         List<Point> trace = [];
         var timing = new ConnectionClock(clock);
         Sample Snapshot(string? problem) => new(input.IdnHost, count, clock.Elapsed.TotalSeconds, range,
-            size, status, problem, timing.Value, trace.ToArray(), name);
+            size, status, problem, timing.Value, trace.ToArray(), name, declared, computed);
         Sample Deadline() => Snapshot(cancel.IsCancellationRequested ? "cancelled" :
             count == 0 || clock.Elapsed.TotalSeconds - last > 2 ? "timeout" : null);
 
@@ -89,6 +101,10 @@ public static class Probe
                 name = suggested?.Trim('"').Split('/', '\\').LastOrDefault();
                 if (name?.Length > 180 || name?.IndexOfAny(['?', '#', '\r', '\n']) >= 0) name = null;
 
+                if (response.Headers.TryGetValues("Repr-Digest", out var values))
+                    declared = RepresentationDigest(string.Join(",", values));
+                using var hash = size.HasValue && size == expected && size <= cap
+                    ? IncrementalHash.CreateHash(HashAlgorithmName.SHA256) : null;
                 using Stream stream = await response.Content.ReadAsStreamAsync(token);
                 byte[] data = new byte[32768], prefix = new byte[512];
                 using var ticker = new PeriodicTimer(TimeSpan.FromMilliseconds(200));
@@ -110,6 +126,7 @@ public static class Probe
                     int n = await read;
                     if (n == 0) break;
                     long before = count;
+                    hash?.AppendData(data, 0, n);
                     count += n;
                     last = clock.Elapsed.TotalSeconds;
                     if (before < prefix.Length)
@@ -123,6 +140,7 @@ public static class Probe
                 }
                 if (count == 0) return Snapshot("empty");
                 if (count < cap && expected.HasValue && count != expected) return Snapshot("incomplete");
+                if (hash != null && count == size) computed = Convert.ToBase64String(hash.GetHashAndReset());
                 if (trace.Count == 0) trace.Add(new(last, count * 8e-6 / Math.Max(last, .000001)));
                 return Snapshot(null);
             }

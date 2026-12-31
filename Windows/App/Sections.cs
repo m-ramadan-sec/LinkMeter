@@ -193,7 +193,7 @@ public sealed partial class Shell
         return Stack(baseline, Card(prefs));
     }
 
-    private FrameworkElement AboutView() => Card(Stack(Txt("LinkMeter   1.5.1", 25, text, true), Txt("Mohamed Ramadan · MIT", 14, accent),
+    private FrameworkElement AboutView() => Card(Stack(Txt("LinkMeter   1.6.0", 25, text, true), Txt("Mohamed Ramadan · MIT", 14, accent),
         Txt(T("Compare direct links to the same file. Each runs separately. The fastest successful median wins. A result above 100% means the transfer exceeded the reference.",
         "قارن روابط مباشرة لنفس الملف بالتتابع. يفوز أعلى وسيط ناجح، وتجاوز 100٪ يعني أن النقل أسرع من المرجع.")),
         Txt(T("Quick 4 MB / 5 s    ·    Normal 15 MB / 15 s    ·    Accurate 40 MB / 30 s", "سريع 4 م.ب / 5 ث   ·   عادي 15 م.ب / 15 ث   ·   دقيق 40 م.ب / 30 ث")),

@@ -35,6 +35,7 @@ import Foundation
     precondition(!model.busy && !model.notice.isEmpty && model.consumed == 0)
     model.text = base + "/small?marker=fixture_only"
     model.mode = .quick
+    model.repeats = 1
     model.setAutomatic(true)
     precondition(model.estimate == 14 && model.consumed == 0)
     model.run()

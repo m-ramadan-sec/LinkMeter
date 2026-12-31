@@ -64,7 +64,9 @@ enum Page: String, CaseIterable {
   }
   @Published var useGB = true
   var winningLink: String? {
-    guard !busy, let best = winner, lines.indices.contains(best.ordinal - 1) else { return nil }
+    guard !busy, !fileConflict, let best = winner, lines.indices.contains(best.ordinal - 1) else {
+      return nil
+    }
     return lines[best.ordinal - 1]
   }
 
@@ -146,10 +148,10 @@ enum Page: String, CaseIterable {
       defaults.object(forKey: "arabic") as? Bool
       ?? (Locale.preferredLanguages.first?.hasPrefix("ar") == true)
     privacy = defaults.bool(forKey: "private")
-    mode = Mode(rawValue: defaults.string(forKey: "mode") ?? "") ?? .normal
+    mode = Mode(rawValue: defaults.string(forKey: "mode") ?? "") ?? .quick
     repeats =
       [1, 3, 5].contains(defaults.integer(forKey: "repeats"))
-      ? defaults.integer(forKey: "repeats") : 1
+      ? defaults.integer(forKey: "repeats") : 3
     manual = defaults.string(forKey: "manual") ?? "30"
     if let data = defaults.data(forKey: "history"),
       let previous = try? JSONDecoder().decode([ResultRow].self, from: data)
@@ -160,6 +162,17 @@ enum Page: String, CaseIterable {
   }
   func t(_ en: String, _ ar: String) -> String { arabic ? ar : en }
   var estimate: Int { lines.count * mode.mb * repeats + (needsSample && !lines.isEmpty ? 10 : 0) }
+  var fileConflict: Bool { results.first?.fileMatch == "mismatch" }
+  var matchLabel: String? {
+    switch results.first?.fileMatch {
+    case "verified": return t("Full SHA-256 match", "تطابق بصمات الملفات الكاملة")
+    case "reported": return t("SHA-256 agrees · server metadata", "تطابق البصمات المعلنة من الخادم")
+    case "sizeOnly": return t("Same size · content unverified", "نفس الحجم · المحتوى غير مؤكّد")
+    case "unknown": return t("File match unknown", "تعذّر التأكد من تطابق الملفات")
+    case "mismatch": return t("Size or SHA-256 mismatch", "اختلاف في الحجم أو البصمة")
+    default: return nil
+    }
+  }
   var ranked: [ResultRow] { ResultRow.ranked(results) }
   var winner: ResultRow? { ranked.first(where: { $0.problem == nil }) }
   var active: ResultRow? { results.first(where: { $0.id == selected }) ?? winner ?? results.first }
@@ -345,6 +358,7 @@ enum Page: String, CaseIterable {
       }
       guard let baseline = reference else { return }
       let useMeasured = measured != nil
+      var files = MirrorCheck()
       for (index, url) in urls.enumerated() {
         var samples = [Reading]()
         for _ in 0..<count {
@@ -355,12 +369,19 @@ enum Page: String, CaseIterable {
           samples.append(r)
           if r.problem != nil { break }
         }
+        files.include(samples)
         let result = ResultRow(
           samples: samples, ordinal: index + 1, reference: baseline, measured: useMeasured,
           manualSize: manualSize)
         let valid = samples.filter { $0.problem == nil }.sorted { $0.average < $1.average }
         readings[result.id] = valid.isEmpty ? samples.last : valid[valid.count / 2]
         results.append(result)
+        let verdict = files.verdict
+        results = results.map { row in
+          var updated = row
+          updated.fileMatch = verdict
+          return updated
+        }
         if save && !privacy {
           history.insert(result, at: 0)
           if history.count > 300 { history.removeLast(history.count - 300) }

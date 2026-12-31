@@ -63,6 +63,7 @@ public struct Timings: Codable, Sendable {
 }
 public struct Reading: Sendable {
   public var host: String
+  var declaredDigest, computedDigest: Data?
   public var filename: String?
   public var size: Int64?
   public var range: RangeState = .unknown
@@ -118,6 +119,8 @@ public struct ResultRow: Identifiable, Codable, Sendable {
   public let range: RangeState
   public let problem: Problem?
   public let status: Int?
+  public var fileMatch: String?
+  public let trialStability: Double?
   public let attempts: Int
   public let successes: Int
   public let elapsed: Double
@@ -157,6 +160,14 @@ public struct ResultRow: Identifiable, Codable, Sendable {
     size = manualSize ?? r.size
     peak = valid.map(\.peak).max() ?? 0
     stability = r.stability
+    if valid.count >= 2 {
+      let n = Double(valid.count)
+      let mean = valid.reduce(0.0) { $0 + $1.average } / n
+      let variance = valid.reduce(0.0) { $0 + pow($1.average - mean, 2) } / n
+      trialStability = max(0, 1 - sqrt(variance) / mean) * 100
+    } else {
+      trialStability = nil
+    }
     timings = r.timings
     range = r.range
     problem = valid.isEmpty ? (r.problem ?? .empty) : nil
@@ -186,7 +197,7 @@ public enum Export {
   public static func csv(_ rows: [ResultRow]) -> String {
     let iso = ISO8601DateFormatter()
     var lines = [
-      "date,server,position,mbps,reference_mbps,reference_source,utilization_pct,peak_mbps,stability_pct,body_bytes,file_bytes,eta_s,dns_ms,connect_ms,tls_ms,ttfb_ms,range,grade,error,http_status,successful,attempts"
+      "date,server,position,mbps,reference_mbps,reference_source,utilization_pct,peak_mbps,stability_pct,body_bytes,file_bytes,eta_s,dns_ms,connect_ms,tls_ms,ttfb_ms,range,grade,error,http_status,successful,attempts,trial_stability_pct,file_match"
     ]
     for row in rows {
       let host =
@@ -203,10 +214,38 @@ public enum Export {
         num(timing.tls),
         num(timing.firstByte), row.range.rawValue, row.grade?.rawValue ?? "",
         row.problem?.rawValue ?? "",
-        num(row.status), num(row.successes), num(row.attempts),
+        num(row.status), num(row.successes), num(row.attempts), num(row.trialStability),
+        row.fileMatch ?? "",
       ]
       lines.append(values.joined(separator: ","))
     }
     return lines.joined(separator: "\r\n") + "\r\n"
+  }
+}
+
+// Compare observed representations, never a user-provided size or filename.
+// The evidence stays in memory. Only the verdict crosses the export boundary.
+public struct MirrorCheck {
+  private var sizes = Set<Int64>()
+  private var hashes = Set<Data>()
+  private var missingSize = false, missingDigest = false, partial = false
+  private var mirrors = 0
+  public init() {}
+  public mutating func include(_ samples: [Reading]) {
+    let valid = samples.filter { $0.problem == nil && $0.bytes > 0 }
+    guard !valid.isEmpty else { return }
+    mirrors += 1
+    for s in valid {
+      if let size = s.size { sizes.insert(size) } else { missingSize = true }
+      if let digest = s.declaredDigest { hashes.insert(digest) }
+      if let digest = s.computedDigest { hashes.insert(digest) } else { partial = true }
+      if s.declaredDigest == nil && s.computedDigest == nil { missingDigest = true }
+    }
+  }
+  public var verdict: String? {
+    if sizes.count > 1 || hashes.count > 1 { return "mismatch" }
+    guard mirrors > 1 else { return nil }
+    if !missingDigest { return partial ? "reported" : "verified" }
+    return missingSize ? "unknown" : "sizeOnly"
   }
 }

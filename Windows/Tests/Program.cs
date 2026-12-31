@@ -27,6 +27,23 @@ try
     int port = int.Parse((await server.StandardOutput.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(8)))!);
     Task<Sample> Run(string path, CancellationToken ct = default) => Probe.Run(
         new Uri($"http://127.0.0.1:{port}/{path}?marker=fixture_only"), new Mode(1, 3), ct);
+    string? Match(params Sample[] samples)
+    {
+        var check = new MirrorCheck();
+        foreach (var sample in samples) check.Include([sample]);
+        return check.Verdict;
+    }
+    var tiny = await Run("small");
+    var digest = await Run("digest");
+    Check(Match(tiny,tiny) == "verified", "complete SHA-256");
+    Check(Match(tiny,await Run("different")) == "mismatch", "same length and different content");
+    Check(Match(tiny,digest) == "mismatch", "size mismatch");
+    Check(Match(digest,digest) == "reported", "Repr-Digest match");
+    Check(Match(digest,await Run("other-digest")) == "mismatch", "digest conflict");
+    Check(Match(await Run("malformed"),await Run("part-only")) == "sizeOnly", "ignore partial digests");
+    Check(Match(tiny,await Run("wrong")) == "mismatch", "full digest conflict");
+    Check(Match(digest with { Size = null, Declared = null },digest) == "unknown", "unknown length");
+    Check(Result.Summarize([Trial(1),Trial(3)],1,30).Row.TrialStability == 50,"between trials");
     foreach ((string path, string error) in new (string, string)[] {
         ("challenge","auth"), ("403","forbidden"), ("410","expired"), ("404","http"),
         ("429","limited"), ("html","html"), ("sniff","html"), ("bad-range","invalid"),
