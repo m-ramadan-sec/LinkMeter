@@ -26,6 +26,7 @@
   <meta name="theme-color" content="#000000">
   <link rel="stylesheet" href="site.css">
   <script src="estimate.js" defer></script>
+  <script src="preview.js" defer></script>
   <meta property="og:site_name" content="LinkMeter">
   <meta property="og:title" content="LinkMeter — Download mirror speed test for Windows and macOS">
   <meta property="og:description" content="Compare download mirrors for game updates and large files. LinkMeter is a free Windows and macOS app maintained by Mohamed Ramadan.">
@@ -140,7 +141,9 @@
         <small>Unsigned on Windows. No Mac notarization. <a href="#install">Install &amp; verify</a></small>
       </div>
       <figure>
-        <a class="capture" href="results.png"><img src="results.png" fetchpriority="high" width="1800" height="1320" alt="LinkMeter comparing three local downloads on macOS. Open full size."></a>
+        <button class="capture" type="button" aria-label="Enlarge LinkMeter screenshot" aria-haspopup="dialog" disabled>
+          <img src="results.png" fetchpriority="high" width="1800" height="1320" alt="LinkMeter comparing three local downloads on macOS">
+        </button>
         <figcaption>Local test files · Sampled sequentially · 12 GB size override</figcaption>
       </figure>
     </section>
@@ -193,6 +196,13 @@
       </div>
     </section>
   </main>
+  <dialog class="preview" aria-label="LinkMeter screenshot">
+    <div class="preview-tools">
+      <button type="button" class="preview-zoom" data-fit="Fit to screen">Zoom in</button>
+      <button type="button" class="preview-close" aria-label="Close" autofocus>×</button>
+    </div>
+    <div class="preview-frame" dir="ltr"></div>
+  </dialog>
   <footer>
     <a class="owner" dir="ltr" href="https://www.moramadan.com/"><img src="icon.png" alt="" width="30" height="30">Maintained by Mohamed Ramadan</a>
     <nav aria-label="Footer">

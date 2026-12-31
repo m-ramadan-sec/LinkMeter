@@ -26,6 +26,7 @@
   <meta name="theme-color" content="#000000">
   <link rel="stylesheet" href="site.css">
   <script src="estimate.js" defer></script>
+  <script src="preview.js" defer></script>
   <meta property="og:site_name" content="LinkMeter">
   <meta property="og:title" content="LinkMeter — مقارنة سرعة روابط التحميل لويندوز وماك">
   <meta property="og:description" content="قارن سرعة روابط تحميل الألعاب والملفات الكبيرة وقدّر وقت التنزيل على ويندوز وماك. LinkMeter تطبيق مجاني مفتوح المصدر يديره محمد رمضان.">
@@ -140,7 +141,9 @@
         <small>نسخة ويندوز غير موقّعة ونسخة ماك غير موثّقة من آبل. <a href="#install">التثبيت والتحقق</a></small>
       </div>
       <figure>
-        <a class="capture" href="results.png"><img src="results.png" fetchpriority="high" width="1800" height="1320" alt="افتح لقطة التطبيق على ماك بالحجم الكامل لمقارنة ثلاثة روابط محلية"></a>
+        <button class="capture" type="button" aria-label="تكبير لقطة شاشة LinkMeter" aria-haspopup="dialog" disabled>
+          <img src="results.png" fetchpriority="high" width="1800" height="1320" alt="مقارنة ثلاثة روابط تحميل محلية في LinkMeter على ماك">
+        </button>
         <figcaption>تجربة محلية بالتتابع مع تحديد حجم الملف يدويًا بـ 12 جيجابايت</figcaption>
       </figure>
     </section>
@@ -193,6 +196,13 @@
       </div>
     </section>
   </main>
+  <dialog class="preview" aria-label="لقطة شاشة LinkMeter">
+    <div class="preview-tools">
+      <button type="button" class="preview-zoom" data-fit="عرض الصورة كاملة">تكبير</button>
+      <button type="button" class="preview-close" aria-label="إغلاق" autofocus>×</button>
+    </div>
+    <div class="preview-frame" dir="ltr"></div>
+  </dialog>
   <footer>
     <a class="owner" dir="rtl" href="https://www.moramadan.com/"><img src="icon.png" alt="" width="30" height="30">يدير المشروع محمد رمضان</a>
     <nav aria-label="روابط إضافية">
