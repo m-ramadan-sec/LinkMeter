@@ -185,4 +185,4 @@ Alternatively, open `LinkMeter.xcodeproj` and run the LinkMeter scheme. Swift Pa
 | [Mac app](Sources/LinkMeter) | SwiftUI views, Swift Charts and AppKit status item sharing one model |
 | [CLI](Sources/LinkMeterCLI) | Standard input and JSON using the same engine |
 
-Maintained by Mohamed Ramadan · [MIT](LICENSE) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Report a security issue](SECURITY.md)
+Maintained by [Mohamed Ramadan](https://www.moramadan.com/) ([m-ramadan-sec](https://github.com/m-ramadan-sec)) · [MIT](LICENSE) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Report a security issue](SECURITY.md)

@@ -6,7 +6,8 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; manifest-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
   <title>LinkMeter — Download mirror speed test for Windows and macOS</title>
-  <meta name="description" content="Compare download speeds and estimate transfer times for game updates, Linux images and other large files. Free, open source and available in English and Arabic.">
+  <meta name="description" content="Compare download mirrors for game updates and large files. LinkMeter is a free Windows and macOS app maintained by Mohamed Ramadan.">
+  <link rel="author" href="https://github.com/m-ramadan-sec">
   <link rel="canonical" href="https://linkmeter.moramadan.com/">
   <link rel="alternate" hreflang="en" href="https://linkmeter.moramadan.com/">
   <link rel="alternate" hreflang="ar" href="https://linkmeter.moramadan.com/ar.html">
@@ -27,7 +28,7 @@
   <script src="estimate.js" defer></script>
   <meta property="og:site_name" content="LinkMeter">
   <meta property="og:title" content="LinkMeter — Download mirror speed test for Windows and macOS">
-  <meta property="og:description" content="Compare download speeds and estimate transfer times for game updates, Linux images and other large files. Free, open source and available in English and Arabic.">
+  <meta property="og:description" content="Compare download mirrors for game updates and large files. LinkMeter is a free Windows and macOS app maintained by Mohamed Ramadan.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://linkmeter.moramadan.com/">
   <meta property="og:locale" content="en_US">
@@ -39,7 +40,7 @@
   <meta property="og:image:alt" content="LinkMeter — Compare download mirrors">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="LinkMeter — Download mirror speed test for Windows and macOS">
-  <meta name="twitter:description" content="Compare download speeds and estimate transfer times for game updates, Linux images and other large files. Free, open source and available in English and Arabic.">
+  <meta name="twitter:description" content="Compare download mirrors for game updates and large files. LinkMeter is a free Windows and macOS app maintained by Mohamed Ramadan.">
   <meta name="twitter:image" content="https://linkmeter.moramadan.com/preview-en.png">
   <meta name="twitter:image:alt" content="LinkMeter — Compare download mirrors">
   <script type="application/ld+json">{
@@ -53,13 +54,16 @@
         "inLanguage": [
           "en",
           "ar"
-        ]
+        ],
+        "publisher": {
+          "@id": "https://www.moramadan.com/#person"
+        }
       },
       {
         "@type": "WebPage",
         "name": "LinkMeter — Download mirror speed test for Windows and macOS",
         "url": "https://linkmeter.moramadan.com/",
-        "description": "Compare download speeds and estimate transfer times for game updates, Linux images and other large files. Free, open source and available in English and Arabic.",
+        "description": "Compare download mirrors for game updates and large files. LinkMeter is a free Windows and macOS app maintained by Mohamed Ramadan.",
         "isPartOf": {
           "@id": "https://linkmeter.moramadan.com/#site"
         },
@@ -85,9 +89,7 @@
           "priceCurrency": "USD"
         },
         "maintainer": {
-          "@type": "Person",
-          "name": "Mohamed Ramadan",
-          "url": "https://www.moramadan.com/"
+          "@id": "https://www.moramadan.com/#person"
         },
         "@id": "https://linkmeter.moramadan.com/#software",
         "inLanguage": [
@@ -100,6 +102,17 @@
           "https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.5.1/LinkMeter-1.5.1-macOS.dmg",
           "https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.5.1/LinkMeter-1.5.1-Windows-x64.zip"
         ]
+      },
+      {
+        "@type": "Person",
+        "@id": "https://www.moramadan.com/#person",
+        "name": "Mohamed Ramadan",
+        "alternateName": [
+          "محمد رمضان",
+          "m-ramadan-sec"
+        ],
+        "url": "https://www.moramadan.com/",
+        "sameAs": "https://github.com/m-ramadan-sec"
       }
     ]
   }</script>
@@ -181,7 +194,7 @@
     </section>
   </main>
   <footer>
-    <a class="owner" dir="ltr" href="https://www.moramadan.com/"><img src="icon.png" alt="" width="30" height="30">Mohamed Ramadan</a>
+    <a class="owner" dir="ltr" href="https://www.moramadan.com/"><img src="icon.png" alt="" width="30" height="30">Maintained by Mohamed Ramadan</a>
     <nav aria-label="Footer">
       <a href="https://headerhound.moramadan.com/">HeaderHound</a>
       <a href="https://sarif.moramadan.com/">SARIF Rootcheck</a>
