@@ -93,6 +93,12 @@
         "inLanguage": [
           "en",
           "ar"
+        ],
+        "isAccessibleForFree": true,
+        "screenshot": "https://linkmeter.moramadan.com/results.png",
+        "downloadUrl": [
+          "https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.5.1/LinkMeter-1.5.1-macOS.dmg",
+          "https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.5.1/LinkMeter-1.5.1-Windows-x64.zip"
         ]
       }
     ]
@@ -112,7 +118,7 @@
     <section class="hero" id="ar">
       <div class="lead">
         <h1>أي رابط أسرع للتنزيل؟</h1>
-        <p>الصق روابط مختلفة لنفس الملف. يجرّب LinkMeter عيّنة من كل رابط على جهازك ويحسب الوقت المتوقع لتنزيل الملف كاملًا.</p>
+        <p>قارن روابط تحميل نفس الملف، سواء كان تحديث لعبة أو نسخة لينكس. ينزّل LinkMeter عيّنة من كل رابط على جهازك ويقدّر وقت التحميل.</p>
         <div class="actions">
           <a class="button" href="https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.5.1/LinkMeter-1.5.1-macOS.dmg"><img alt="" width="21" height="21" src="brands/apple.svg"> <span dir="ltr">macOS 13+<span class="size">DMG · 2.8 MB</span></span></a>
           <a class="button" href="https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.5.1/LinkMeter-1.5.1-Windows-x64.zip"><img alt="" width="19" height="19" src="brands/windows.svg"> <span dir="ltr">Windows x64<span class="size">ZIP · 76.5 MB</span></span></a>
@@ -121,18 +127,18 @@
         <small>نسخة ويندوز غير موقّعة ونسخة ماك غير موثّقة من آبل. <a href="#install">التثبيت والتحقق</a></small>
       </div>
       <figure>
-        <a class="capture" href="results.png"><img src="results.png" width="1800" height="1320" alt="افتح لقطة التطبيق على ماك بالحجم الكامل لمقارنة ثلاثة روابط محلية"></a>
+        <a class="capture" href="results.png"><img src="results.png" fetchpriority="high" width="1800" height="1320" alt="افتح لقطة التطبيق على ماك بالحجم الكامل لمقارنة ثلاثة روابط محلية"></a>
         <figcaption>تجربة محلية بالتتابع مع تحديد حجم الملف يدويًا بـ 12 جيجابايت</figcaption>
       </figure>
     </section>
     <section class="calc" id="estimate">
       <div>
-        <h2>كم يستغرق التنزيل؟</h2>
-        <p>أدخل حجم الملف وسرعة التنزيل. تفترض الحاسبة ثبات السرعة وتعمل داخل الصفحة دون تنزيل عيّنة.</p>
+        <h2>حاسبة وقت التحميل</h2>
+        <p>يستغرق تحميل ملف حجمه 12 جيجابايت 16 دقيقة بسرعة ثابتة قدرها 100 ميجابت في الثانية. جرّب حجمًا أو سرعة أخرى. تعمل الحاسبة في المتصفح دون تنزيل عيّنة.</p>
       </div>
       <div class="fields">
         <label>حجم الملف <bdi>GB</bdi><input id="size" type="number" min="0.001" max="1000000" step="any" value="12" dir="ltr"></label>
-        <label>السرعة <bdi>Mbps</bdi><input id="speed" type="number" min="0.01" max="1000000" step="any" value="20.90" dir="ltr"></label>
+        <label>السرعة <bdi>Mbps</bdi><input id="speed" type="number" min="0.01" max="1000000" step="any" value="100" dir="ltr"></label>
         <output aria-live="polite" for="size speed">—</output>
         <noscript>فعّل جافاسكريبت لتشغيل الحاسبة.</noscript>
       </div>

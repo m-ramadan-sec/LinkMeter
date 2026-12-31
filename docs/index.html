@@ -93,6 +93,12 @@
         "inLanguage": [
           "en",
           "ar"
+        ],
+        "isAccessibleForFree": true,
+        "screenshot": "https://linkmeter.moramadan.com/results.png",
+        "downloadUrl": [
+          "https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.5.1/LinkMeter-1.5.1-macOS.dmg",
+          "https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.5.1/LinkMeter-1.5.1-Windows-x64.zip"
         ]
       }
     ]
@@ -112,7 +118,7 @@
     <section class="hero" id="ar">
       <div class="lead">
         <h1>Which link is faster?</h1>
-        <p>Compare links to the same file. LinkMeter tests each one on your device and estimates how long the download will take.</p>
+        <p>Compare download mirrors for the same game update, Linux ISO or large file. LinkMeter samples each link on your device and estimates the download time.</p>
         <div class="actions">
           <a class="button" href="https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.5.1/LinkMeter-1.5.1-macOS.dmg"><img alt="" width="21" height="21" src="brands/apple.svg"> <span dir="ltr">macOS 13+<span class="size">DMG · 2.8 MB</span></span></a>
           <a class="button" href="https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.5.1/LinkMeter-1.5.1-Windows-x64.zip"><img alt="" width="19" height="19" src="brands/windows.svg"> <span dir="ltr">Windows x64<span class="size">ZIP · 76.5 MB</span></span></a>
@@ -121,18 +127,18 @@
         <small>Unsigned on Windows. No Mac notarization. <a href="#install">Install &amp; verify</a></small>
       </div>
       <figure>
-        <a class="capture" href="results.png"><img src="results.png" width="1800" height="1320" alt="LinkMeter comparing three local downloads on macOS. Open full size."></a>
+        <a class="capture" href="results.png"><img src="results.png" fetchpriority="high" width="1800" height="1320" alt="LinkMeter comparing three local downloads on macOS. Open full size."></a>
         <figcaption>Local test files · Sampled sequentially · 12 GB size override</figcaption>
       </figure>
     </section>
     <section class="calc" id="estimate">
       <div>
-        <h2>How long will it take?</h2>
-        <p>Try your own file size and speed. The calculator runs in this tab without downloading data. A steady rate is assumed.</p>
+        <h2>Download time calculator</h2>
+        <p>A 12 GB file takes 16 minutes at a steady 100 Mbps. Try another file size or speed. This calculation runs in your browser without downloading a sample.</p>
       </div>
       <div class="fields">
         <label>File size <bdi>GB</bdi><input id="size" type="number" min="0.001" max="1000000" step="any" value="12" dir="ltr"></label>
-        <label>Speed <bdi>Mbps</bdi><input id="speed" type="number" min="0.01" max="1000000" step="any" value="20.90" dir="ltr"></label>
+        <label>Speed <bdi>Mbps</bdi><input id="speed" type="number" min="0.01" max="1000000" step="any" value="100" dir="ltr"></label>
         <output aria-live="polite" for="size speed">—</output>
         <noscript>Enable JavaScript for the calculator.</noscript>
       </div>
