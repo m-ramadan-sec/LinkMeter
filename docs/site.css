@@ -90,9 +90,26 @@ footer{padding:32px 0 44px}
 .owner{display:inline-flex;align-items:center;gap:8px;text-decoration:none}
 @media(max-width:430px){header nav{font-size:13px;column-gap:10px}.git img{display:none}}
 .guide>div{min-width:0}
-details code{display:block;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;margin:16px 0;padding-inline-start:14px;border-inline-start:2px solid var(--accent);font:14px/1.6 ui-monospace,monospace}
 .policy{max-width:720px;padding:50px 0 72px}
 .policy h1{font-size:clamp(38px,6vw,62px)}
 .policy h2{font-size:24px;margin:38px 0 12px;letter-spacing:normal}
 .policy p{max-width:none}
 .policy a{color:var(--accent)}
+
+.snippet{--code-bg:#101010;--code-ink:#f5f5f4;--code-edge:#353331;--code-accent:#ffb753}
+.snippet{margin-block:20px;background:var(--code-bg);color:var(--code-ink);border:1px solid var(--code-edge);border-radius:8px;min-width:0}
+.snippet-bar{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;padding-inline:15px 8px;min-height:42px;border-bottom:1px solid var(--code-edge);font:600 14px/1.4 system-ui,sans-serif}
+.snippet-bar .copy-status{font-weight:400;font-size:13px;color:var(--code-accent)}
+.snippet button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:40px;min-height:40px;padding:0 8px;cursor:pointer;background:transparent;color:var(--code-accent);border:0;font:inherit;border-radius:5px}
+.snippet button:before{content:"";width:10px;height:12px;border:1.5px solid;border-radius:2px;box-shadow:-3px -3px 0 -1px var(--code-bg),-3px -3px 0 0 currentColor;transform:translate(1px,1px)}
+.snippet button:hover{background:var(--code-edge)}
+.snippet button:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+.snippet .copy-block{margin-inline-start:auto}
+.snippet pre{font:14px/1.65 var(--code-font,ui-monospace),monospace;white-space:pre-wrap;overflow-wrap:anywhere;direction:ltr;text-align:left;color:inherit;padding:15px;margin:0;border:none}
+.snippet code{display:block;font:inherit}
+.snippet .command{position:relative;white-space:pre-wrap;padding:9px 46px 9px 0}
+.snippet .command + .command{border-top:1px solid var(--code-edge)}
+.snippet .copy-line{position:absolute;right:0;top:1px}
+.snippet pre:has(.command){padding-block:4px}
+.snippet code:has(.command){display:flex;flex-direction:column;white-space:normal}
+@media(max-width:535px){.snippet pre{font-size:13px;padding-inline:12px}}

@@ -25,6 +25,7 @@
   <meta name="application-name" content="LinkMeter">
   <meta name="theme-color" content="#000000">
   <link rel="stylesheet" href="site.css">
+  <script src="copy.js" defer></script>
   <script src="estimate.js" defer></script>
   <script src="preview.js" defer></script>
   <meta property="og:site_name" content="LinkMeter">
@@ -188,9 +189,15 @@
           <p>قارن بصمة الملف بقائمة SHA-256 في الإصدار. إذا اختلفت البصمة، لا تفتح الملف. على ويندوز، فك ضغط الملف بالكامل وشغّل LinkMeter.exe. على ماك، افتح ملف DMG واسحب التطبيق إلى Applications.</p>
           <p>توقيع ماك محلي والإصدار غير موثّق من Apple. إذا منع النظام فتحه، راجع <a href="https://support.apple.com/en-us/102445">إرشادات Apple</a>. يمكنك بناء التطبيق من المصدر إذا لم تثق بالنسخة الجاهزة.</p>
           <p>على ماك يمكنك أيضًا التثبيت عبر <a href="https://github.com/m-ramadan-sec/homebrew-tap">مستودع المشروع على Homebrew</a>. راجع تعليمات الحزمة قبل الوثوق بها، وانقل أي نسخة قديمة من مجلد التطبيقات أولًا.</p>
-          <code dir="ltr">brew install --cask m-ramadan-sec/tap/linkmeter</code>
+          <div class="snippet">
+            <div class="snippet-bar"><bdi>Homebrew</bdi></div>
+            <pre dir="ltr"><code>brew install --cask m-ramadan-sec/tap/linkmeter</code></pre>
+          </div>
           <p>للتأكد من أن الملف صادر من <a href="https://github.com/m-ramadan-sec/LinkMeter/actions/runs/52657675727">عملية البناء التي اجتازت الاختبارات</a>، استخدم GitHub CLI مع اسم ملفك. هذا يتحقق من المصدر ولا يضمن الأمان أو يلغي تحذيرات النظام.</p>
-          <code dir="ltr">gh attestation verify LinkMeter-1.5.1-macOS.dmg --repo m-ramadan-sec/LinkMeter --signer-workflow m-ramadan-sec/LinkMeter/.github/workflows/release.yml --source-digest 1f2ffe7758db7265e768dcb09c989612f869df1a</code>
+          <div class="snippet">
+            <div class="snippet-bar"><bdi>GitHub CLI</bdi></div>
+            <pre dir="ltr"><code>gh attestation verify LinkMeter-1.5.1-macOS.dmg --repo m-ramadan-sec/LinkMeter --signer-workflow m-ramadan-sec/LinkMeter/.github/workflows/release.yml --source-digest 1f2ffe7758db7265e768dcb09c989612f869df1a</code></pre>
+          </div>
           <a href="https://github.com/m-ramadan-sec/LinkMeter#install">خطوات التحقق ↗</a>
         </details>
       </div>
