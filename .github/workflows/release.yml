@@ -11,6 +11,7 @@ jobs:
     uses: ./.github/workflows/windows.yml
   verify:
     needs: [mac, windows]
+    environment: release
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

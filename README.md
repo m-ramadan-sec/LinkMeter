@@ -66,6 +66,8 @@ brew install --cask m-ramadan-sec/tap/linkmeter
 
 ### Verify a download
 
+[Code signing policy](SECURITY.md#code-signing-policy)
+
 All four packages and SHA256SUMS for 1.6.0 have [GitHub build attestations](https://github.com/m-ramadan-sec/LinkMeter/actions/runs/53020618278). In the download directory, use a recent GitHub CLI with the appropriate filename.
 
 ```sh
