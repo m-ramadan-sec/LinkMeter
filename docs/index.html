@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https://get.microsoft.com/images/; manifest-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
-  <title>LinkMeter — Download mirror speed test for Windows and macOS</title>
-  <meta name="description" content="Compare download mirrors for game updates and large files. LinkMeter is a free Windows and macOS app maintained by Mohamed Ramadan.">
-  <link rel="author" href="https://github.com/m-ramadan-sec">
+  <title>LinkMeter — Compare download mirrors on Windows and macOS</title>
+  <meta name="description" content="Compare download speeds, stability and estimated times for the same file on your device. LinkMeter is a free, open-source app by Mohamed Ramadan.">
+  <meta name="author" content="Mohamed Ramadan">
+  <link rel="author" href="https://www.moramadan.com/">
   <link rel="canonical" href="https://linkmeter.moramadan.com/">
   <link rel="alternate" hreflang="en" href="https://linkmeter.moramadan.com/">
   <link rel="alternate" hreflang="ar" href="https://linkmeter.moramadan.com/ar/">
@@ -29,8 +30,8 @@
   <script src="estimate.js" defer></script>
   <script src="preview.js" defer></script>
   <meta property="og:site_name" content="LinkMeter">
-  <meta property="og:title" content="LinkMeter — Download mirror speed test for Windows and macOS">
-  <meta property="og:description" content="Compare download mirrors for game updates and large files. LinkMeter is a free Windows and macOS app maintained by Mohamed Ramadan.">
+  <meta property="og:title" content="LinkMeter — Compare download mirrors on Windows and macOS">
+  <meta property="og:description" content="Compare download speeds, stability and estimated times for the same file on your device. LinkMeter is a free, open-source app by Mohamed Ramadan.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://linkmeter.moramadan.com/">
   <meta property="og:locale" content="en_US">
@@ -41,8 +42,8 @@
   <meta property="og:image:height" content="640">
   <meta property="og:image:alt" content="LinkMeter — Compare download mirrors">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="LinkMeter — Download mirror speed test for Windows and macOS">
-  <meta name="twitter:description" content="Compare download mirrors for game updates and large files. LinkMeter is a free Windows and macOS app maintained by Mohamed Ramadan.">
+  <meta name="twitter:title" content="LinkMeter — Compare download mirrors on Windows and macOS">
+  <meta name="twitter:description" content="Compare download speeds, stability and estimated times for the same file on your device. LinkMeter is a free, open-source app by Mohamed Ramadan.">
   <meta name="twitter:image" content="https://linkmeter.moramadan.com/preview-en.png">
   <meta name="twitter:image:alt" content="LinkMeter — Compare download mirrors">
   <script type="application/ld+json">{
@@ -63,22 +64,29 @@
       },
       {
         "@type": "WebPage",
-        "name": "LinkMeter — Download mirror speed test for Windows and macOS",
+        "name": "LinkMeter — Compare download mirrors on Windows and macOS",
         "url": "https://linkmeter.moramadan.com/",
-        "description": "Compare download mirrors for game updates and large files. LinkMeter is a free Windows and macOS app maintained by Mohamed Ramadan.",
+        "description": "Compare download speeds, stability and estimated times for the same file on your device. LinkMeter is a free, open-source app by Mohamed Ramadan.",
         "isPartOf": {
           "@id": "https://linkmeter.moramadan.com/#site"
         },
         "inLanguage": "en",
         "mainEntity": {
           "@id": "https://linkmeter.moramadan.com/#software"
+        },
+        "@id": "https://linkmeter.moramadan.com/#page",
+        "author": {
+          "@id": "https://www.moramadan.com/#person"
+        },
+        "mentions": {
+          "@id": "https://linkmeter.moramadan.com/#source"
         }
       },
       {
         "@type": "SoftwareApplication",
         "name": "LinkMeter",
         "url": "https://linkmeter.moramadan.com/",
-        "description": "Compare download speeds and estimate transfer times for game updates, Linux images and other large files. Free, open source and available in English and Arabic.",
+        "description": "Compare download speeds, stability and estimated times for the same file on your device. LinkMeter is a free, open-source app by Mohamed Ramadan.",
         "image": "https://linkmeter.moramadan.com/icons/app-512.png",
         "softwareVersion": "1.6.0",
         "applicationCategory": "UtilitiesApplication",
@@ -104,7 +112,33 @@
           "https://apps.microsoft.com/detail/9NQDPTPWBGDK",
           "https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.6.0/LinkMeter-1.6.0-macOS.dmg",
           "https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.6.0/LinkMeter-1.6.0-Windows-x64.zip"
+        ],
+        "author": {
+          "@id": "https://www.moramadan.com/#person"
+        },
+        "featureList": [
+          "Repeat download samples to compare speed and stability",
+          "Estimate download time from the measured rate",
+          "Compare file sizes and SHA-256 digests when available"
         ]
+      },
+      {
+        "@type": "SoftwareSourceCode",
+        "@id": "https://linkmeter.moramadan.com/#source",
+        "name": "LinkMeter",
+        "url": "https://linkmeter.moramadan.com/",
+        "codeRepository": "https://github.com/m-ramadan-sec/LinkMeter",
+        "programmingLanguage": [
+          "Swift",
+          "C#"
+        ],
+        "license": "https://opensource.org/license/mit",
+        "author": {
+          "@id": "https://www.moramadan.com/#person"
+        },
+        "targetProduct": {
+          "@id": "https://linkmeter.moramadan.com/#software"
+        }
       },
       {
         "@type": "Person",
@@ -134,7 +168,7 @@
     <section class="hero" id="ar">
       <div class="lead">
         <h1>Which link is <span>faster?</span></h1>
-        <p>Compare mirrors for the same file on your device. See each link’s speed and estimated download time before you start.</p>
+        <p>LinkMeter tests direct links to the same file on your device. Compare speeds, stability and estimated download times.</p>
         <div class="actions">
           <a class="button" aria-label="Download for macOS 13+ (DMG)" href="https://github.com/m-ramadan-sec/LinkMeter/releases/download/v1.6.0/LinkMeter-1.6.0-macOS.dmg">
             <img alt="" width="28" height="28" src="brands/apple.svg">
