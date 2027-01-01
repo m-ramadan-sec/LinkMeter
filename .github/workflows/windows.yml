@@ -9,6 +9,7 @@ permissions:
   contents: read
 jobs:
   verify:
+    name: Windows verify
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
